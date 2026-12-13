@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { preload } from "react-dom";
 import { getAllBlogPostsList } from "@/app/db/blog";
 import { getThoughts } from "@/app/db/thoughts";
 import { quoteExcerpt } from "@/lib/quotes";
@@ -84,13 +83,6 @@ export default async function HomePage() {
     href: `/thoughts/${thought.slug}`,
     date: thought.metadata.createdAt,
   }));
-
-  // The signature's script is only used here.
-  preload("/fonts/mrs-saint-delafield-latin.e205640d.woff2", {
-    as: "font",
-    type: "font/woff2",
-    crossOrigin: "anonymous",
-  });
 
   return (
     <>

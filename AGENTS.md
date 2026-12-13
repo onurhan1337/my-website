@@ -53,11 +53,6 @@ take something away.
   hardcode hex in components; dark mode depends on it.
 - `ink-3` is for markers, separators and disabled states, not for text a
   reader needs.
-- One typeface, Inter, with one exception: the signature on the home page
-  (`.signature`, Mrs Saint Delafield, preloaded on that page only). It writes
-  itself on the first visit of a session and settles into the plain Inter
-  name, which is the real text. It is a mark, not a second text face; don't
-  use the script anywhere else.
 - Sizes: `text-caption` 13, `text-small` 14, `text-body` 16, `text-title` 28.
   Weights 400 and 500 only. `tabular-nums` on anything that changes.
 - Lists read "Name, note … date" (`components/lines.tsx`, `.row`).

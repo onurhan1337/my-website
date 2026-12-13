@@ -404,13 +404,7 @@ export function Home({ writing, notes, tallies }: HomeProps) {
   return (
     <>
       <header className="home-head" data-in="lead" style={at(AT.head)}>
-        <h1 className="name-sign font-medium">
-          <span className="name-plain">Onurhan Demir</span>
-          <span className="signature" aria-hidden="true">
-            <span className="signature-ink" data-text="Onurhan Demir" />
-            <span className="signature-pen" />
-          </span>
-        </h1>
+        <h1 className="font-medium">Onurhan Demir</h1>
         <AnkaraTime copy={copy} />
         {visit && <Cetele visits={visit.count} fresh={visit.firstOfSession} copy={copy} />}
       </header>
