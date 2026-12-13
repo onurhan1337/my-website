@@ -3,6 +3,9 @@
 import { Blocks, Layers as LayersIcon, Monitor, Redo2, RotateCw, Smartphone, SwatchBook, Undo2, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+
+import { IkasMark } from "@/components/ikas-mark";
+
 import { BuildOnIkas } from "./build";
 import { GlobalValues } from "./global-values";
 import { Layers } from "./layers";
@@ -24,8 +27,8 @@ import { SectionToolbar } from "./section-toolbar";
 /*
   Studio
   ──────
-  At ikas I work on Studio, the editor merchants use to shape their stores.
-  This is a pocket version of it, pointed at my own home page and built from
+  ikas Studio is the editor merchants use to shape their stores. This is a
+  pocket version of it, pointed at my own home page and built from
   how the real one works: a rail with Layers and Global Values, a section
   tree you drag to reorder, an orange outline and a small toolbar on the
   selected section, a device toggle, undo and redo, and Publish.
@@ -316,8 +319,7 @@ export function Studio({ outline }: { outline: Record<SectionKey, string[]> }) {
           <aside className="st-panel" aria-label="Studio">
             <nav className="st-rail" aria-label="Studio tabs">
               <span className="st-logo" aria-hidden="true">
-                {/* eslint-disable-next-line @next/next/no-img-element -- a 16px SVG mark */}
-                <img src="/logo.svg" alt="" width={16} height={16} />
+                <IkasMark size={16} />
               </span>
               <div className="st-rail-tabs" style={{ "--tab": tabs.findIndex((item) => item.key === tab) } as React.CSSProperties}>
                 <span className="st-pill" aria-hidden="true" />

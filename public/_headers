@@ -6,3 +6,7 @@
 
 /thoughts/*/opengraph-image
   Content-Type: image/png
+
+# File names carry a content hash.
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable

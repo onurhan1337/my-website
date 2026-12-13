@@ -4,6 +4,7 @@ import { getAllBlogPostsList } from "@/app/db/blog";
 import { getThoughts } from "@/app/db/thoughts";
 import { ClosestPage, type Candidate } from "@/components/closest-page";
 import { getAllProjects } from "@/lib/projects";
+import { BACK, PageTransition } from "@/components/transitions";
 
 export const metadata: Metadata = {
   title: "Not found",
@@ -38,14 +39,16 @@ export default async function NotFound() {
   ];
 
   return (
-    <div>
+    <PageTransition>
+      <div>
       <h1 className="text-title">Page not found</h1>
       <ClosestPage candidates={candidates} />
       <p className="mt-10 text-small">
-        <Link href="/" className="link">
+        <Link href="/" className="link" transitionTypes={BACK}>
           Home
         </Link>
       </p>
-    </div>
+      </div>
+    </PageTransition>
   );
 }

@@ -20,7 +20,7 @@ import { quoteExcerpt } from "@/lib/quotes";
 export const SITE = "https://onurhan.dev";
 
 export const SUMMARY =
-  "Developer Advocate and Frontend Developer at ikas, in Ankara. Helps developers build apps and themes on ikas, and works on Studio, where merchants shape their stores. Writes about frontend engineering, e-commerce and how agents read product data.";
+  "Developer Advocate and Frontend Developer at ikas, in Ankara. Helps developers build apps and themes on ikas. Writes about frontend engineering, e-commerce and how agents read product data.";
 
 /* ── MDX → Markdown ─────────────────────────────────────────────────────── */
 
@@ -383,9 +383,10 @@ export async function llmsTxt(): Promise<string> {
     "",
     "## Building on ikas",
     "",
-    "- [ikas developer docs](https://ikas.dev/docs/intro): APIs, apps and guides",
-    "- [Theme docs](https://ikas.dev/docs/theme/getting-started/introduction): building storefront themes",
-    "- [Partner docs](https://ikas.dev/docs/partner/introduction): what partners need before building apps and themes",
+    "- [ikas Builders](https://builders.ikas.com/en): the developer portal, one place for themes, apps, the Admin API and ikas AI",
+    "- [ikas Builders for agents](https://builders.ikas.com/llms.txt): its docs index; every page also comes as Markdown with `.md` appended",
+    "- [ikas Studio docs](https://builders.ikas.com/docs/ikas-studio): building themes in ikas Studio (in Turkish)",
+    "- [App development](https://builders.ikas.com/en/docs/app-development): apps that run on the ikas Admin Panel",
     "",
     "## Optional",
     "",

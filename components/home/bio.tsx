@@ -2,6 +2,8 @@
 
 import { useLayoutEffect, useRef, useState } from "react";
 
+import { IkasMark } from "@/components/ikas-mark";
+
 /*
   The same introduction in both of my languages. Switching is one quiet
   crossfade, shared with the rest of the page, and the paragraph eases to
@@ -11,8 +13,8 @@ import { useLayoutEffect, useRef, useState } from "react";
 type Voice = "en" | "tr";
 
 const voices: Record<Voice, string> = {
-  en: "Developer Advocate and Frontend Developer at ikas. I help developers build apps and themes on ikas, and I work on Studio, where merchants shape their stores.",
-  tr: "ikas’ta Developer Advocate ve Frontend Developer’ım. Geliştiricilerin ikas üzerinde uygulama ve tema geliştirmesine yardım ediyor, mağazaların şekillendiği Studio üzerinde çalışıyorum.",
+  en: "Developer Advocate and Frontend Developer at ikas. I help developers build apps and themes on ikas.",
+  tr: "ikas’ta Developer Advocate ve Frontend Developer’ım. Geliştiricilerin ikas üzerinde uygulama ve tema geliştirmesine yardım ediyorum.",
 };
 
 function Words({ text }: { text: string }) {
@@ -33,6 +35,7 @@ function Words({ text }: { text: string }) {
                 rel="noopener noreferrer"
                 className="text-ink underline decoration-ink-3 decoration-1 underline-offset-[3px] transition-colors hover:decoration-ink"
               >
+                <IkasMark size="0.8em" className="ikas-inline" />
                 ikas
               </a>
               {match[1] + tail}

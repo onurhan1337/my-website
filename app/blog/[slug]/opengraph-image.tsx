@@ -22,6 +22,6 @@ export default async function OGImage({ params }: { params: Promise<{ slug: stri
   return card({
     title,
     subtitle: clip(summary, 110),
-    meta: `${lang === "tr" ? "Yazı" : "Writing"} · ${shortDate(publishedAt)}`,
+    meta: `${lang === "tr" ? "Yazı" : "Writing"} · ${shortDate(publishedAt, lang)}`,
   });
 }

@@ -7,7 +7,7 @@ export interface Line {
   name: string;
   note?: string;
   /** The Turkish version, where the line reads differently. */
-  tr?: { name?: string; note?: string };
+  tr?: { name?: string; note?: string; href?: string };
   href: string;
   external?: boolean;
   when?: string;
@@ -48,10 +48,10 @@ export const work: Line[] = [
         peek: "studio",
       },
       {
-        name: "ikas.dev",
+        name: "ikas Builders",
         note: "the developer portal",
-        tr: { note: "geliştirici portalı" },
-        href: "https://ikas.dev",
+        tr: { note: "geliştirici portalı", href: "https://builders.ikas.com" },
+        href: "https://builders.ikas.com/en",
         external: true,
       },
     ],
@@ -69,7 +69,7 @@ export const work: Line[] = [
         note: "an ikas theme, 20 pages in 23 days",
         tr: { note: "bir ikas teması, 23 günde 20 sayfa" },
         href: "/projects/iron-athletics-club",
-        peek: "/images/projects/iron-athletics-club.png",
+        peek: "/images/projects/iron-athletics-club.webp",
       },
     ],
   },
@@ -101,7 +101,7 @@ export const software: Line[] = [
     note: "an AI SaaS, built end to end",
     tr: { note: "uçtan uca kurduğum bir yapay zekâ SaaS’ı" },
     href: "/projects/asta",
-    peek: "/images/projects/asta.png",
+    peek: "/images/projects/asta.webp",
   },
   {
     name: "Kevi",
@@ -120,7 +120,7 @@ export const software: Line[] = [
     note: "kanban for small teams",
     tr: { note: "küçük ekipler için kanban" },
     href: "/projects/zen",
-    peek: "/images/projects/zen.png",
+    peek: "/images/projects/zen.webp",
     tally: "zen",
   },
   {

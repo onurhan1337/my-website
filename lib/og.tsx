@@ -1,13 +1,17 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+
 import { ImageResponse } from "next/og";
+
 import { OG_SIZE } from "@/lib/site";
 
 /*
   Share images in the site's own clothes: white paper, ink, one hairline,
   Inter at 400 and 500. A page's card should look like the page it opens.
 
-  next/og can't read woff2, so Inter is fetched as TTF from Google Fonts at
-  build time. If that fails (offline build), the card falls back to the
-  renderer's default font instead of breaking the build.
+  next/og can't read woff2, so the cards use static WOFF cuts kept in
+  assets/fonts: Latin, and Latin Extended for Turkish titles. Nothing is
+  fetched at build time.
 */
 
 const INK = "#1d1d1f";
@@ -15,35 +19,27 @@ const INK_2 = "#6e6e73";
 const RULE = "#e8e8ed";
 const PAPER = "#ffffff";
 
-type Font = { name: string; data: ArrayBuffer; weight: 400 | 500; style: "normal" };
+type Weight = 400 | 500;
+type Font = { name: string; data: Buffer; weight: Weight; style: "normal" };
+
+const FILES: { file: string; weight: Weight }[] = [
+  { file: "inter-latin-400.woff", weight: 400 },
+  { file: "inter-latin-500.woff", weight: 500 },
+  { file: "inter-latin-ext-400.woff", weight: 400 },
+  { file: "inter-latin-ext-500.woff", weight: 500 },
+];
 
 let fonts: Promise<Font[]> | null = null;
 
-async function loadInter(): Promise<Font[]> {
-  try {
-    const css = await fetch(
-      "https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap",
-      { headers: { "User-Agent": "node" }, signal: AbortSignal.timeout(8000) }
-    ).then((response) => response.text());
-
-    const faces = Array.from(
-      css.matchAll(/font-weight:\s*(\d+);[\s\S]*?src:\s*url\(([^)]+\.ttf)\)/g)
-    );
-    return await Promise.all(
-      faces.map(async ([, weight, url]) => ({
-        name: "Inter",
-        weight: Number(weight) as 400 | 500,
-        style: "normal" as const,
-        data: await fetch(url, { signal: AbortSignal.timeout(8000) }).then((r) => r.arrayBuffer()),
-      }))
-    );
-  } catch {
-    return [];
-  }
-}
-
 function inter(): Promise<Font[]> {
-  fonts ??= loadInter();
+  fonts ??= Promise.all(
+    FILES.map(async ({ file, weight }) => ({
+      name: "Inter",
+      weight,
+      style: "normal" as const,
+      data: await readFile(path.join(process.cwd(), "assets/fonts", file)),
+    }))
+  );
   return fonts;
 }
 
@@ -82,7 +78,7 @@ export async function card({ title, subtitle, meta, quote }: CardProps): Promise
           padding: "72px 80px 64px",
           background: PAPER,
           color: INK,
-          fontFamily: loaded.length ? "Inter" : undefined,
+          fontFamily: "Inter",
         }}
       >
         <div style={{ display: "flex", fontSize: 28, fontWeight: 500, color: INK }}>Onurhan Demir</div>
@@ -136,8 +132,8 @@ export async function card({ title, subtitle, meta, quote }: CardProps): Promise
   );
 }
 
-export function shortDate(date: string): string {
-  return new Date(`${date.slice(0, 10)}T12:00:00`).toLocaleDateString("en-US", {
+export function shortDate(date: string, lang: "en" | "tr" = "en"): string {
+  return new Date(`${date.slice(0, 10)}T12:00:00`).toLocaleDateString(lang === "tr" ? "tr-TR" : "en-US", {
     month: "short",
     day: "numeric",
     year: "numeric",

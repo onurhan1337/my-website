@@ -25,7 +25,7 @@ export const SECTIONS: Record<SectionKey, string> = {
 };
 
 export const FONTS: { key: Font; label: string; family: string }[] = [
-  { key: "inter", label: "Inter", family: '"Inter Variable", Inter, system-ui, sans-serif' },
+  { key: "inter", label: "Inter", family: '"Inter Variable", "Inter Fallback", system-ui, sans-serif' },
   { key: "serif", label: "System Serif", family: 'ui-serif, "New York", "Iowan Old Style", Georgia, serif' },
   { key: "mono", label: "System Mono", family: 'ui-monospace, "SF Mono", Menlo, monospace' },
 ];
@@ -42,6 +42,21 @@ export const OPEN_EVENT = "studio:open";
 
 export function openStudio() {
   window.dispatchEvent(new Event(OPEN_EVENT));
+}
+
+/** Where typing a letter means typing: S is left alone there. */
+const TYPING = 'input, textarea, select, [contenteditable=""], [contenteditable="true"], [role="textbox"], [role="combobox"], [role="searchbox"], [role="spinbutton"], [role="slider"], [role="listbox"], [role="menu"]';
+
+/**
+ * Is this keydown the home page's S? Plain S, from anywhere except a place
+ * where a letter is typed or picks an option. A button or link that kept
+ * focus after a click doesn't count: the page says "Press S", so S works.
+ */
+export function isStudioKey(event: KeyboardEvent): boolean {
+  if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return false;
+  if (event.key.toLowerCase() !== "s") return false;
+  const target = event.target as HTMLElement | null;
+  return !target?.closest?.(TYPING);
 }
 
 export function same(a: Layout, b: Layout): boolean {

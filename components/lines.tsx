@@ -1,5 +1,8 @@
 import Link from "next/link";
 
+import { SharedTitle } from "@/components/shared-title";
+import { FORWARD } from "@/components/transitions";
+
 /*
   The list every page shares with the home page: "Name, note" on the left,
   a date on the right, the whole line is the link.
@@ -20,7 +23,13 @@ export function Lines({ items }: { items: PlainLine[] }) {
       {items.map((item) => {
         const label = (
           <>
-            <span className="name">{item.name}</span>
+            {item.external ? (
+              <span className="name">{item.name}</span>
+            ) : (
+              <SharedTitle href={item.href}>
+                <span className="name">{item.name}</span>
+              </SharedTitle>
+            )}
             {item.note && (
               <>
                 <span className="comma">, </span>
@@ -38,7 +47,9 @@ export function Lines({ items }: { items: PlainLine[] }) {
                   {label}
                 </a>
               ) : (
-                <Link href={item.href}>{label}</Link>
+                <Link href={item.href} transitionTypes={FORWARD}>
+                  {label}
+                </Link>
               )}
               {item.when && (
                 <time className="when" dateTime={item.dateTime}>

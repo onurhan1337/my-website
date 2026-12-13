@@ -7,6 +7,9 @@ import { EMAIL, elsewhere, software, work } from "@/lib/home";
 import { AnkaraTime, Cetele } from "./head";
 import { Bio } from "./bio";
 import { COPY, LOCALE, localize, type Copy, type Lang } from "./copy";
+import { StudioKey } from "./studio-key";
+import { SharedTitle } from "@/components/shared-title";
+import { FORWARD } from "@/components/transitions";
 import { Studio } from "@/components/studio/studio";
 import { openStudio } from "@/components/studio/model";
 import { StudioPeek } from "@/components/studio/peek";
@@ -115,6 +118,8 @@ function TallyFigure({ tally, lang, copy }: { tally: Tally; lang: Lang; copy: Co
 
 interface RowProps {
   line: Line;
+  /** The line's name is the title of the page it opens, so the two travel as one. */
+  shared?: boolean;
   tallies?: Record<TallyKey, Tally>;
   when?: React.ReactNode;
   onPeek: Peek;
@@ -123,10 +128,16 @@ interface RowProps {
 
 type Peek = (src: string | null, row: HTMLElement) => void;
 
-function RowLabel({ line }: { line: Line }) {
+function RowLabel({ line, shared }: { line: Line; shared: boolean }) {
   return (
     <>
-      <span className="name">{line.name}</span>
+      {shared ? (
+        <SharedTitle href={line.href}>
+          <span className="name">{line.name}</span>
+        </SharedTitle>
+      ) : (
+        <span className="name">{line.name}</span>
+      )}
       {line.note && (
         <>
           <span className="comma">, </span>
@@ -137,23 +148,22 @@ function RowLabel({ line }: { line: Line }) {
   );
 }
 
-function Row({ line: source, tallies, when, onPeek, lang }: RowProps) {
+function Row({ line: source, shared, tallies, when, onPeek, lang }: RowProps) {
   const copy = COPY[lang];
   const line = localize(source, lang, copy);
+  // A project's line carries its own name; "quzz" opening a post about it doesn't.
+  const travels = !line.studio && !line.external && (shared || line.href.startsWith("/projects/"));
   const right =
     when ??
     (line.studio ? (
-      <span className="when studio-try">
-        {copy.tryIt}
-        <kbd aria-hidden="true">S</kbd>
-      </span>
+      <StudioKey copy={copy} />
     ) : line.tally && tallies ? (
       <TallyFigure tally={tallies[line.tally]} lang={lang} copy={copy} />
     ) : line.when ? (
       <span className="when">{line.when}</span>
     ) : null);
 
-  const label = <RowLabel line={line} />;
+  const label = <RowLabel line={line} shared={travels} />;
 
   return (
     <li>
@@ -163,7 +173,7 @@ function Row({ line: source, tallies, when, onPeek, lang }: RowProps) {
         onFocus={(event) => onPeek(line.peek ?? null, event.currentTarget)}
       >
         {line.studio ? (
-          <button type="button" onClick={openStudio}>
+          <button type="button" onClick={openStudio} aria-keyshortcuts="S">
             {label}
           </button>
         ) : line.external ? (
@@ -171,7 +181,9 @@ function Row({ line: source, tallies, when, onPeek, lang }: RowProps) {
             {label}
           </a>
         ) : (
-          <Link href={line.href}>{label}</Link>
+          <Link href={line.href} transitionTypes={FORWARD}>
+            {label}
+          </Link>
         )}
         {right}
       </div>
@@ -258,7 +270,7 @@ function Section({
     >
       <h2>
         {href ? (
-          <Link href={href} className="transition-colors hover:text-ink">
+          <Link href={href} className="transition-colors hover:text-ink" transitionTypes={FORWARD}>
             {label}
           </Link>
         ) : (
@@ -392,7 +404,13 @@ export function Home({ writing, notes, tallies }: HomeProps) {
   return (
     <>
       <header className="home-head" data-in="lead" style={at(AT.head)}>
-        <h1 className="font-medium">Onurhan Demir</h1>
+        <h1 className="name-sign font-medium">
+          <span className="name-plain">Onurhan Demir</span>
+          <span className="signature" aria-hidden="true">
+            <span className="signature-ink" data-text="Onurhan Demir" />
+            <span className="signature-pen" />
+          </span>
+        </h1>
         <AnkaraTime copy={copy} />
         {visit && <Cetele visits={visit.count} fresh={visit.firstOfSession} copy={copy} />}
       </header>
@@ -426,6 +444,7 @@ export function Home({ writing, notes, tallies }: HomeProps) {
             <Row
               key={post.href}
               line={{ name: post.title, href: post.href }}
+              shared
               when={<DatedWhen date={post.date} previous={previous} lang={shown} />}
               onPeek={setPeek}
               lang={shown}
@@ -438,6 +457,7 @@ export function Home({ writing, notes, tallies }: HomeProps) {
             <Row
               key={note.href + note.title}
               line={{ name: note.title, href: note.href }}
+              shared
               when={<DatedWhen date={note.date} previous={previous} lang={shown} />}
               onPeek={setPeek}
               lang={shown}

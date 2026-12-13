@@ -12,6 +12,7 @@ import {
   baseTwitter,
   jsonLd,
 } from "@/lib/site";
+import { PageTransition } from "@/components/transitions";
 
 const TITLE = "Blog";
 const DESCRIPTION = "Writing on software, the web, and building things.";
@@ -74,7 +75,7 @@ export default async function Blog() {
   };
 
   return (
-    <>
+    <PageTransition>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLd(blogCollectionJsonLd) }}
@@ -88,6 +89,6 @@ export default async function Blog() {
           dateTime: post.metadata.publishedAt,
         }))}
       />
-    </>
+    </PageTransition>
   );
 }

@@ -26,7 +26,7 @@ export const projects: Project[] = [
     note: "kanban for small teams",
     longDescription:
       "A collaborative project management tool built for modern teams. Zen provides an intuitive Kanban-style board interface with real-time collaboration, drag-and-drop task organization, team workspaces, and comprehensive project tracking. Built to help teams stay organized, focused, and productive.",
-    image: "/images/projects/zen.png",
+    image: "/images/projects/zen.webp",
     screenshots: [],
     highlights: [
       { title: "Kanban Boards", description: "Intuitive drag-and-drop boards for visual task management across all project stages." },
@@ -47,7 +47,7 @@ export const projects: Project[] = [
     note: "an ikas theme, 20 pages in 23 days",
     longDescription:
       "I built a custom theme from scratch for Iron Athletics Club on the ikas platform — 20+ pages designed and developed with full ikas integration, delivered in 23 days.\n\nAfter the initial launch, I continued with an ongoing collaboration model. For the RESTOCK.02 launch, I delivered major updates, improvements, and customer experience enhancements.\n\nEvery feature was designed to directly improve sales performance: upsell and cross-sell campaigns to increase average order value, cart menu optimizations with recommended products, coupon codes, free shipping bar, and tiered gift rewards, quick-add popups on product pages, and countdown heroes with live stock indicators on launch pages.",
-    image: "/images/projects/iron-athletics-club.png",
+    image: "/images/projects/iron-athletics-club.webp",
     screenshots: [
       "/images/projects/iac-detail-1.avif",
     ],
@@ -72,7 +72,7 @@ export const projects: Project[] = [
     note: "notes you can search by meaning",
     longDescription:
       "Recoil helps you capture, organize, and retrieve your notes using semantic search. The app generates embeddings for your notes, enabling you to find related content based on meaning rather than keywords. An AI chat assistant answers questions using your notes as context, and an interactive knowledge graph visualizes semantic connections between your ideas.",
-    image: "/images/projects/recoil.png",
+    image: "/images/projects/recoil.webp",
     screenshots: [],
     highlights: [
       { title: "Semantic Search", description: "Find notes by meaning using vector embeddings and cosine similarity — not just keyword matches." },
@@ -95,9 +95,9 @@ export const projects: Project[] = [
     note: "an AI SaaS, built end to end",
     longDescription:
       "I designed and developed Asta from scratch as an AI-powered SaaS platform. Landing page, dashboard, Node.js backend, Stripe payment integration, and structured AI output — all layers delivered end-to-end. The backend uses batching and service workers for workload management under high traffic. AI integration delivers consistent, processable results through structured output. The dashboard transforms complex data into an intuitive interface, and Stripe handles subscriptions and payment flows seamlessly.",
-    image: "/images/projects/asta.png",
+    image: "/images/projects/asta.webp",
     screenshots: [
-      "/images/projects/asta-detail-1.png",
+      "/images/projects/asta-detail-1.webp",
     ],
     highlights: [
       { title: "Node.js Backend", description: "Batching and service workers for efficient workload management and stable performance under high traffic." },

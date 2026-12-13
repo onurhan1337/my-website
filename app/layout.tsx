@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
+import { preload } from "react-dom";
 import "./globals.css";
 
 import { Header } from "@/components/header";
+import { Navigated } from "@/components/navigated";
 import { StudioTrigger } from "@/components/studio-trigger";
 import {
   AUTHOR,
@@ -131,6 +133,13 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // Latin Inter is on every page; Latin Extended loads only where it's needed.
+  preload("/fonts/inter-latin.2870bcb8.woff2", {
+    as: "font",
+    type: "font/woff2",
+    crossOrigin: "anonymous",
+  });
+
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
@@ -146,6 +155,7 @@ export default function RootLayout({
           <main>{children}</main>
         </div>
         <StudioTrigger />
+        <Navigated />
       </body>
     </html>
   );

@@ -4,6 +4,7 @@ import { getThoughts } from "@/app/db/thoughts";
 import { Lines } from "@/components/lines";
 import { PageTitle } from "@/components/page-title";
 import { quoteExcerpt } from "@/lib/quotes";
+import { PageTransition } from "@/components/transitions";
 
 const TITLE = "Thoughts";
 const DESCRIPTION = "Short notes, some mine, some borrowed.";
@@ -39,7 +40,7 @@ export default async function ThoughtsPage() {
   const thoughts = await getThoughts();
 
   return (
-    <>
+    <PageTransition>
       <PageTitle
         title="Thoughts"
         description="Short notes. Some mine, some borrowed."
@@ -53,6 +54,6 @@ export default async function ThoughtsPage() {
           dateTime: thought.metadata.createdAt,
         }))}
       />
-    </>
+    </PageTransition>
   );
 }

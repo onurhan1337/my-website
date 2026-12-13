@@ -6,6 +6,7 @@ import type { Metadata } from "next";
 import { getProjectBySlug, getAllProjects } from "@/lib/projects";
 import { SITE_NAME, SITE_URL, baseOpenGraph, baseTwitter } from "@/lib/site";
 import { ZoomableImage } from "@/components/zoomable-image";
+import { BACK, DetailTitle, PageTransition } from "@/components/transitions";
 
 interface ProjectPageProps {
   params: Promise<{ slug: string }>;
@@ -67,9 +68,12 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
   ].filter(Boolean) as { label: string; href: string }[];
 
   return (
+    <PageTransition>
     <article>
       <header>
-        <h1 className="text-title">{project.title}</h1>
+        <DetailTitle href={`/projects/${project.slug}`}>
+          <h1 className="text-title">{project.title}</h1>
+        </DetailTitle>
         <p className="mt-3 text-ink-2">{project.description}</p>
         <p className="mt-5 flex flex-wrap items-baseline gap-x-5 gap-y-1 text-small text-ink-2">
           <time dateTime={project.date}>{new Date(project.date).getFullYear()}</time>
@@ -130,10 +134,11 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
       )}
 
       <p className="mt-16 text-small">
-        <Link href="/projects" className="link">
+        <Link href="/projects" className="link" transitionTypes={BACK}>
           All projects
         </Link>
       </p>
     </article>
+    </PageTransition>
   );
 }

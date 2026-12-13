@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { preload } from "react-dom";
 import { getAllBlogPostsList } from "@/app/db/blog";
 import { getThoughts } from "@/app/db/thoughts";
 import { quoteExcerpt } from "@/lib/quotes";
@@ -15,6 +16,7 @@ import {
   baseTwitter,
   jsonLd,
 } from "@/lib/site";
+import { PageTransition } from "@/components/transitions";
 
 export const metadata: Metadata = {
   title: { absolute: SITE_NAME },
@@ -83,9 +85,18 @@ export default async function HomePage() {
     date: thought.metadata.createdAt,
   }));
 
+  // The signature's script is only used here.
+  preload("/fonts/mrs-saint-delafield-latin.e205640d.woff2", {
+    as: "font",
+    type: "font/woff2",
+    crossOrigin: "anonymous",
+  });
+
   return (
     <>
-      <Home writing={writing} notes={notes} tallies={tallies} />
+      <PageTransition>
+        <Home writing={writing} notes={notes} tallies={tallies} />
+      </PageTransition>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLd(structuredData) }}

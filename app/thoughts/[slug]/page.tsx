@@ -21,6 +21,7 @@ import {
   jsonLd,
   ogImage,
 } from "@/lib/site";
+import { BACK, DetailTitle, PageTransition } from "@/components/transitions";
 
 /** One measure per length, so a quote fills its column instead of wrapping. */
 const QUOTE_TYPE = {
@@ -136,7 +137,7 @@ export default async function ThoughtPage({ params }: Props) {
       };
 
   return (
-    <>
+    <PageTransition>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLd(structuredData) }}
@@ -144,9 +145,11 @@ export default async function ThoughtPage({ params }: Props) {
 
       <article lang={/[çğıöşüÇĞİÖŞÜ]/.test(thought.content) ? "tr" : undefined}>
         <header className="mb-12">
-          <h1 className="font-medium">
-            {title ?? quoteExcerpt(thought.content, 60)}
-          </h1>
+          <DetailTitle href={`/thoughts/${thought.slug}`}>
+            <h1 className="font-medium">
+              {title ?? quoteExcerpt(thought.content, 60)}
+            </h1>
+          </DetailTitle>
           <p className="mt-1 text-ink-2">
             {borrowed ? (
               <>
@@ -182,12 +185,12 @@ export default async function ThoughtPage({ params }: Props) {
         )}
 
         <footer className="mt-20 flex items-baseline justify-between rule pt-5 text-small">
-          <Link href="/thoughts" className="link">
+          <Link href="/thoughts" className="link" transitionTypes={BACK}>
             All thoughts
           </Link>
           <CopyLink url={url} />
         </footer>
       </article>
-    </>
+    </PageTransition>
   );
 }

@@ -21,6 +21,8 @@ import {
   jsonLd,
   ogImage,
 } from "@/lib/site";
+import { SharedTitle } from "@/components/shared-title";
+import { BACK, DetailTitle, FORWARD, PageTransition } from "@/components/transitions";
 
 export const dynamic = "force-static";
 export const dynamicParams = false;
@@ -151,7 +153,7 @@ export default async function BlogDetailPage({ params }: Props) {
   };
 
   return (
-    <>
+    <PageTransition>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLd(blogPostJsonLd) }}
@@ -161,7 +163,9 @@ export default async function BlogDetailPage({ params }: Props) {
         dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbJsonLd) }}
       />
       <header className="mb-14" lang={lang}>
-        <h1 className="text-title">{blog.metadata.title}</h1>
+        <DetailTitle href={`/blog/${blog.slug}`}>
+          <h1 className="text-title">{blog.metadata.title}</h1>
+        </DetailTitle>
         <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 text-small">
         <p className="text-ink-2">
           <time dateTime={blog.metadata.publishedAt}>
@@ -202,8 +206,10 @@ export default async function BlogDetailPage({ params }: Props) {
               .map(({ post, label }) => (
                 <li key={post.slug}>
                   <div className="row">
-                    <Link href={`/blog/${post.slug}`}>
-                      <span className="name">{post.metadata.title}</span>
+                    <Link href={`/blog/${post.slug}`} transitionTypes={label === "Older" ? FORWARD : BACK}>
+                      <SharedTitle href={`/blog/${post.slug}`}>
+                        <span className="name">{post.metadata.title}</span>
+                      </SharedTitle>
                     </Link>
                     <span className="when">{label}</span>
                   </div>
@@ -211,12 +217,12 @@ export default async function BlogDetailPage({ params }: Props) {
               ))}
           </ul>
           <p className="mt-6 text-small">
-            <Link href="/blog" className="link">
+            <Link href="/blog" className="link" transitionTypes={BACK}>
               All writing
             </Link>
           </p>
         </nav>
       )}
-    </>
+    </PageTransition>
   );
 }

@@ -2,7 +2,7 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { openStudio } from "@/components/studio/model";
+import { isStudioKey, openStudio } from "@/components/studio/model";
 
 const SECRET = "ikas";
 
@@ -25,12 +25,8 @@ export function StudioTrigger() {
       }
       if (event.key.length !== 1) return;
 
-      // On the home page, S opens Studio straight away, but only when nothing
-      // else has focus: a single-key shortcut shouldn't fire from a control.
-      const idle = !document.activeElement || document.activeElement === document.body;
-      if (pathname === "/" && idle && event.key.toLowerCase() === "s" && !event.shiftKey) {
-        openStudio();
-      }
+      // On the home page, S opens Studio straight away.
+      if (pathname === "/" && !event.repeat && isStudioKey(event)) openStudio();
 
       typed = (typed + event.key.toLowerCase()).slice(-SECRET.length);
       if (typed !== SECRET) return;
@@ -50,7 +46,7 @@ export function StudioTrigger() {
       sessionStorage.setItem("od:greeted", "1");
     } catch {}
     console.log(
-      "%cBuilding apps or themes on ikas? Start at https://ikas.dev and say hi: onurhandtr@gmail.com\n%cPress S on the home page, or type “ikas” anywhere, to open Studio.",
+      "%cBuilding apps or themes on ikas? Start at https://builders.ikas.com and say hi: onurhandtr@gmail.com\n%cPress S on the home page, or type “ikas” anywhere, to open Studio.",
       "font: 13px/1.7 system-ui, sans-serif;",
       "font: 13px/1.7 system-ui, sans-serif; color: #6e6e73;"
     );

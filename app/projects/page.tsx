@@ -3,6 +3,7 @@ import { SITE_NAME, SITE_URL, baseOpenGraph, baseTwitter } from "@/lib/site";
 import { Lines } from "@/components/lines";
 import { PageTitle } from "@/components/page-title";
 import { getAllProjects } from "@/lib/projects";
+import { PageTransition } from "@/components/transitions";
 
 const TITLE = "Projects";
 const DESCRIPTION = "A few things I have built.";
@@ -33,7 +34,7 @@ export default function ProjectsPage() {
   );
 
   return (
-    <>
+    <PageTransition>
       <PageTitle title="Projects" description="A few things I have built." />
       <Lines
         items={projects.map((project) => ({
@@ -44,6 +45,6 @@ export default function ProjectsPage() {
           dateTime: project.date,
         }))}
       />
-    </>
+    </PageTransition>
   );
 }

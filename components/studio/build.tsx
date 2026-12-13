@@ -3,25 +3,27 @@
 import { ArrowUpRight } from "lucide-react";
 
 /*
-  Build on ikas: the way out of the toy and into the real thing. Every link
-  here was checked to resolve; the partner page is in Turkish, so it says so.
+  Build on ikas: the way out of the toy and into the real thing. The docs
+  live in one place, ikas Builders. Every link here was checked to resolve;
+  pages that exist only in Turkish say so.
 */
 
 const LINKS = [
   {
-    title: "Developer docs",
-    note: "APIs, apps and guides on ikas.dev",
-    href: "https://ikas.dev/docs/intro",
+    title: "ikas Builders",
+    note: "Themes, apps and the Admin API",
+    href: "https://builders.ikas.com/en",
   },
   {
-    title: "Theme docs",
-    note: "Build a storefront theme for ikas",
-    href: "https://ikas.dev/docs/theme/getting-started/introduction",
+    title: "ikas Studio docs",
+    note: "Build themes in the real Studio",
+    tag: "Türkçe",
+    href: "https://builders.ikas.com/docs/ikas-studio",
   },
   {
-    title: "Partner docs",
-    note: "What you need before building apps and themes",
-    href: "https://ikas.dev/docs/partner/introduction",
+    title: "App development",
+    note: "Apps that run on the ikas Admin Panel",
+    href: "https://builders.ikas.com/en/docs/app-development",
   },
   {
     title: "Become an ikas partner",

@@ -1,5 +1,56 @@
-@import "@fontsource-variable/inter/opsz.css";
 @import "tailwindcss";
+
+/*
+  Inter, variable on weight and optical size, served from /fonts.
+
+  Two files. Latin covers English and the punctuation, and is preloaded in
+  <head>. Latin Extended carries Turkish (ğ ş İ) and is fetched only by
+  pages that have those letters. Names carry a content hash, so the files
+  are cached for a year.
+
+  Until Inter arrives, text sets in Arial resized to Inter's metrics (the
+  same numbers next/font computes), so the swap doesn't move a line.
+*/
+@font-face {
+  font-family: "Inter Variable";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/inter-latin-ext.b5a272c5.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Inter Variable";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/inter-latin.2870bcb8.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/*
+  The signature on the home page: Mrs Saint Delafield, Latin only (18KB),
+  preloaded on that page alone. font-display: block, so the name is never
+  written in a stand-in script and then swapped.
+*/
+@font-face {
+  font-family: "Mrs Saint Delafield";
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url("/fonts/mrs-saint-delafield-latin.e205640d.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Inter Fallback";
+  src: local("Arial"), local("ArialMT");
+  size-adjust: 107.12%;
+  ascent-override: 90.44%;
+  descent-override: 22.52%;
+  line-gap-override: 0%;
+}
 
 /*
   Design system
@@ -12,7 +63,7 @@
 */
 
 @theme {
-  --font-sans: "Inter Variable", "Inter", -apple-system, "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
+  --font-sans: "Inter Variable", "Inter Fallback", -apple-system, "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
 
   --color-paper: #ffffff;
@@ -1117,7 +1168,7 @@ html:not([data-seen]) [data-in="fade"] {
   outline: none;
 }
 
-/* "Try it here" swaps in for the date while hovering the Studio line. */
+/* A second label swaps in for the first while hovering a line (the email’s "Copy"). */
 .row .when[data-hint] > span {
   grid-area: 1 / 1;
   transition: opacity 160ms ease, filter 160ms ease;
@@ -1316,8 +1367,18 @@ html:not([data-seen]) [data-in="fade"] {
 }
 
 /*
-  Switching language: the lists fade out with a blur for a beat, change,
-  and come back. A reader who chose Turkish last time never sees English
+  The ikas mark inside a sentence: cap height, its points overshooting the
+  baseline the way round letters do, the gap of a narrow space.
+*/
+.ikas-inline {
+  display: inline-block;
+  vertical-align: -0.04em;
+  margin-right: 0.2em;
+}
+
+/*
+  Switching language: everything that changes fades out for a beat,
+  changes, and comes back. A reader who chose Turkish last time never sees English
   first: the boot script marks it and the text waits for the switch.
 */
 [data-i18n] {
@@ -1400,8 +1461,293 @@ html[data-lang="tr"]:not([data-lang-ready]) [data-i18n] {
   stroke-width: 1.1;
 }
 
-.sun[data-night] circle {
-  fill: var(--color-paper);
+/*
+  The name, signed, then set. On the first visit of a session the name
+  writes itself in script as the header arrives: a mask opens left to right
+  while a drop of ink runs just ahead of it, dipping and lifting the way a
+  pen does. It holds for a breath, then slowly settles into the plain name:
+  the signature softens and draws in a little while the Inter name comes
+  into focus under it. After that, and on every later page, it is just the
+  name.
+
+  The plain name is the real text and holds the layout; the signature is a
+  layer over it, hidden from assistive tech, so nothing moves when it goes.
+*/
+.name-sign {
+  position: relative;
+  --sign-time: 1100ms;
+  --sign-delay: 260ms;
+  --sign-curve: cubic-bezier(0.45, 0, 0.2, 1);
+  --settle-delay: 1850ms;
+  --settle-time: 800ms;
+  --settle-curve: cubic-bezier(0.45, 0, 0.55, 1);
+}
+
+.name-plain {
+  display: inline-block;
+}
+
+.signature {
+  position: absolute;
+  top: 50%;
+  left: -0.0625rem;
+  font-family: "Mrs Saint Delafield", "Snell Roundhand", cursive;
+  font-size: 1.875rem;
+  font-weight: 400;
+  font-synthesis: none;
+  line-height: 0.7;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  rotate: -2deg;
+  translate: 0 -54%;
+  transform-origin: left center;
+  pointer-events: none;
+  opacity: 0;
+}
+
+/* Drawn from an attribute, so the heading's text stays one "Onurhan Demir". */
+.signature-ink {
+  display: block;
+  padding: 0 0.12em 0 0.04em;
+}
+
+.signature-ink::before {
+  content: attr(data-text);
+}
+
+.signature-pen {
+  position: absolute;
+  inset: 0;
+}
+
+.signature-pen::before {
+  content: "";
+  position: absolute;
+  top: 52%;
+  left: 0;
+  width: 0.085em;
+  height: 0.085em;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0;
+}
+
+/* Shown from the start, gone once it has settled (back to opacity 0). */
+html:not([data-seen]) .signature {
+  animation: sign-settle var(--settle-time) var(--settle-curve) var(--settle-delay) backwards;
+}
+
+html:not([data-seen]) .name-plain {
+  animation: name-set var(--settle-time) var(--settle-curve) var(--settle-delay) backwards;
+}
+
+html:not([data-seen]) .signature-ink {
+  animation: sign-ink var(--sign-time) var(--sign-curve) var(--sign-delay) backwards;
+}
+
+html:not([data-seen]) .signature-pen {
+  animation: sign-travel var(--sign-time) var(--sign-curve) var(--sign-delay) backwards;
+}
+
+html:not([data-seen]) .signature-pen::before {
+  animation: sign-nib var(--sign-time) linear var(--sign-delay) backwards;
+}
+
+@keyframes sign-settle {
+  from {
+    opacity: 1;
+    scale: 1;
+    filter: blur(0);
+  }
+  to {
+    opacity: 0;
+    scale: 0.94;
+    filter: blur(3px);
+  }
+}
+
+@keyframes name-set {
+  from {
+    opacity: 0;
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
+@keyframes sign-ink {
+  from {
+    clip-path: inset(-70% 100% -70% -15%);
+  }
+  to {
+    clip-path: inset(-70% -8% -70% -15%);
+  }
+}
+
+@keyframes sign-travel {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 100% 0;
+  }
+}
+
+/* The nib: down onto the paper, a few small dips and lifts, then off. */
+@keyframes sign-nib {
+  0% {
+    opacity: 0;
+    translate: 0 0.06em;
+    scale: 0.7;
+  }
+  6% {
+    opacity: 1;
+  }
+  22% {
+    translate: 0 -0.08em;
+    scale: 1;
+  }
+  48% {
+    translate: 0 0.07em;
+    scale: 1.1;
+  }
+  74% {
+    translate: 0 -0.05em;
+    scale: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    translate: 0 -0.14em;
+    scale: 0.6;
+  }
+}
+
+/* Less motion: no writing, no settling. Just the name. */
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-seen]) :is(.signature, .name-plain, .signature-ink, .signature-pen),
+  html:not([data-seen]) .signature-pen::before {
+    animation: none;
+  }
+}
+
+/* Night: the moon's dark side as an outline, the lit side in ink. */
+.sun circle[data-moon] {
+  fill: none;
+  stroke: var(--color-ink-3);
+  stroke-width: 0.8;
+}
+
+.sun path[data-lit] {
+  fill: var(--color-ink);
+  stroke: none;
+}
+
+/*
+  The time in Ankara is a button: behind it, a small card about the day
+  here. It grows out of the corner it hangs from, quicker to leave than
+  to arrive.
+*/
+.ankara {
+  position: relative;
+  white-space: nowrap;
+  color: var(--color-ink-2);
+}
+
+.ankara-time {
+  color: inherit;
+  scale: none;
+  transition: color 140ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ankara-time:hover {
+    color: var(--color-ink);
+  }
+}
+
+.ankara-time[aria-expanded="true"] {
+  color: var(--color-ink);
+}
+
+.ankara-card {
+  position: absolute;
+  top: calc(100% + 0.625rem);
+  right: -0.75rem;
+  z-index: 20;
+  display: grid;
+  gap: 0.125rem;
+  width: max-content;
+  max-width: min(18rem, calc(100vw - 2rem));
+  padding: 0.5625rem 0.75rem 0.625rem;
+  border-radius: 10px;
+  background: var(--color-paper);
+  box-shadow:
+    0 0 0 1px var(--color-rule),
+    0 10px 24px -12px color-mix(in srgb, var(--color-ink) 22%, transparent);
+  font-size: var(--text-caption);
+  line-height: 1.25rem;
+  white-space: normal;
+  text-align: left;
+  transform-origin: top right;
+  opacity: 0;
+  scale: 0.97;
+  translate: 0 -2px;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 100ms var(--ease-out),
+    scale 100ms var(--ease-out),
+    translate 100ms var(--ease-out),
+    visibility 0s linear 100ms;
+}
+
+.ankara-card[data-open] {
+  opacity: 1;
+  scale: 1;
+  translate: 0 0;
+  visibility: visible;
+  pointer-events: auto;
+  transition-duration: 180ms, 180ms, 180ms, 0s;
+  transition-delay: 0s;
+}
+
+.ankara-line {
+  display: block;
+  color: var(--color-ink-2);
+}
+
+.ankara-line[data-strong] {
+  color: var(--color-ink);
+}
+
+/* When the minute turns, only the digits that changed roll in. */
+.clock .digit {
+  display: inline-block;
+  animation: digit-in 260ms var(--ease-out) both;
+}
+
+@keyframes digit-in {
+  from {
+    opacity: 0;
+    translate: 0 0.3em;
+    filter: blur(2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ankara-card {
+    scale: 1;
+    translate: 0 0;
+  }
+
+  .clock .digit {
+    animation-name: fade-in;
+  }
 }
 
 /* Bio: one voice or the other, word by word. */
@@ -1482,7 +1828,8 @@ html[data-hide-elsewhere] [data-section="elsewhere"] {
   ──────
   A pocket ikas Studio for the home page. Geometry, colors and motion come
   from the real editor: a 57px rail and a 287px panel, a 59px bar, rows on
-  a 36px rhythm, orange for sections, indigo for components and actions.
+  a 36px rhythm, orange for sections. Purple is the real product's, and
+  only for Publish; every other accent is lime.
 */
 :root {
   --st-rail: 57px;
@@ -1500,10 +1847,13 @@ html[data-hide-elsewhere] [data-section="elsewhere"] {
   --st-card: #f9fafb;
   --st-border: #e5e7eb;
   --st-border-strong: #d1d5dc;
-  --st-accent: #4f39f6;
-  --st-accent-soft: #eef2ff;
+  /* Details: focus, the drop line, component icons, progress. Lime, dark
+     enough on white to read as a line or a word. */
+  --st-accent: #65a30d;
+  --st-accent-text: #4d7c0f;
+  --st-accent-soft: #f7fee7;
 
-  /* Studio's brand moment: the premium indigo in light, lime in the dark. */
+  /* Publish, and only Publish: the real Studio's purple, in both schemes. */
   --st-brand: #4f39f6;
   --st-brand-text: #ffffff;
   --st-brand-highlight: rgb(255 255 255 / 0.28);
@@ -1512,6 +1862,8 @@ html[data-hide-elsewhere] [data-section="elsewhere"] {
   --st-success: #00bc7d;
   --st-success-soft: #ecfdf5;
   --st-tooltip: #364153;
+  --st-swatch-edge: rgb(16 24 40 / 0.1);
+  --st-checker: #e0e0e0;
   --st-emboss-bg: linear-gradient(180deg, #ffffff 0%, #f3f4f6 100%);
   --st-emboss-shadow:
     0 0 0 1px rgb(16 24 40 / 0.08),
@@ -1533,14 +1885,15 @@ html[data-hide-elsewhere] [data-section="elsewhere"] {
     --st-card: #1c1c1f;
     --st-border: #2a2a2e;
     --st-border-strong: #3a3a3f;
-    --st-accent: #7c86ff;
-    --st-accent-soft: #23234a;
-    --st-brand: #a3e635;
-    --st-brand-text: #1a2e05;
-    --st-brand-highlight: rgb(255 255 255 / 0.45);
-    --st-brand-glow: rgb(163 230 53 / 0.35);
+    --st-accent: #a3e635;
+    --st-accent-text: #bef264;
+    --st-accent-soft: #1c2a0a;
+    --st-brand-highlight: rgb(255 255 255 / 0.2);
+    --st-brand-glow: rgb(79 57 246 / 0.45);
     --st-success-soft: #0f2a22;
     --st-tooltip: #3a3a3f;
+    --st-swatch-edge: rgb(255 255 255 / 0.12);
+    --st-checker: #404040;
     --st-emboss-bg: linear-gradient(180deg, #2a2a2e 0%, #1f1f22 100%);
     --st-emboss-shadow: 0 0 0 1px rgb(255 255 255 / 0.06), 0 1px 2px rgb(0 0 0 / 0.4), inset 0 1px 0 rgb(255 255 255 / 0.06);
     --st-shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.5), 0 8px 10px -6px rgb(0 0 0 / 0.4);
@@ -1558,14 +1911,15 @@ html[data-hide-elsewhere] [data-section="elsewhere"] {
   --st-card: #1c1c1f;
   --st-border: #2a2a2e;
   --st-border-strong: #3a3a3f;
-  --st-accent: #7c86ff;
-  --st-accent-soft: #23234a;
-  --st-brand: #a3e635;
-  --st-brand-text: #1a2e05;
-  --st-brand-highlight: rgb(255 255 255 / 0.45);
-  --st-brand-glow: rgb(163 230 53 / 0.35);
+  --st-accent: #a3e635;
+  --st-accent-text: #bef264;
+  --st-accent-soft: #1c2a0a;
+  --st-brand-highlight: rgb(255 255 255 / 0.2);
+  --st-brand-glow: rgb(79 57 246 / 0.45);
   --st-success-soft: #0f2a22;
   --st-tooltip: #3a3a3f;
+  --st-swatch-edge: rgb(255 255 255 / 0.12);
+  --st-checker: #404040;
   --st-emboss-bg: linear-gradient(180deg, #2a2a2e 0%, #1f1f22 100%);
   --st-emboss-shadow: 0 0 0 1px rgb(255 255 255 / 0.06), 0 1px 2px rgb(0 0 0 / 0.4), inset 0 1px 0 rgb(255 255 255 / 0.06);
   --st-shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.5), 0 8px 10px -6px rgb(0 0 0 / 0.4);
@@ -1781,6 +2135,7 @@ html[data-studio] [data-section][data-selected] {
   height: 36px;
   border-radius: 6px;
   background: var(--st-card);
+  color: var(--st-strong);
 }
 
 .st-rail-tabs {
@@ -2117,128 +2472,647 @@ html[data-grabbing] * {
 
 /* ── Global Values ───────────────────────────────────────────────────── */
 
-.st-values {
+/*
+  After ikas Studio's own panel, at its measurements: a header that turns
+  into a back arrow, cards with a 24px embossed icon over a preview of what
+  they hold, 30px rows, and a lock on whatever the theme set.
+*/
+.st-gv {
   display: flex;
   flex-direction: column;
+}
+
+.st-gv-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: -12px -12px 12px;
+  padding: 12px;
+  border-bottom: 1px solid var(--st-border);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+  color: var(--st-strong);
+}
+
+.st-gv-back {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin-left: -2px;
+  border-radius: 6px;
+  color: var(--st-muted);
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.st-gv-body {
+  display: flex;
+  flex-direction: column;
+  animation: st-side-in 180ms var(--ease-out) both;
+}
+
+.st-gv-cards {
+  display: grid;
   gap: 8px;
 }
 
-.st-card {
-  border: 1px solid var(--st-border);
-  border-radius: 8px;
-  transition: border-color 150ms ease;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .st-card:hover {
-    border-color: var(--st-border-strong);
-  }
-}
-
-.st-card-head {
-  display: flex;
-  align-items: center;
+.st-gv-card {
+  display: grid;
   gap: 10px;
   width: 100%;
   padding: 12px;
+  border: 1px solid var(--st-border);
+  border-radius: 8px;
   text-align: left;
+  color: var(--st-strong);
+  transition: border-color 150ms ease;
 }
 
-.st-card-icon {
+.st-gv-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.st-gv-icon {
   display: grid;
   flex: none;
   place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 6px;
-  background: var(--st-card);
-  color: var(--st-strong);
-  font-size: 1.375rem;
-  line-height: 1;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: var(--st-emboss-bg);
+  box-shadow: var(--st-emboss-shadow);
+  color: var(--st-text);
 }
 
-.st-swatch {
-  display: flex;
-  overflow: hidden;
-  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.1);
-}
-
-.st-swatch i {
+.st-gv-card-title {
   flex: 1;
-  height: 100%;
-  background: var(--color-paper);
-}
-
-.st-swatch i + i {
-  background: var(--color-ink);
-}
-
-.st-card-title {
-  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
   font-weight: 500;
-  color: var(--st-strong);
 }
 
-.st-card-sub {
+.st-gv-arrow {
+  flex: none;
+  color: var(--st-muted);
+}
+
+.st-gv-foot {
   display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: 0.75rem;
   line-height: 1.125rem;
   color: var(--st-muted);
 }
 
-.st-card-chevron {
-  color: var(--st-faint);
-  transition: rotate 200ms var(--ease-out);
+.st-gv-text {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
 }
 
-.st-card[data-open] .st-card-chevron {
-  rotate: 90deg;
+.st-gv-text .st-gv-foot {
+  line-height: 1.25rem;
 }
 
-.st-label {
-  padding: 0 12px 6px;
+.st-gv-aa {
+  flex: none;
+  font-size: 1.375rem;
+  line-height: 1.625rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--st-strong);
+}
+
+.st-gv-strip {
+  position: relative;
+  display: flex;
+  height: 22px;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+/* Over the slices, so white and near-black keep an edge against the panel. */
+.st-gv-strip::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--st-swatch-edge);
+}
+
+.st-gv-strip i {
+  flex: 1;
+  min-width: 0;
+}
+
+.st-gv-tiles {
+  display: flex;
+  gap: 8px;
+}
+
+.st-gv-tile {
+  display: grid;
+  flex: 1;
+  gap: 4px;
+  min-width: 0;
+}
+
+.st-gv-swatch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 40px;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: var(--sw-bg);
+  box-shadow: inset 0 0 0 1px var(--st-swatch-edge);
+  transition: box-shadow 150ms ease;
+}
+
+.st-gv-swatch-aa {
+  font-size: 0.9375rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+  color: var(--sw-ink);
+}
+
+.st-gv-swatch i {
+  width: 18px;
+  height: 8px;
+  border-radius: 3px;
+  background: var(--sw-button);
+}
+
+/* The two schemes as they are, whatever the panel's own scheme. */
+.st-gv-swatch[data-scheme="light"] {
+  --sw-bg: #ffffff;
+  --sw-ink: #1d1d1f;
+  --sw-button: #1d1d1f;
+}
+
+.st-gv-swatch[data-scheme="dark"] {
+  --sw-bg: #101011;
+  --sw-ink: #ededf0;
+  --sw-button: #ededf0;
+}
+
+.st-gv-swatch[data-scheme="auto"] {
+  --sw-bg: linear-gradient(90deg, #ffffff 50%, #101011 50%);
+  --sw-ink: #1d1d1f;
+  --sw-button: #ededf0;
+}
+
+.st-gv-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+}
+
+/* A pill, as the product's summary chips and source tags are. */
+.st-gv-chip,
+.st-gv-tag {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  border-radius: 999px;
+  background: var(--st-hover);
+  color: var(--st-text);
+  white-space: nowrap;
+}
+
+.st-gv-chip {
+  padding: 0 8px;
   font-size: 0.75rem;
+  line-height: 1.25rem;
+}
+
+.st-gv-tag {
+  padding: 0 6px;
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  font-weight: 500;
+}
+
+/* Text Styles and Color run edge to edge, like the product's lists. */
+.st-gv-body[data-flush] {
+  margin: 0 -12px;
+}
+
+.st-gv-source {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 10px 12px 4px;
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+  font-weight: 500;
   color: var(--st-muted);
 }
 
-.st-fonts {
-  list-style: none;
-  margin: 0;
-  padding: 0 6px 6px;
+.st-gv-body > .st-gv-source:first-child {
+  padding-top: 0;
+  min-height: 24px;
 }
 
-.st-fonts button {
+.st-gv-texts {
+  display: grid;
+  gap: 8px;
+  padding: 4px 12px;
+}
+
+.st-gv-text-style {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px;
+  border: 1px solid var(--st-border);
+  border-radius: 6px;
+  background: var(--st-card);
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+  font-weight: 500;
+  color: var(--st-strong);
+}
+
+.st-gv-text-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.st-gv-text-desc {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 60%;
+  color: var(--st-muted);
+}
+
+.st-gv-text-desc > span {
+  white-space: nowrap;
+}
+
+.st-gv-text-font {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* A hairline between the font and the size; none after the Default tag. */
+.st-gv-text-desc > span:not(:last-child):not(.st-gv-tag) {
+  position: relative;
+  padding-right: 6px;
+}
+
+.st-gv-text-desc > span:not(:last-child):not(.st-gv-tag)::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: 1px;
+  height: 10px;
+  translate: 0 -50%;
+  background: var(--st-border-strong);
+}
+
+.st-gv-field {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+}
+
+.st-gv-field-title {
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+  color: var(--st-strong);
+}
+
+.st-gv-input {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  height: 32px;
+  padding: 0 8px 0 10px;
+  border: 1px solid var(--st-border);
+  border-radius: 6px;
+  background: var(--st-bg);
+  font: inherit;
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  text-align: left;
+  color: var(--st-strong);
+  transition: border-color 150ms ease;
+}
+
+input.st-gv-input {
+  background: var(--st-card);
+  color: var(--st-text);
+  outline: none;
+}
+
+.st-gv-input-chevron {
+  flex: none;
+  color: var(--st-muted);
+}
+
+.st-gv-menu {
+  position: absolute;
+  top: calc(100% - 8px);
+  left: 12px;
+  right: 12px;
+  z-index: 5;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  border: 1px solid var(--st-border);
+  border-radius: 8px;
+  background: var(--st-bg);
+  box-shadow: var(--st-shadow-xl);
+  transform-origin: top center;
+  animation: st-pop-in 160ms var(--ease-out) both;
+}
+
+.st-gv-menu button {
   display: flex;
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  height: 36px;
+  height: 32px;
   padding: 0 8px;
   border-radius: 6px;
-  color: var(--st-text);
-  font-size: 1rem;
-}
-
-.st-fonts button[aria-checked="true"] {
+  font-size: 0.875rem;
   color: var(--st-strong);
-  background: var(--st-card);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .st-fonts button:hover {
-    background: var(--st-hover);
-  }
+.st-gv-menu button[aria-selected="true"] {
+  background: var(--st-hover);
 }
 
-.st-fonts svg {
+.st-gv-check {
+  flex: none;
   color: var(--st-accent);
 }
 
+@keyframes st-pop-in {
+  from {
+    opacity: 0;
+    scale: 0.97;
+  }
+}
+
+/* Color: 34px rows, 2px apart, a 16px swatch over a checkerboard. */
+.st-gv-colors {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 8px;
+}
+
+.st-gv-color {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 8px;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--st-strong);
+}
+
+.st-gv-color-swatch {
+  position: relative;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  background-image:
+    linear-gradient(45deg, var(--st-checker) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--st-checker) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--st-checker) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--st-checker) 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+}
+
+.st-gv-color-swatch::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--swatch);
+  box-shadow: inset 0 0 0 1px var(--st-swatch-edge);
+}
+
+.st-gv-color-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.st-gv-color-hex {
+  flex: 0 1 auto;
+  min-width: 0;
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--st-muted);
+  white-space: nowrap;
+}
+
+/* Theme Settings: the product's tree, 36px rows, children 16px in. */
+.st-gv-node {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  height: 36px;
+  padding: 0 12px 0 22px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-align: left;
+  color: var(--st-strong);
+  cursor: pointer;
+  transition: background-color 200ms ease;
+}
+
+.st-gv-node[aria-pressed="true"] {
+  background: var(--st-hover);
+}
+
+.st-gv-node-chevron {
+  flex: none;
+  color: var(--st-muted);
+  rotate: 270deg;
+  transition: rotate 200ms ease;
+}
+
+.st-gv-node[aria-expanded="true"] .st-gv-node-chevron {
+  rotate: 0deg;
+}
+
+.st-gv-node-icon {
+  flex: none;
+  margin-left: 4px;
+  color: var(--st-muted);
+}
+
+.st-gv-node-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.st-gv-node-lock {
+  display: grid;
+  margin-left: auto;
+  color: var(--st-muted);
+}
+
+.st-gv-children {
+  margin-left: 16px;
+}
+
+/* A setting's popover, beside the panel. */
+.st-gv-popover {
+  position: absolute;
+  left: calc(var(--st-panel) + 8px);
+  z-index: 6;
+  width: 280px;
+  border: 1px solid var(--st-border);
+  border-radius: 8px;
+  background: var(--st-bg);
+  box-shadow: var(--st-shadow-xl);
+  transform-origin: left top;
+  animation: st-pop-in 160ms var(--ease-out) both;
+}
+
+.st-gv-popover-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px;
+  border-bottom: 1px solid var(--st-border);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+  color: var(--st-strong);
+}
+
+.st-gv-popover-close {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin-right: -2px;
+  border-radius: 6px;
+  color: var(--st-muted);
+}
+
+.st-gv-popover-body {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+}
+
+.st-gv-popover-body .st-gv-field-title {
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+  color: var(--st-text);
+}
+
+.st-gv-popover-body .st-gv-input + .st-gv-field-title {
+  margin-top: 6px;
+}
+
+.st-gv-popover-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--st-border);
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+  color: var(--st-muted);
+}
+
+.st-gv-popover-open {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  font-weight: 500;
+  color: var(--st-accent-text);
+  white-space: nowrap;
+}
+
+/* Color Schemes: a page over the canvas, the rail left in view. */
+.st-gv-page {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: var(--st-rail);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  background: var(--st-card);
+  animation: st-side-in 180ms var(--ease-out) both;
+}
+
+.st-gv-page-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  border-bottom: 1px solid var(--st-border);
+  background: var(--st-bg);
+}
+
+.st-gv-page-source {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+  color: var(--st-strong);
+}
+
+/* The product's segmented control: a well with an embossed thumb. */
 .st-segment {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 2px;
-  margin: 0 12px 12px;
   padding: 2px;
   border-radius: 8px;
   background: var(--st-hover);
@@ -2249,6 +3123,7 @@ html[data-grabbing] * {
   border-radius: 6px;
   color: var(--st-muted);
   font-size: 0.8125rem;
+  transition: color 150ms ease;
 }
 
 .st-segment button[aria-checked="true"] {
@@ -2256,6 +3131,93 @@ html[data-grabbing] * {
   box-shadow: var(--st-emboss-shadow);
   color: var(--st-strong);
   font-weight: 500;
+}
+
+.st-segment.st-gv-page-scheme {
+  width: 216px;
+  margin-left: auto;
+}
+
+.st-gv-table {
+  margin: 20px;
+  overflow: auto;
+  border: 1px solid var(--st-border);
+  border-radius: 8px;
+  background: var(--st-bg);
+}
+
+.st-gv-tr {
+  display: grid;
+  grid-template-columns: minmax(140px, 1fr) repeat(2, minmax(160px, 1fr));
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--st-border);
+}
+
+.st-gv-tr:last-child {
+  border-bottom: 0;
+}
+
+.st-gv-tr[data-head] {
+  min-height: 36px;
+  background: var(--st-card);
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+  font-weight: 500;
+  color: var(--st-muted);
+}
+
+.st-gv-tr[data-head] > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.st-gv-td-name {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--st-strong);
+}
+
+.st-gv-td-color {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--st-text);
+}
+
+:is(.st-gv-card, .st-gv-back, .st-gv-node, .st-gv-input, .st-gv-menu button, .st-gv-popover-close):focus-visible {
+  outline: 1.5px solid var(--st-accent);
+  outline-offset: -1.5px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .st-gv-back:hover,
+  .st-gv-popover-close:hover {
+    background: var(--st-hover);
+    color: var(--st-strong);
+  }
+
+  .st-gv-card:hover {
+    border-color: var(--st-border-strong);
+  }
+
+  .st-gv-node:hover,
+  .st-gv-menu button:hover {
+    background: var(--st-hover);
+  }
+
+  button.st-gv-input:hover {
+    border-color: var(--st-border-strong);
+  }
+
+  .st-gv-popover-open:hover {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
 }
 
 /* ── Bar ─────────────────────────────────────────────────────────────── */
@@ -2724,16 +3686,6 @@ html[data-intro] .st-node > .st-item::before {
 }
 
 /* The Studio line always says what it does. */
-.row .when.studio-try {
-  color: var(--color-ink-2);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .row:hover .when.studio-try {
-    color: var(--color-ink);
-  }
-}
-
 /* ── The Studio preview shown when hovering its line ─────────────────── */
 
 .sp {
@@ -2883,7 +3835,7 @@ html[data-intro] .st-node > .st-item::before {
   align-items: center;
   gap: 4px;
   white-space: nowrap;
-  color: var(--st-accent);
+  color: var(--st-accent-text);
   font-weight: 500;
   font-size: 0.8125rem;
   text-align: left;
@@ -2896,31 +3848,116 @@ html[data-intro] .st-node > .st-item::before {
   }
 }
 
+/*
+  The Studio line's shortcut, drawn as a key: the one raised thing on the
+  page. A face on a skirt, both from the page's own tokens. Under the
+  pointer it rises a step; pressed, the face drops onto the skirt and the
+  bottom edge stays put, the way a real key travels. It presses itself
+  once when it first comes into view (data-demo).
+*/
 .studio-try {
   display: inline-flex;
   align-items: center;
 }
 
-/* "Try it" names its shortcut on devices that have a keyboard. */
-.studio-try kbd {
-  display: inline-grid;
-  place-items: center;
-  min-width: 1.125rem;
-  height: 1.125rem;
-  margin-left: 0.375rem;
-  padding: 0 0.25rem;
-  border-radius: 4px;
-  box-shadow: inset 0 0 0 1px var(--color-rule);
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  line-height: 1;
-  vertical-align: 0.0625rem;
-  color: var(--color-ink-3);
+.studio-try-keys {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4375rem;
 }
 
+.studio-try-touch {
+  display: none;
+}
+
+.key {
+  --key-top: var(--color-paper);
+  --key-edge: color-mix(in srgb, var(--color-ink) 12%, var(--color-paper));
+  --key-skirt: color-mix(in srgb, var(--color-ink) 16%, var(--color-paper));
+  --key-depth: 2px;
+  --key-y: -1px;
+  --key-rest: inset 0 0 0 1px var(--key-edge), 0 var(--key-depth) 0 0 var(--key-skirt);
+  --key-pressed: inset 0 0 0 1px var(--key-edge), 0 0 0 0 var(--key-skirt);
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.375rem;
+  height: 1.375rem;
+  padding: 0 0.375rem;
+  border-radius: 5px;
+  background: var(--key-top);
+  box-shadow: var(--key-rest);
+  translate: 0 var(--key-y);
+  font-family: inherit;
+  font-size: var(--text-caption);
+  font-weight: 500;
+  line-height: 1;
+  color: var(--color-ink);
+  transition:
+    translate 160ms var(--ease-out),
+    box-shadow 160ms var(--ease-out);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .key {
+    --key-top: color-mix(in srgb, var(--color-ink) 7%, var(--color-well));
+    --key-edge: color-mix(in srgb, var(--color-ink) 14%, var(--color-well));
+    --key-skirt: color-mix(in srgb, var(--color-ink) 8%, var(--color-paper));
+  }
+}
+
+:root[data-theme="dark"] .key {
+  --key-top: color-mix(in srgb, var(--color-ink) 7%, var(--color-well));
+  --key-edge: color-mix(in srgb, var(--color-ink) 14%, var(--color-well));
+  --key-skirt: color-mix(in srgb, var(--color-ink) 8%, var(--color-paper));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .row:hover .key {
+    --key-depth: 3px;
+    --key-y: -2px;
+  }
+}
+
+.key[data-down],
+.row:active .key {
+  translate: 0 calc(var(--key-y) + var(--key-depth));
+  box-shadow: var(--key-pressed);
+  transition-duration: 60ms;
+}
+
+.key[data-demo] {
+  animation: key-tap 560ms var(--ease-out);
+}
+
+@keyframes key-tap {
+  0%,
+  100% {
+    translate: 0 var(--key-y);
+    box-shadow: var(--key-rest);
+  }
+  14%,
+  40% {
+    translate: 0 calc(var(--key-y) + var(--key-depth));
+    box-shadow: var(--key-pressed);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .key,
+  .key[data-down],
+  .row:active .key {
+    translate: 0 var(--key-y);
+  }
+}
+
+/* No keyboard: no key. The line itself opens Studio. */
 @media (hover: none) {
-  .studio-try kbd {
+  .studio-try-keys {
     display: none;
+  }
+
+  .studio-try-touch {
+    display: inline;
   }
 }
 
@@ -3012,3 +4049,141 @@ html[data-intro] .st-node > .st-item::before {
 body.modal-open .fixed.bottom-8 {
   display: none !important;
 }
+
+/* ── View transitions ─────────────────────────────────────────────── */
+
+/*
+  Navigations run inside React's <ViewTransition> (components/transitions.tsx).
+  The old page leaves fast, the new one arrives a touch slower and a beat
+  later, so the two never sit on top of each other. Going into something,
+  the new page rises a few pixels into place; coming back, it settles down
+  into place; anything else just crossfades. No blur: a whole page
+  smeared for a frame reads as a glitch, not as motion.
+*/
+:root {
+  --vt-exit: 120ms;
+  --vt-enter: 220ms;
+  --vt-gap: 60ms;
+  --vt-move: 320ms;
+}
+
+/* Clicks go to the live page, not the overlay. */
+::view-transition {
+  pointer-events: none;
+}
+
+/* What isn't named holds still: the background, the header between inner pages. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+
+::view-transition-old(.page-fade),
+::view-transition-old(.page-forward),
+::view-transition-old(.page-back) {
+  animation: vt-out var(--vt-exit) var(--ease-out) both;
+}
+
+::view-transition-new(.page-fade),
+::view-transition-new(.page-forward),
+::view-transition-new(.page-back) {
+  animation: vt-in var(--vt-enter) var(--ease-out) var(--vt-gap) both;
+}
+
+::view-transition-old(.page-forward) {
+  --vt-to: -4px;
+}
+
+::view-transition-new(.page-forward) {
+  --vt-from: 6px;
+}
+
+::view-transition-old(.page-back) {
+  --vt-to: 4px;
+}
+
+::view-transition-new(.page-back) {
+  --vt-from: -6px;
+}
+
+@keyframes vt-out {
+  to {
+    opacity: 0;
+    translate: 0 var(--vt-to, 0);
+  }
+}
+
+@keyframes vt-in {
+  from {
+    opacity: 0;
+    translate: 0 var(--vt-from, 0);
+  }
+}
+
+/*
+  The clicked title on its way to the heading of the page it opens. The
+  box travels; the two texts stay at their own sizes (a 16px line is never
+  stretched into a 28px heading) and hand over: the line fades out in the
+  first half, the heading fades in over the second.
+*/
+::view-transition-group(.morph) {
+  animation-duration: var(--vt-move);
+  animation-timing-function: var(--ease-in-out);
+}
+
+::view-transition-old(.morph),
+::view-transition-new(.morph) {
+  inline-size: auto;
+  block-size: auto;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(.morph) {
+  animation: vt-title-out var(--vt-move) var(--ease-out) both;
+}
+
+::view-transition-new(.morph) {
+  animation: vt-title-in var(--vt-move) var(--ease-out) both;
+}
+
+@keyframes vt-title-out {
+  55%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-title-in {
+  0%,
+  35% {
+    opacity: 0;
+  }
+}
+
+/* Less motion: pages only crossfade, and the title changes in place. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(.page-fade),
+  ::view-transition-old(.page-forward),
+  ::view-transition-old(.page-back) {
+    animation-name: vt-fade-out;
+  }
+
+  ::view-transition-new(.page-fade),
+  ::view-transition-new(.page-forward),
+  ::view-transition-new(.page-back) {
+    animation-name: fade-in;
+  }
+
+  ::view-transition-group(.morph),
+  ::view-transition-old(.morph),
+  ::view-transition-new(.morph) {
+    animation-duration: 0s;
+  }
+}
+
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
