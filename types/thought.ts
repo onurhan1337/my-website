@@ -8,9 +8,3 @@ export interface ThoughtPost {
   slug: string;
   content: string;
 }
-
-export interface ThoughtCardProps {
-  thought: ThoughtPost & {
-    renderedContent: React.ReactNode;
-  };
-}

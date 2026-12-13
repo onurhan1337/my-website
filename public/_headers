@@ -3,3 +3,6 @@
 
 /blog/*/opengraph-image
   Content-Type: image/png
+
+/thoughts/*/opengraph-image
+  Content-Type: image/png

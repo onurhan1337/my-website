@@ -1,220 +1,219 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
-import {
-  Mic,
-  FileText,
-  Brain,
-  Volume2,
-  Headphones,
-  Play,
-  Pause,
-} from "lucide-react";
+import { useEffect, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+import { cn } from "@/lib/utils";
 
-const STEPS = [
-  { id: "speech", name: "Speech", icon: Mic, duration: 1000 },
-  { id: "stt", name: "STT", icon: FileText, duration: 800 },
-  { id: "llm", name: "LLM", icon: Brain, duration: 1200 },
-  { id: "tts", name: "TTS", icon: Volume2, duration: 600 },
-  { id: "output", name: "Output", icon: Headphones, duration: 400 },
+type Mode = "streaming" | "batch";
+type Phase = "idle" | "running" | "done";
+type StageState = "idle" | "busy" | "done";
+
+/*
+  Milliseconds until each stage hands something to the next: its first chunk
+  when streaming, its whole result in batch. Illustrative numbers, set
+  against the post's thresholds (under 200ms feels human, past 500ms robotic).
+*/
+const STAGES = [
+  { name: "Speech", ms: { streaming: 20, batch: 600 } },
+  { name: "STT", ms: { streaming: 50, batch: 400 } },
+  { name: "LLM", ms: { streaming: 70, batch: 1600 } },
+  { name: "TTS", ms: { streaming: 40, batch: 700 } },
+  { name: "Output", ms: { streaming: 10, batch: 10 } },
+] as const;
+
+const MODES: Array<{ id: Mode; label: string }> = [
+  { id: "streaming", label: "Streaming" },
+  { id: "batch", label: "Batch" },
 ];
 
+const EASE_OUT = [0.23, 1, 0.32, 1] as const;
+const EASE_IN_OUT = [0.77, 0, 0.175, 1] as const;
+
+/*
+  Explanatory motion, so slower than UI. A stage holds in proportion to its
+  latency, never so briefly it can't be seen; the hop to the next stage is
+  one steady move.
+*/
+const holdFor = (ms: number) => Math.max(240, ms * 0.6);
+const TRAVEL_MS = 280;
+
+const formatMs = (ms: number) => `${ms.toLocaleString("en-US")} ms`;
+
+function verdict(total: number) {
+  if (total < 200) return "feels human";
+  if (total < 500) return "noticeable, but acceptable";
+  return "feels robotic";
+}
+
 export function RealtimeAudioFlow() {
-  const [isRunning, setIsRunning] = useState(false);
-  const [currentStep, setCurrentStep] = useState(-1);
-  const [completedSteps, setCompletedSteps] = useState(new Set());
-  const [totalLatency, setTotalLatency] = useState(0);
-
-  const resetState = () => {
-    setCurrentStep(-1);
-    setCompletedSteps(new Set());
-    setTotalLatency(0);
-  };
-
-  const toggleSimulation = useCallback(() => {
-    if (isRunning) {
-      setIsRunning(false);
-      resetState();
-    } else {
-      setIsRunning(true);
-      resetState();
-    }
-  }, [isRunning]);
+  const [mode, setMode] = useState<Mode>("streaming");
+  const [phase, setPhase] = useState<Phase>("idle");
+  /* Even ticks: stage tick/2 is working. Odd ticks: its output is on the way to the next. */
+  const [tick, setTick] = useState(-1);
+  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
-    if (!isRunning) return;
+    if (phase !== "running") return;
 
-    const timeouts: NodeJS.Timeout[] = [];
-    let delay = 0;
+    const timers: number[] = [];
+    let at = 0;
 
-    STEPS.forEach((step, i) => {
-      timeouts.push(
-        setTimeout(() => {
-          setCurrentStep(i);
-          setTotalLatency((prev) => prev + step.duration);
-        }, delay)
-      );
+    STAGES.forEach((stage, index) => {
+      timers.push(window.setTimeout(() => setTick(2 * index), at));
+      at += holdFor(stage.ms[mode]);
 
-      timeouts.push(
-        setTimeout(() => {
-          setCompletedSteps((prev) => {
-            const newSet = new Set(prev);
-            newSet.add(i);
-            return newSet;
-          });
-
-          if (i === STEPS.length - 1) {
-            setTimeout(() => {
-              setIsRunning(false);
-              setCurrentStep(-1);
-            }, 500);
-          }
-        }, delay + step.duration)
-      );
-
-      delay += step.duration + 200;
+      if (index < STAGES.length - 1) {
+        timers.push(window.setTimeout(() => setTick(2 * index + 1), at));
+        at += TRAVEL_MS;
+      }
     });
 
-    return () => timeouts.forEach(clearTimeout);
-  }, [isRunning]);
+    timers.push(window.setTimeout(() => setPhase("done"), at));
+    return () => timers.forEach((timer) => window.clearTimeout(timer));
+  }, [phase, mode]);
 
-  const getStepStyle = (index: number) => {
-    const isActive = currentStep === index;
-    const isCompleted = completedSteps.has(index);
-
-    if (isCompleted) return "bg-ink border-ink text-paper";
-    if (isActive) return "bg-paper border-ink text-ink";
-    return "bg-paper border-rule text-ink-3";
+  const play = () => {
+    setTick(-1);
+    setPhase(phase === "running" ? "idle" : "running");
   };
 
-  const getLatencyStatus = () => {
-    if (totalLatency < 200)
-      return {
-        mark: "●",
-        text: "Human-like",
-        desc: "Excellent! Feels human",
-      };
-    if (totalLatency < 500)
-      return {
-        mark: "◐",
-        text: "Acceptable",
-        desc: "Good, but noticeable",
-      };
-    return {
-      mark: "○",
-      text: "Robotic",
-      desc: "Too slow - feels robotic",
-    };
+  const choose = (next: Mode) => {
+    if (next === mode) return;
+    setMode(next);
+    setPhase("idle");
+    setTick(-1);
   };
 
-  const status = getLatencyStatus();
+  /*
+    Streaming: a stage keeps working after it hands on its first chunk, so
+    the whole chain is busy at once. Batch: a stage finishes before the next
+    one starts.
+  */
+  const stateOf = (index: number): StageState => {
+    if (phase === "done") return "done";
+    if (phase === "idle" || tick < 2 * index) return "idle";
+    if (tick === 2 * index || mode === "streaming") return "busy";
+    return "done";
+  };
+
+  const carried = (index: number) =>
+    phase === "done" || (phase === "running" && tick >= 2 * index + 1);
+
+  const total = STAGES.reduce((sum, stage) => sum + stage.ms[mode], 0);
 
   return (
-    <div className="my-8 rounded-md border border-rule bg-paper p-6">
-      <div className="mb-8 flex items-center justify-between gap-4">
-        <div>
-          <h3 className="mb-1 text-body font-medium text-ink">
-            Realtime audio processing
-          </h3>
-          <p className="font-mono text-caption text-ink-2">
-            Speech → STT → LLM → TTS → Output
-          </p>
-        </div>
-
+    <div className="figure">
+      <div className="figure-head">
+        <span className="figure-title">Realtime audio</span>
         <button
-          onClick={toggleSimulation}
-          className={`flex items-center gap-2 text-small transition-colors ${
-            isRunning
-              ? "text-ink-2 hover:text-ink"
-              : "rounded bg-ink px-3 py-1.5 text-paper"
-          }`}
+          type="button"
+          className="figure-button min-w-[4.5rem] shrink-0"
+          data-variant="primary"
+          onClick={play}
         >
-          {isRunning ? (
-            <Pause className="h-4 w-4" />
-          ) : (
-            <Play className="h-4 w-4" />
-          )}
-          {isRunning ? "Reset" : "Start"}
+          {phase === "running" ? "Stop" : phase === "done" ? "Replay" : "Play"}
         </button>
       </div>
 
-      <div className="relative h-40">
-        <div className="absolute left-0 right-0 top-12 flex items-center justify-between px-8">
-          {STEPS.slice(0, -1).map((_, i) => (
-            <div key={i} className="flex flex-1 justify-center">
-              <div className="h-px w-full max-w-32 overflow-hidden bg-rule">
-                <div
-                  className={`h-full bg-ink transition-all duration-500 ${
-                    completedSteps.has(i) ? "w-full" : "w-0"
-                  }`}
-                />
-              </div>
-            </div>
+      <div className="figure-body flex flex-col items-center gap-8">
+        <div
+          className="figure-segment"
+          role="group"
+          aria-label="How each stage hands off"
+        >
+          {MODES.map((option) => (
+            <button
+              key={option.id}
+              type="button"
+              aria-pressed={mode === option.id}
+              onClick={() => choose(option.id)}
+            >
+              {option.label}
+            </button>
           ))}
         </div>
 
-        <div className="relative z-10 flex items-start justify-between pt-4">
-          {STEPS.map((step, i) => {
-            const isActive = currentStep === i;
-            const isCompleted = completedSteps.has(i);
-            const Icon = step.icon;
+        <ol aria-label="Pipeline" className="grid w-full grid-cols-5">
+          {STAGES.map((stage, index) => {
+            const state = stateOf(index);
+            const isCarried = carried(index);
 
             return (
-              <div key={step.id} className="flex flex-1 flex-col items-center">
-                <div
-                  className={`relative flex h-16 w-16 items-center justify-center rounded-full border transition-colors duration-300 ${getStepStyle(
-                    i
-                  )}`}
-                >
-                  <Icon className="h-5 w-5" />
-                </div>
-
-                <div className="mt-4 text-center">
-                  <div
-                    className={`font-mono text-caption ${
-                      isActive || isCompleted ? "text-ink" : "text-ink-3"
-                    }`}
+              <li
+                key={stage.name}
+                className="relative flex flex-col items-center text-center"
+              >
+                {index < STAGES.length - 1 && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute left-[calc(50%+12px)] top-[6px] h-px w-[calc(100%-24px)] bg-rule"
                   >
-                    {step.name}
-                  </div>
+                    <motion.span
+                      className="absolute inset-0 origin-left bg-ink"
+                      initial={false}
+                      animate={
+                        reduceMotion
+                          ? { scaleX: 1, opacity: isCarried ? 1 : 0 }
+                          : { scaleX: isCarried ? 1 : 0, opacity: 1 }
+                      }
+                      transition={
+                        isCarried
+                          ? reduceMotion
+                            ? { duration: 0.2, ease: EASE_OUT }
+                            : { duration: TRAVEL_MS / 1000, ease: EASE_IN_OUT }
+                          : { duration: 0 }
+                      }
+                    />
+                  </span>
+                )}
 
-                  {isActive && (
-                    <div className="mt-1 font-mono text-caption text-ink-2">
-                      {step.duration}ms
-                    </div>
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "relative size-[13px] rounded-full border transition-[background-color,border-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]",
+                    state === "idle" && "border-ink-3 bg-paper",
+                    state === "busy" && "border-ink bg-paper",
+                    state === "done" && "border-ink bg-ink"
                   )}
-                </div>
-              </div>
+                >
+                  {state === "busy" && !reduceMotion && (
+                    <motion.span
+                      className="absolute -inset-px rounded-full border border-ink"
+                      initial={{ scale: 1, opacity: 0.6 }}
+                      animate={{ scale: 2.4, opacity: 0 }}
+                      transition={{
+                        duration: 1.2,
+                        ease: EASE_OUT,
+                        repeat: Infinity,
+                      }}
+                    />
+                  )}
+                </span>
+
+                <span
+                  className={cn(
+                    "mt-3 text-caption transition-colors duration-200",
+                    state === "idle" ? "text-ink-2" : "text-ink"
+                  )}
+                >
+                  {stage.name}
+                </span>
+                <span className="whitespace-nowrap text-caption tabular-nums text-ink-2">
+                  {formatMs(stage.ms[mode])}
+                </span>
+              </li>
             );
           })}
-        </div>
+        </ol>
       </div>
 
-      {isRunning && (
-        <div className="mt-8 rounded-md bg-well p-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h4 className="mb-1 text-small font-medium text-ink">
-                Total latency: {totalLatency}ms
-              </h4>
-              <p className="text-caption text-ink-2">{status.desc}</p>
-            </div>
-            <div className="flex items-center gap-2 font-mono text-caption text-ink-2">
-              <span>{status.mark}</span>
-              <span>{status.text}</span>
-            </div>
-          </div>
-        </div>
-      )}
-
-      <div className="mt-8 border-l border-ink pl-4">
-        <p className="text-small text-ink-2">
-          <span className="font-mono text-caption text-ink">Key insight:</span>
-          <br />
-          Each step must stream data forward as soon as it&apos;s available.
-          <br />
-          Waiting for complete results kills the realtime experience.
-        </p>
+      <div className="figure-foot" aria-live="polite">
+        {mode === "streaming"
+          ? "Every stage passes its first partial result straight on."
+          : "Every stage waits for the one before it to finish."}{" "}
+        First sound after{" "}
+        <span className="tabular-nums text-ink">{formatMs(total)}</span>:{" "}
+        {verdict(total)}.
       </div>
     </div>
   );

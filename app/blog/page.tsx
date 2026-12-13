@@ -1,82 +1,93 @@
-import { BlogPaginatedList } from "@/components/blog-paginated-list";
-import Container from "@/components/shared/container";
+import { Lines } from "@/components/lines";
 import { PageTitle } from "@/components/page-title";
 import type { Metadata } from "next";
-import Script from "next/script";
 import { getAllBlogPostsList } from "../db/blog";
+import {
+  FEED_URL,
+  PERSON_REF,
+  SITE_NAME,
+  SITE_URL,
+  WEBSITE_ID,
+  baseOpenGraph,
+  baseTwitter,
+  jsonLd,
+} from "@/lib/site";
+
+const TITLE = "Blog";
+const DESCRIPTION = "Writing on software, the web, and building things.";
+const PAGE_URL = `${SITE_URL}/blog`;
 
 export const metadata: Metadata = {
-  title: "Blog",
-  description:
-    "Read Onurhan Demir's thoughts on software development, design, React, Next.js, TypeScript, and modern web technologies. Articles about building web applications and B2B SaaS solutions.",
-  keywords: [
-    "Onurhan Demir Blog",
-    "Software Development Blog",
-    "React Blog",
-    "Next.js Blog",
-    "TypeScript Blog",
-    "Web Development Articles",
-  ],
+  title: TITLE,
+  description: DESCRIPTION,
   openGraph: {
-    title: "Blog | Onurhan Demir",
-    description:
-      "Read Onurhan Demir's thoughts on software development, design, and modern web technologies.",
-    url: "https://onurhan.dev/blog",
+    ...baseOpenGraph,
+    title: `${TITLE} | ${SITE_NAME}`,
+    description: DESCRIPTION,
+    url: PAGE_URL,
+  },
+  twitter: {
+    ...baseTwitter,
+    title: `${TITLE} | ${SITE_NAME}`,
+    description: DESCRIPTION,
   },
   alternates: {
-    canonical: "https://onurhan.dev/blog",
+    canonical: PAGE_URL,
     types: {
-      "application/rss+xml": "https://onurhan.dev/feed.xml",
+      "application/rss+xml": FEED_URL,
     },
   },
 };
 
 export const dynamic = "force-static";
 
+const monthYear = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  year: "numeric",
+});
+
 export default async function Blog() {
   const posts = await getAllBlogPostsList();
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "https://onurhan.dev";
 
   const blogCollectionJsonLd = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
-    "@id": `${baseUrl}/blog`,
-    name: "Blog | Onurhan Demir",
-    description:
-      "Read Onurhan Demir's thoughts on software development, design, React, Next.js, TypeScript, and modern web technologies. Articles about building web applications and B2B SaaS solutions.",
-    url: `${baseUrl}/blog`,
+    "@id": PAGE_URL,
+    name: `${TITLE} | ${SITE_NAME}`,
+    description: DESCRIPTION,
+    url: PAGE_URL,
+    isPartOf: { "@id": WEBSITE_ID },
     mainEntity: {
       "@type": "Blog",
-      name: "Onurhan Demir's Blog",
-      description:
-        "Software development articles, tutorials, and insights on React, Next.js, TypeScript, and modern web technologies.",
-      author: {
-        "@type": "Person",
-        name: "Onurhan Demir",
-        url: baseUrl,
-      },
+      name: SITE_NAME,
+      description: DESCRIPTION,
+      author: PERSON_REF,
       blogPost: posts.map((post) => ({
         "@type": "BlogPosting",
         headline: post.metadata.title,
-        url: `${baseUrl}/blog/${post.slug}`,
+        url: `${SITE_URL}/blog/${post.slug}`,
         datePublished: post.metadata.publishedAt,
         description: post.metadata.summary,
+        author: PERSON_REF,
       })),
     },
   };
 
   return (
-    <Container>
-      <Script
-        id="blog-collection-structured-data"
+    <>
+      <script
         type="application/ld+json"
-        suppressHydrationWarning
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(blogCollectionJsonLd),
-        }}
+        dangerouslySetInnerHTML={{ __html: jsonLd(blogCollectionJsonLd) }}
       />
       <PageTitle title="Blog" description="Writing on software, the web, and building things." />
-      <BlogPaginatedList posts={posts} />
-    </Container>
+      <Lines
+        items={posts.map((post) => ({
+          name: post.metadata.title,
+          href: `/blog/${post.slug}`,
+          when: monthYear.format(new Date(`${post.metadata.publishedAt}T12:00:00`)),
+          dateTime: post.metadata.publishedAt,
+        }))}
+      />
+    </>
   );
 }

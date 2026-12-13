@@ -1,265 +1,244 @@
-'use client'
+"use client";
 
-import React, { useState, useEffect, useCallback, memo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useId, useState } from "react";
+import {
+  AnimatePresence,
+  LayoutGroup,
+  motion,
+  useReducedMotion,
+  type Transition,
+} from "framer-motion";
 
-const EASE = { duration: 0.2, ease: 'easeOut' as const };
+/*
+  An unbuffered channel has nowhere to put a value, so a send and a receive
+  have to meet. Whichever side arrives first blocks; when the other arrives
+  the value crosses in one move and both continue.
+*/
 
-// Extracted components for better performance
-const MessageDisplay = memo(({ message, isTimingOut }: { message: string | null; isTimingOut: boolean }) => {
-  if (!message) return null;
-  
+// The handoff is the explanation: the value crosses the whole figure.
+const TRAVEL: Transition = { duration: 0.5, ease: [0.77, 0, 0.175, 1] };
+const ENTER: Transition = { duration: 0.2, ease: [0.23, 1, 0.32, 1] };
+const EXIT: Transition = { duration: 0.15, ease: [0.23, 1, 0.32, 1] };
+
+type Tone = "neutral" | "blocked" | "delivered";
+
+interface Rendezvous {
+  /** The value the sender holds next. */
+  next: number;
+  senderBlocked: boolean;
+  receiverBlocked: boolean;
+  received: number | null;
+  note: string;
+  tone: Tone;
+}
+
+const INITIAL: Rendezvous = {
+  next: 1,
+  senderBlocked: false,
+  receiverBlocked: false,
+  received: null,
+  note: "No buffer here: a send waits for a receiver, and a receive waits for a sender.",
+  tone: "neutral",
+};
+
+function send(s: Rendezvous): Rendezvous {
+  if (s.senderBlocked) return s;
+  if (s.receiverBlocked) {
+    return {
+      ...s,
+      next: s.next + 1,
+      receiverBlocked: false,
+      received: s.next,
+      note: `The waiting receiver took ${s.next} the moment it was sent. Both continue.`,
+      tone: "delivered",
+    };
+  }
+  return {
+    ...s,
+    senderBlocked: true,
+    note: "Sender is blocked: nobody is receiving yet.",
+    tone: "blocked",
+  };
+}
+
+function receive(s: Rendezvous): Rendezvous {
+  if (s.receiverBlocked) return s;
+  if (s.senderBlocked) {
+    return {
+      ...s,
+      next: s.next + 1,
+      senderBlocked: false,
+      received: s.next,
+      note: `Handed ${s.next} to the receiver. The send and the receive finished together.`,
+      tone: "delivered",
+    };
+  }
+  return {
+    ...s,
+    receiverBlocked: true,
+    received: null,
+    note: "Receiver is blocked: nobody is sending yet.",
+    tone: "blocked",
+  };
+}
+
+const CHIP_TONE: Record<Tone, string> = {
+  neutral: "bg-paper text-ink inset-ring inset-ring-rule",
+  blocked: "bg-attention/10 text-attention inset-ring inset-ring-attention/30",
+  delivered: "bg-positive/10 text-positive inset-ring inset-ring-positive/25",
+};
+
+const DOT_TONE: Record<Tone, string> = {
+  neutral: "bg-ink-3",
+  blocked: "bg-attention",
+  delivered: "bg-positive",
+};
+
+function Value({
+  value,
+  tone,
+  scope,
+  reduce,
+  fresh = false,
+  lean = false,
+}: {
+  value: number;
+  tone: Tone;
+  scope: string;
+  reduce: boolean;
+  fresh?: boolean;
+  lean?: boolean;
+}) {
   return (
-    <motion.div
-      key={message}
-      initial={{ opacity: 0, y: -4 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: 4 }}
-      transition={EASE}
-      className={`
-        whitespace-nowrap text-caption
-        ${isTimingOut ? 'text-ink' : 'text-ink-2'}
-      `}
-    >
-      <span className="inline-flex items-center gap-2">
-        {isTimingOut && <span aria-hidden="true">○</span>}
-        {message}
-      </span>
-    </motion.div>
-  );
-});
-
-MessageDisplay.displayName = 'MessageDisplay';
-
-const HistoryItem = memo(({ item, index }: { item: { value: number }; index: number }) => (
-  <motion.div
-    key={index}
-    initial={{ opacity: 0, x: -4, height: 0 }}
-    animate={{ 
-      opacity: 1, 
-      x: 0, 
-      height: 'auto',
-      transition: {
-        duration: 0.2,
-        ease: 'easeOut',
-        delay: index * 0.05
+    <motion.span
+      layoutId={reduce ? undefined : `${scope}-v${value}`}
+      initial={
+        reduce ? { opacity: 0 } : fresh ? { opacity: 0, scale: 0.95 } : false
       }
-    }}
-    className="flex items-center gap-2 overflow-hidden"
-  >
-    <span className="text-caption text-ink" aria-hidden="true">●</span>
-    <div className="flex items-center gap-1.5">
-      <span className="text-small text-ink-2">Value</span>
-      <span className="font-mono text-caption text-ink">{item.value}</span>
-      <span className="text-small text-ink-2">transferred</span>
-    </div>
-  </motion.div>
-));
+      animate={{ opacity: 1, scale: 1, x: lean && !reduce ? 4 : 0 }}
+      exit={{ opacity: 0, scale: reduce ? 1 : 0.95, transition: EXIT }}
+      transition={{ layout: TRAVEL, default: ENTER }}
+      className={`absolute inset-0 flex items-center justify-center rounded-md font-mono text-small tabular-nums transition-[background-color,color,box-shadow] duration-200 ${CHIP_TONE[tone]}`}
+    >
+      {value}
+    </motion.span>
+  );
+}
 
-HistoryItem.displayName = 'HistoryItem';
+const STATUS = "text-caption transition-colors duration-200";
 
 export const UnbufferedChannelDemo = () => {
-  const [isBlocked, setIsBlocked] = useState(false);
-  const [isSending, setIsSending] = useState(false);
-  const [isReceiving, setIsReceiving] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
-  const [value, setValue] = useState<number>(1);
-  const [history, setHistory] = useState<Array<{action: string; value: number}>>([]);
-  const [isTimingOut, setIsTimingOut] = useState(false);
-
-  // Cleanup effect
-  useEffect(() => {
-    return () => {
-      setMessage(null);
-      setIsTimingOut(false);
-    };
-  }, []);
-
-  // Handle receive timeout
-  useEffect(() => {
-    if (!isReceiving || isSending) return;
-
-    setIsTimingOut(true);
-    const timeoutId = setTimeout(() => {
-      setIsReceiving(false);
-      setIsBlocked(false);
-      setIsTimingOut(false);
-      setMessage(null);
-    }, 3000);
-
-    return () => clearTimeout(timeoutId);
-  }, [isReceiving, isSending]);
-
-  const simulateSend = useCallback(() => {
-    if (!isBlocked) {
-      setIsBlocked(true);
-      setIsSending(true);
-      setValue(prev => prev + 1);
-      setMessage(`Waiting to send value ${value}...`);
-    }
-  }, [isBlocked, value]);
-
-  const simulateReceive = useCallback(() => {
-    if (isSending) {
-      const currentValue = value;
-      setIsSending(false);
-      setIsBlocked(false);
-      setIsReceiving(true);
-      setHistory(prev => [...prev, { action: 'transfer', value: currentValue }]);
-      setMessage(`Value ${currentValue} transferred`);
-      
-      const timeoutId = setTimeout(() => {
-        setIsReceiving(false);
-        setMessage(null);
-      }, 1500);
-
-      return () => clearTimeout(timeoutId);
-    } else {
-      setIsBlocked(true);
-      setIsReceiving(true);
-      setIsTimingOut(true);
-      setMessage('Waiting for sender (will timeout)');
-    }
-  }, [isSending, value]);
-
-  // Memoized class names
-  const senderClassName = `
-    flex h-24 w-32 items-center justify-center rounded-md border bg-paper transition-colors
-    ${isSending ? 'border-ink' : 'border-dashed border-rule'}
-  `;
-
-  const receiverClassName = `
-    flex h-24 w-32 items-center justify-center rounded-md border bg-paper transition-colors
-    ${isReceiving ? 'border-ink' : 'border-dashed border-rule'}
-  `;
-
-  const isSendDisabled = isBlocked;
-  const isReceiveDisabled = isReceiving && !isSending;
+  const [state, setState] = useState(INITIAL);
+  const reduce = useReducedMotion() ?? false;
+  const scope = useId();
+  const { next, received, senderBlocked, receiverBlocked } = state;
 
   return (
-    <div className="my-8 rounded-md bg-well p-6">
-      <div className="flex flex-col items-center space-y-6">
-        <div className="flex w-full max-w-2xl items-center justify-between">
-          {/* Sender */}
-          <motion.div 
-            animate={{ x: isSending ? 12 : 0 }}
-            transition={EASE}
-            className={senderClassName}
-          >
-            <div className="text-center">
-              <p className={`text-small ${isSending ? 'text-ink' : 'text-ink-2'}`}>Sender</p>
-              {isSending && (
-                <motion.p 
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={EASE}
-                  className="font-mono text-caption text-ink-2"
-                >
-                  value: {value}
-                </motion.p>
-              )}
-            </div>
-          </motion.div>
-
-          {/* Channel */}
-          <div className="relative mx-8 flex-1">
-            <div
-              className={`absolute top-1/2 h-px w-full -translate-y-1/2 transition-colors ${
-                isBlocked ? 'bg-ink' : 'bg-rule'
-              }`}
-            />
-            {isBlocked && (
-              <motion.div
-                initial={{ opacity: 0, y: 4 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={EASE}
-                className="absolute left-1/2 top-full mt-2 -translate-x-1/2"
-              >
-                <div className="text-caption text-ink">blocked</div>
-              </motion.div>
-            )}
-          </div>
-
-          {/* Receiver */}
-          <motion.div 
-            animate={{ x: isReceiving && isSending ? -12 : 0 }}
-            transition={EASE}
-            className={receiverClassName}
-          >
-            <div className="text-center">
-              <p className={`text-small ${isReceiving ? 'text-ink' : 'text-ink-2'}`}>Receiver</p>
-              {isReceiving && isSending && (
-                <motion.p 
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={EASE}
-                  className="text-caption text-ink-2"
-                >
-                  receiving…
-                </motion.p>
-              )}
-            </div>
-          </motion.div>
-        </div>
-
-        {/* Message */}
-        <div className="flex h-8 items-center justify-center">
-          <AnimatePresence mode="wait">
-            <MessageDisplay message={message} isTimingOut={isTimingOut} />
-          </AnimatePresence>
-        </div>
-
-        {/* Controls */}
-        <motion.div 
-          layout
-          transition={EASE}
-          className="flex gap-4"
-        >
-          <button
-            onClick={simulateSend}
-            disabled={isSendDisabled}
-            className={`
-              rounded px-3 py-1.5 text-small transition-colors
-              ${isSendDisabled
-                ? 'cursor-default bg-paper text-ink-3'
-                : 'bg-ink text-paper'}
-            `}
-          >
-            Send value
-          </button>
-          <button
-            onClick={simulateReceive}
-            disabled={isReceiveDisabled}
-            className={`
-              rounded border px-3 py-1.5 text-small transition-colors
-              ${isReceiveDisabled
-                ? 'cursor-default border-rule bg-paper text-ink-3'
-                : 'border-rule bg-paper text-ink-2 hover:text-ink'}
-            `}
-          >
-            Receive value
-          </button>
-        </motion.div>
-
-        {/* History */}
-        <AnimatePresence>
-          {history.length > 0 && (
-            <motion.div
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={EASE}
-              className="w-full max-w-2xl rounded-md border border-rule bg-paper p-4"
+    <LayoutGroup id={scope}>
+      <figure className="figure" aria-labelledby={`${scope}-title`}>
+        <div className="figure-head flex-wrap">
+          <span id={`${scope}-title`} className="figure-title">
+            Unbuffered channel
+          </span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              className="figure-button"
+              data-variant="primary"
+              onClick={() => setState(send)}
+              disabled={senderBlocked}
             >
-              <div className="mb-2 text-caption text-ink-2">History</div>
-              <div className="space-y-2">
-                {history.map((item, index) => (
-                  <HistoryItem key={index} item={item} index={index} />
-                ))}
+              <span>
+                Send<span className="hidden sm:inline"> value</span>
+              </span>
+            </button>
+            <button
+              type="button"
+              className="figure-button"
+              onClick={() => setState(receive)}
+              disabled={receiverBlocked}
+            >
+              <span>
+                Receive<span className="hidden sm:inline"> value</span>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <div className="figure-body">
+          {/* Nothing sits between them: the channel is only a line. */}
+          <div className="mx-auto grid max-w-md grid-cols-[auto_auto] items-center justify-between justify-items-center gap-2">
+            <span className="col-start-1 row-start-1 text-caption text-ink-2">Sender</span>
+            <span className="col-start-2 row-start-1 text-caption text-ink-2">Receiver</span>
+
+            <span
+              aria-hidden="true"
+              className="col-span-full row-start-2 mx-5 h-px self-center justify-self-stretch bg-rule"
+            />
+
+            <div
+              role="group"
+              aria-label={`Sender holds ${next}`}
+              className="relative col-start-1 row-start-2 size-10 rounded-lg bg-well"
+            >
+              <div className="absolute inset-1">
+                <Value
+                  key={next}
+                  value={next}
+                  tone={senderBlocked ? "blocked" : "neutral"}
+                  scope={scope}
+                  reduce={reduce}
+                  fresh
+                  lean={senderBlocked}
+                />
               </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-    </div>
+            </div>
+
+            <div
+              role="group"
+              aria-label={
+                received === null ? "Receiver holds nothing" : `Receiver got ${received}`
+              }
+              className={`relative col-start-2 row-start-2 size-10 rounded-lg bg-well transition-shadow duration-200 ${
+                receiverBlocked ? "inset-ring inset-ring-attention/40" : ""
+              }`}
+            >
+              <div className="absolute inset-1">
+                <AnimatePresence initial={false}>
+                  {received !== null && (
+                    <Value
+                      key={received}
+                      value={received}
+                      tone="delivered"
+                      scope={scope}
+                      reduce={reduce}
+                    />
+                  )}
+                </AnimatePresence>
+              </div>
+            </div>
+
+            <span
+              className={`col-start-1 row-start-3 ${STATUS} ${senderBlocked ? "text-attention" : "text-ink-3"}`}
+            >
+              {senderBlocked ? "blocked" : "ready"}
+            </span>
+            <span
+              className={`col-start-2 row-start-3 ${STATUS} ${receiverBlocked ? "text-attention" : "text-ink-3"}`}
+            >
+              {receiverBlocked ? "blocked" : "ready"}
+            </span>
+          </div>
+        </div>
+
+        <div className="figure-foot flex items-start gap-2">
+          <span
+            aria-hidden="true"
+            className={`mt-[7px] size-1.5 shrink-0 rounded-full transition-colors duration-200 ${DOT_TONE[state.tone]}`}
+          />
+          <p aria-live="polite">{state.note}</p>
+        </div>
+      </figure>
+    </LayoutGroup>
   );
 };

@@ -1,58 +1,64 @@
-import type { Metadata } from "next";
-import Script from "next/script";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 import { Header } from "@/components/header";
-import { Footer } from "@/components/footer";
+import { StudioTrigger } from "@/components/studio-trigger";
+import {
+  AUTHOR,
+  FEED_URL,
+  PERSON_ID,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_URL,
+  baseOpenGraph,
+  baseTwitter,
+  jsonLd,
+} from "@/lib/site";
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#101011" },
+  ],
+  colorScheme: "light dark",
+};
+
+/*
+  Runs before paint, so nothing on the page jumps once React arrives.
+  - Counts visits: one per session. The home page cuts a notch for each.
+  - Remembers when the previous visit was, to mark what's new since.
+  - Marks a session as seen, so the home page only assembles itself once.
+  - Remembers a reader who chose Turkish, so the home page doesn't flash English.
+  - Applies whatever was published from Studio: section order, hidden
+    sections, typeface and color scheme.
+*/
+const bootScript = `try{var d=document.documentElement,s=sessionStorage,l=localStorage;if(l.getItem("od:voice")==="tr")d.dataset.lang="tr";if(s.getItem("od:session")){d.dataset.seen=""}else{l.setItem("od:visits",String((+l.getItem("od:visits")||0)+1));s.setItem("od:prev",l.getItem("od:last")||"");l.setItem("od:last",String(Date.now()));s.setItem("od:session","1")}var p=JSON.parse(l.getItem("od:studio")||"null");if(p){var f=p.font||p.kit;if(f&&f!=="inter")d.dataset.kit=f;if(p.scheme&&p.scheme!=="auto")d.dataset.theme=p.scheme;(p.order||[]).forEach(function(k,i){d.style.setProperty("--order-"+k,String(i))});(p.hidden||[]).forEach(function(k){d.setAttribute("data-hide-"+k,"")})}}catch(e){}`;
 
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_APP_URL || "https://onurhan.dev"
-  ),
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "Onurhan Demir - Developer Advocate & Frontend Developer at ikas",
-    template: "%s | Onurhan Demir",
+    default: SITE_NAME,
+    template: `%s | ${SITE_NAME}`,
   },
-  description:
-    "Onurhan Demir is a Developer Advocate & Frontend Developer at ikas, growing the developer ecosystem and building e-commerce products and experiences. Expert in React, Next.js, TypeScript, and modern web technologies.",
+  description: SITE_DESCRIPTION,
   referrer: "origin-when-cross-origin",
   formatDetection: {
     email: false,
     address: false,
     telephone: false,
   },
-  keywords: [
-    "Onurhan Demir",
-    "Onurhan Demir Developer Advocate",
-    "Onurhan Demir Frontend Developer",
-    "Onurhan Demir ikas",
-    "Onurhan Demir React Developer",
-    "Onurhan Demir Türkiye",
-    "Onurhan Demir Yazılım Geliştirici",
-    "Developer Advocate",
-    "DevRel",
-    "Frontend Developer",
-    "ikas developer",
-    "Web Developer",
-    "React Developer",
-    "Next.js Developer",
-    "TypeScript Developer",
-    "Developer Advocate Türkiye",
-    "Frontend Developer Türkiye",
-    "React Developer Türkiye",
-  ],
-  authors: [{ name: "Onurhan Demir", url: "https://onurhan.dev" }],
-  creator: "Onurhan Demir",
-  publisher: "Onurhan Demir",
+  authors: [{ name: AUTHOR, url: SITE_URL }],
+  creator: AUTHOR,
+  publisher: AUTHOR,
   openGraph: {
-    title: "Onurhan Demir - Developer Advocate & Frontend Developer at ikas",
-    description:
-      "Onurhan Demir is a Developer Advocate & Frontend Developer at ikas, growing the developer ecosystem and building e-commerce products and experiences.",
-    url: "https://onurhan.dev",
-    siteName: "Onurhan Demir - Developer Advocate",
-    locale: "en_US",
-    alternateLocale: ["tr_TR"],
-    type: "website",
+    ...baseOpenGraph,
+    title: SITE_NAME,
+    description: SITE_DESCRIPTION,
+  },
+  twitter: {
+    ...baseTwitter,
+    title: SITE_NAME,
+    description: SITE_DESCRIPTION,
   },
   robots: {
     index: true,
@@ -74,83 +80,50 @@ export const metadata: Metadata = {
       url: "/logo.svg",
     },
   },
-  twitter: {
-    title: "Onurhan Demir - Developer Advocate & Frontend Developer",
-    card: "summary_large_image",
-    site: "@onurhan1337",
-    creator: "@onurhan1337",
-    description:
-      "Developer Advocate & Frontend Developer at ikas, growing the developer ecosystem and building e-commerce products and experiences.",
-  },
   verification: {
     google: "K1pkJ72cY3DylswXke2MHJGxmjJ91WXwgozcCICvFrU",
   },
+  // No canonical here: it would be inherited by every page that forgets its own.
   alternates: {
-    canonical: "https://onurhan.dev",
-    languages: {
-      "en-US": "https://onurhan.dev",
-      "tr-TR": "https://onurhan.dev",
-      "x-default": "https://onurhan.dev",
-    },
     types: {
-      "application/rss+xml": "https://onurhan.dev/feed.xml",
+      "application/rss+xml": FEED_URL,
     },
   },
 };
 
+/* The only Person on the site. Pages point at it by @id. */
 const personStructuredData = {
   "@context": "https://schema.org",
   "@type": "Person",
-  name: "Onurhan Demir",
-  alternateName: "Onurhan",
+  "@id": PERSON_ID,
+  name: AUTHOR,
+  url: SITE_URL,
   jobTitle: "Developer Advocate & Frontend Developer",
-  url: "https://onurhan.dev",
-  description:
-    "Developer Advocate & Frontend Developer at ikas, growing the developer ecosystem and building e-commerce products and experiences. Expert in React, Next.js, TypeScript, and modern web technologies.",
-  knowsAbout: [
-    "Developer Relations",
-    "Developer Advocacy",
-    "Frontend Development",
-    "Web Development",
-    "Developer Experience",
-    "E-commerce Development",
-    "ikas",
-    "Shopify",
-    "React",
-    "Next.js",
-    "TypeScript",
-    "JavaScript",
-    "Yazılım Geliştirme",
-    "Web Geliştirme",
-  ],
-  sameAs: [
-    "https://github.com/onurhan1337",
-    "https://youtube.com/@onurhandev",
-    "https://x.com/onurhan1337",
-    "https://kizzle.studio",
-  ],
+  description: SITE_DESCRIPTION,
   worksFor: {
     "@type": "Organization",
     name: "ikas",
     url: "https://ikas.com",
-    description:
-      "E-commerce platform company building tools for merchants and developers.",
   },
   address: {
     "@type": "PostalAddress",
+    addressLocality: "Ankara",
     addressCountry: "TR",
-    addressLocality: "Turkey",
   },
-  nationality: {
-    "@type": "Country",
-    name: "Turkey",
-    alternateName: "Türkiye",
-  },
-  workLocation: {
-    "@type": "Country",
-    name: "Turkey",
-    alternateName: "Türkiye",
-  },
+  knowsAbout: [
+    "Frontend Development",
+    "Developer Relations",
+    "E-commerce",
+    "AI Agents",
+    "React",
+    "Next.js",
+    "TypeScript",
+  ],
+  sameAs: [
+    "https://github.com/onurhan1337",
+    "https://x.com/onurhan1337",
+    "https://youtube.com/@onurhandev",
+  ],
 };
 
 export default function RootLayout({
@@ -159,20 +132,20 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: bootScript }} />
+      </head>
       <body className="bg-paper text-ink">
-        <Script
-          id="person-structured-data"
+        <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(personStructuredData),
-          }}
+          dangerouslySetInnerHTML={{ __html: jsonLd(personStructuredData) }}
         />
-        <div className="mx-auto w-full max-w-[640px] px-6 pb-20 pt-10 sm:pt-14">
+        <div className="site mx-auto w-full max-w-[640px] px-6 pb-20 pt-10 sm:pt-14">
           <Header />
           <main>{children}</main>
-          <Footer />
         </div>
+        <StudioTrigger />
       </body>
     </html>
   );

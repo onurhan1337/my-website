@@ -1,3 +1,5 @@
+import { REDIRECTS } from "./redirects";
+
 interface AssetsBinding {
   fetch(request: Request): Promise<Response>;
 }
@@ -111,12 +113,81 @@ async function recordEvent(request: Request, response: Response, env: Env): Prom
   }).catch(() => undefined);
 }
 
-export default {
+/* ── For agents ───────────────────────────────────────────────────────────
+   Every page has a Markdown twin next to it (/blog/kevi-app.md). A client
+   that prefers text/markdown over HTML gets the twin at the page's own URL;
+   everyone else gets HTML with a Link header pointing at the twin. */
+
+const HAS_TWIN = /^\/$|^\/(blog|thoughts|projects)\/[^/.]+$/;
+
+function quality(accept: string, type: string): number {
+  for (const part of accept.split(",")) {
+    const [name, ...params] = part.trim().split(";");
+    if (name.trim() !== type) continue;
+    const q = params.map((param) => param.trim()).find((param) => param.startsWith("q="));
+    return q ? Number(q.slice(2)) || 0 : 1;
+  }
+  return -1;
+}
+
+function prefersMarkdown(request: Request): boolean {
+  const accept = request.headers.get("accept") ?? "";
+  const markdown = quality(accept, "text/markdown");
+  return markdown > 0 && markdown >= quality(accept, "text/html");
+}
+
+function twinOf(pathname: string): string {
+  return pathname === "/" ? "/index.md" : `${pathname}.md`;
+}
+
+function withHeaders(response: Response, headers: Record<string, string>): Response {
+  const next = new Response(response.body, response);
+  for (const [key, value] of Object.entries(headers)) next.headers.set(key, value);
+  return next;
+}
+
+async function serve(request: Request, env: Env): Promise<Response> {
+  const url = new URL(request.url);
+  const path = url.pathname.replace(/\/$/, "") || "/";
+
+  const moved = REDIRECTS[path];
+  if (moved) return Response.redirect(new URL(moved, url).toString(), 301);
+
+  if (request.method === "GET" && HAS_TWIN.test(path) && prefersMarkdown(request)) {
+    const twin = await env.ASSETS.fetch(new Request(new URL(twinOf(path), url), request));
+    if (twin.ok) {
+      return withHeaders(twin, {
+        "Content-Type": "text/markdown; charset=utf-8",
+        Vary: "Accept",
+      });
+    }
+  }
+
+  const response = await env.ASSETS.fetch(request);
+
+  if (path.endsWith(".md")) {
+    return withHeaders(response, { "Content-Type": "text/markdown; charset=utf-8" });
+  }
+  if (path.endsWith("/opengraph-image")) {
+    return withHeaders(response, { "Content-Type": "image/png" });
+  }
+  if (response.ok && HAS_TWIN.test(path)) {
+    return withHeaders(response, {
+      Link: `<${twinOf(path)}>; rel="alternate"; type="text/markdown"`,
+      Vary: "Accept",
+    });
+  }
+  return response;
+}
+
+const worker = {
   async fetch(request: Request, env: Env, ctx: WaitContext): Promise<Response> {
-    const response = await env.ASSETS.fetch(request);
+    const response = await serve(request, env);
     if (request.method === "GET" && response.status < 500) {
       ctx.waitUntil(recordEvent(request, response, env));
     }
     return response;
   },
 };
+
+export default worker;

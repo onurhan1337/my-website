@@ -1,16 +1,26 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { getThought, getThoughts } from "@/app/db/thoughts";
+import { CopyLink } from "@/components/copy-link";
+import { CustomMDX } from "@/components/mdx";
 import { QuoteText } from "@/components/quote-text";
-import { ShareQuote } from "@/components/share-quote";
-import { WaxSeal } from "@/components/wax-seal";
 import {
   parseQuote,
   quoteExcerpt,
   quoteScale,
   quoteToPlainText,
 } from "@/lib/quotes";
+import {
+  AUTHOR,
+  PERSON_REF,
+  SITE_URL,
+  baseOpenGraph,
+  baseTwitter,
+  jsonLd,
+  ogImage,
+} from "@/lib/site";
 
 /** One measure per length, so a quote fills its column instead of wrapping. */
 const QUOTE_TYPE = {
@@ -22,54 +32,60 @@ const QUOTE_TYPE = {
 export const dynamic = "force-static";
 export const dynamicParams = false;
 
-const BASE_URL = process.env.NEXT_PUBLIC_APP_URL || "https://onurhan.dev";
+const BASE_URL = SITE_URL;
+const ME = AUTHOR;
+
+/** createdAt is written in Ankara time, without an offset. */
+function withOffset(createdAt: string): string {
+  return `${createdAt}:00+03:00`;
+}
 
 type Props = {
   params: Promise<{ slug: string }>;
 };
 
-async function getQuote(slug: string) {
-  const thought = await getThought(slug);
-  if (!thought || thought.metadata.type !== "quote") return null;
-  return thought;
-}
-
 export async function generateStaticParams() {
   const thoughts = await getThoughts();
-  return thoughts
-    .filter((thought) => thought.metadata.type === "quote")
-    .map((thought) => ({ slug: thought.slug }));
+  return thoughts.map((thought) => ({ slug: thought.slug }));
 }
 
 export async function generateMetadata({
   params,
 }: Props): Promise<Metadata | undefined> {
   const { slug } = await params;
-  const quote = await getQuote(slug);
-  if (!quote) return;
+  const thought = await getThought(slug);
+  if (!thought) return;
 
-  const title = quote.metadata.title ?? quoteExcerpt(quote.content, 60);
-  const description = quoteExcerpt(quote.content, 200);
-  const url = `${BASE_URL}/thoughts/${quote.slug}`;
+  const { type, author } = thought.metadata;
+  const title = thought.metadata.title ?? quoteExcerpt(thought.content, 60);
+  const description = quoteExcerpt(thought.content, 200);
+  const url = `${BASE_URL}/thoughts/${thought.slug}`;
+  const turkish = /[çğıöşüÇĞİÖŞÜ]/.test(`${title} ${thought.content}`);
+  const alt =
+    type === "quote"
+      ? `“${quoteExcerpt(thought.content, 100)}”, ${author ?? ME}`
+      : title;
+  const images = [ogImage(`/thoughts/${thought.slug}/opengraph-image`, alt)];
 
   return {
     title,
     description,
     openGraph: {
+      ...baseOpenGraph,
       title,
       description,
       type: "article",
-      publishedTime: quote.metadata.createdAt,
-      authors: ["Onurhan Demir"],
+      publishedTime: withOffset(thought.metadata.createdAt),
+      authors: [author ?? ME],
       url,
-      siteName: "Onurhan Demir",
+      locale: turkish ? "tr_TR" : "en_US",
+      images,
     },
     twitter: {
-      card: "summary_large_image",
+      ...baseTwitter,
       title,
       description,
-      site: "@onurhan1337",
-      creator: "@onurhan1337",
+      images,
     },
     alternates: {
       canonical: url,
@@ -77,23 +93,7 @@ export async function generateMetadata({
   };
 }
 
-/** The way a mail client stamps a message: weekday, date, time. */
-function formatSent(createdAt: string): string {
-  const date = new Date(createdAt);
-  const day = date.toLocaleDateString("en-US", {
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  });
-  const time = date.toLocaleTimeString("en-US", {
-    hour: "numeric",
-    minute: "2-digit",
-  });
-  return `${day} ${time}`;
-}
-
-function formatShort(createdAt: string): string {
+function formatDate(createdAt: string): string {
   return new Date(createdAt).toLocaleDateString("en-US", {
     month: "long",
     day: "numeric",
@@ -101,121 +101,91 @@ function formatShort(createdAt: string): string {
   });
 }
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <p className="grid grid-cols-[3.25rem_1fr] gap-x-3">
-      <span className="text-ink-3">{label}</span>
-      <span className="text-ink-2">{children}</span>
-    </p>
-  );
-}
-
-export default async function QuotePage({ params }: Props) {
+export default async function ThoughtPage({ params }: Props) {
   const { slug } = await params;
-  const quote = await getQuote(slug);
+  const thought = await getThought(slug);
 
-  if (!quote) {
+  if (!thought) {
     notFound();
   }
 
-  const stanzas = parseQuote(quote.content);
-  const scale = quoteScale(quote.content);
-  const plainText = quoteToPlainText(quote.content);
-  const plainStanzas = stanzas.map((stanza) =>
-    stanza.map((line) => line.map((segment) => segment.text).join(""))
-  );
-  const url = `${BASE_URL}/thoughts/${quote.slug}`;
-  const title = quote.metadata.title ?? quoteExcerpt(quote.content, 60);
-  const author = quote.metadata.author ?? "Onurhan Demir";
-  const signature = author.split(" ")[0];
+  const { type, title, author, source, createdAt } = thought.metadata;
+  const url = `${BASE_URL}/thoughts/${thought.slug}`;
+  const isQuote = type === "quote";
+  const borrowed = author && author !== ME;
 
-  const quotationJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Quotation",
-    text: plainText,
-    url,
-    datePublished: quote.metadata.createdAt,
-    inLanguage: "tr-TR",
-    creator: {
-      "@type": "Person",
-      name: author,
-      ...(author === "Onurhan Demir" && { url: BASE_URL }),
-    },
-    ...(quote.metadata.source && { isBasedOn: quote.metadata.source }),
-  };
+  const structuredData = isQuote
+    ? {
+        "@context": "https://schema.org",
+        "@type": "Quotation",
+        text: quoteToPlainText(thought.content),
+        url,
+        datePublished: withOffset(createdAt),
+        creator: borrowed ? { "@type": "Person", name: author } : PERSON_REF,
+        ...(source && { isBasedOn: source }),
+      }
+    : {
+        "@context": "https://schema.org",
+        "@type": "BlogPosting",
+        headline: title ?? quoteExcerpt(thought.content, 60),
+        url,
+        datePublished: withOffset(createdAt),
+        author: PERSON_REF,
+        publisher: PERSON_REF,
+        image: `${BASE_URL}/thoughts/${thought.slug}/opengraph-image`,
+      };
 
   return (
     <>
       <script
         type="application/ld+json"
-        suppressHydrationWarning
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(quotationJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLd(structuredData) }}
       />
 
-      <article>
-        <h1 className="sr-only">{title}</h1>
-
-        <header className="space-y-1 text-small">
-          <Field label="From">{author}</Field>
-          <Field label="Sent">
-            <time dateTime={quote.metadata.createdAt}>
-              {formatSent(quote.metadata.createdAt)}
-            </time>
-          </Field>
-          {quote.metadata.title && (
-            <Field label="Subject">{quote.metadata.title}</Field>
-          )}
+      <article lang={/[çğıöşüÇĞİÖŞÜ]/.test(thought.content) ? "tr" : undefined}>
+        <header className="mb-12">
+          <h1 className="font-medium">
+            {title ?? quoteExcerpt(thought.content, 60)}
+          </h1>
+          <p className="mt-1 text-ink-2">
+            {borrowed ? (
+              <>
+                {source ? (
+                  <a
+                    href={source}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline decoration-ink-3 decoration-1 underline-offset-[3px] transition-colors hover:text-ink hover:decoration-ink"
+                  >
+                    {author}
+                  </a>
+                ) : (
+                  author
+                )}
+                <span className="mx-2">·</span>
+              </>
+            ) : null}
+            <time dateTime={createdAt}>{formatDate(createdAt)}</time>
+          </p>
         </header>
 
-        <div className="mt-12">
+        {isQuote ? (
           <QuoteText
-            stanzas={stanzas}
-            className={scale === "xl" ? "gap-8" : "gap-7"}
-            stanzaClassName={QUOTE_TYPE[scale]}
+            stanzas={parseQuote(thought.content)}
+            className="gap-7"
+            stanzaClassName={QUOTE_TYPE[quoteScale(thought.content)]}
           />
-        </div>
-
-        <p className="mt-12 text-small text-ink-2">{signature}</p>
-
-        <footer className="mt-12">
-          <div className="flex items-center gap-6">
-            <span className="h-px flex-1 bg-rule" />
-            <WaxSeal seed={quote.slug} size={84} />
-            <span className="h-px flex-1 bg-rule" />
+        ) : (
+          <div className="prose">
+            <CustomMDX source={thought.content} />
           </div>
+        )}
 
-          <p className="mt-5 flex flex-wrap items-baseline justify-center gap-x-3 text-caption text-ink-3">
-            <span className="text-ink-2">{author}</span>
-            <span>·</span>
-            <time dateTime={quote.metadata.createdAt}>
-              {formatShort(quote.metadata.createdAt)}
-            </time>
-            {quote.metadata.source && (
-              <>
-                <span>·</span>
-                <a
-                  href={quote.metadata.source}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="transition-colors hover:text-ink"
-                >
-                  Source
-                </a>
-              </>
-            )}
-          </p>
-
-          <div className="mt-8">
-            <ShareQuote
-              url={url}
-              text={plainText}
-              title={title}
-              stanzas={plainStanzas}
-              author={author}
-              date={formatShort(quote.metadata.createdAt)}
-              slug={quote.slug}
-            />
-          </div>
+        <footer className="mt-20 flex items-baseline justify-between rule pt-5 text-small">
+          <Link href="/thoughts" className="link">
+            All thoughts
+          </Link>
+          <CopyLink url={url} />
         </footer>
       </article>
     </>

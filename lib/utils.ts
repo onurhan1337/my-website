@@ -1,75 +1,65 @@
 import { type ClassValue, clsx } from "clsx";
-import { unstable_noStore } from "next/cache";
-import { twMerge } from "tailwind-merge";
-import type { FormatDateOptions, Heading } from "@/types";
+import { extendTailwindMerge } from "tailwind-merge";
+import type { Heading } from "@/types";
+
+/*
+  tailwind-merge only knows Tailwind's own sizes. Told nothing, it reads
+  `text-caption` as a color and drops it next to `text-ink-2`. These are the
+  site's sizes (see @theme in globals.css).
+*/
+const twMerge = extendTailwindMerge({
+  extend: {
+    theme: {
+      text: ["caption", "small", "body", "lead", "title", "display"],
+    },
+  },
+});
 
 export function cn(...inputs: ClassValue[]): string {
   return twMerge(clsx(inputs));
 }
 
-export function formatDate(date: string, options?: FormatDateOptions): string {
-  unstable_noStore();
-  const currentDate = new Date();
+const dateFormat = new Intl.DateTimeFormat("en-US", {
+  month: "long",
+  day: "numeric",
+  year: "numeric",
+});
+
+/** Absolute date, e.g. "March 28, 2024". Bare dates are read as local midnight. */
+export function formatDate(date: string): string {
   const normalizedDate = date.includes("T") ? date : `${date}T00:00:00`;
-  const targetDate = new Date(normalizedDate);
-
-  const diffInMs = currentDate.getTime() - targetDate.getTime();
-  const diffInDays = Math.floor(diffInMs / (1000 * 60 * 60 * 24));
-  const diffInMonths = Math.floor(diffInDays / 30);
-  const diffInYears = Math.floor(diffInDays / 365);
-
-  let formattedDate = "";
-
-  if (diffInYears > 0) {
-    formattedDate = `${diffInYears}y ago`;
-  } else if (diffInMonths > 0) {
-    formattedDate = `${diffInMonths}mo ago`;
-  } else if (diffInDays > 0) {
-    formattedDate = `${diffInDays}d ago`;
-  } else {
-    formattedDate = "Today";
-  }
-
-  const fullDate = targetDate.toLocaleString("en-us", {
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  });
-
-  if (options?.time) {
-    return formattedDate;
-  }
-
-  return fullDate;
+  return dateFormat.format(new Date(normalizedDate));
 }
 
+/** One slug rule for heading ids and the links that point at them. */
+export function slugify(text: string): string {
+  return text
+    .normalize("NFC")
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, "-")
+    .replace(/&/g, "-and-")
+    .replace(/[^\p{L}\p{N}_-]+/gu, "")
+    .replace(/--+/g, "-");
+}
+
+/** Second-level headings of an MDX post, skipping anything inside code fences. */
 export function extractHeadings(content: string): Heading[] {
   if (!content || typeof content !== "string") {
     return [];
   }
 
   const headings: Heading[] = [];
-  const len = content.length;
-  let i = 0;
-  let lineStart = 0;
+  let fenced = false;
 
-  while (i <= len) {
-    if (i === len || content.charCodeAt(i) === 10) {
-      const line = content.slice(lineStart, i);
-
-      if (line.startsWith("## ")) {
-        const title = line.slice(3).trim();
-        const id = title
-          .toLowerCase()
-          .replace(/[^\w\s-]/g, "")
-          .replace(/\s+/g, "-");
-
-        headings.push({ title, id });
-      }
-
-      lineStart = i + 1;
+  for (const line of content.split("\n")) {
+    if (line.trimStart().startsWith("```")) {
+      fenced = !fenced;
+      continue;
     }
-    i++;
+    if (fenced || !line.startsWith("## ")) continue;
+    const title = line.slice(3).trim().replace(/[*_`]/g, "");
+    headings.push({ title, id: slugify(title) });
   }
 
   return headings;

@@ -1,84 +1,94 @@
-import { getAllBlogPosts } from "@/app/db/blog";
+import { getAllBlogPostsList } from "@/app/db/blog";
+import { getThoughts } from "@/app/db/thoughts";
+import { quoteExcerpt } from "@/lib/quotes";
+import { AUTHOR, EMAIL, SITE_DESCRIPTION, SITE_URL } from "@/lib/site";
 
 export const dynamic = "force-static";
 
-function detectLanguage(text: string): "tr" | "en" {
-  const turkishChars = /[çğıöşüÇĞİÖŞÜ]/;
-  return turkishChars.test(text) ? "tr" : "en";
+/*
+  Everything new, as it lands: posts and notes in one feed, newest first.
+  Items carry a summary, not the page; readers follow the link for the rest.
+*/
+
+interface Item {
+  title: string;
+  url: string;
+  date: string;
+  summary: string;
+  lang: "en" | "tr";
+  category: string;
+}
+
+function cdata(value: string): string {
+  return `<![CDATA[${value.replace(/]]>/g, "]]]]><![CDATA[>")}]]>`;
+}
+
+function isTurkish(text: string): boolean {
+  return /[çğıöşüÇĞİÖŞÜ]/.test(text);
 }
 
 export async function GET() {
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "https://onurhan.dev";
-  const posts = await getAllBlogPosts();
+  const [posts, thoughts] = await Promise.all([getAllBlogPostsList(), getThoughts()]);
 
-  const rssItems = posts
-    .slice(0, 20)
-    .map((post) => {
-      const postUrl = `${baseUrl}/blog/${post.slug}`;
-      const pubDate = new Date(post.metadata.publishedAt).toUTCString();
+  const items: Item[] = [
+    ...posts.map((post) => ({
+      title: post.metadata.title,
+      url: `${SITE_URL}/blog/${post.slug}`,
+      date: post.metadata.publishedAt,
+      summary: post.metadata.summary,
+      lang: post.metadata.lang ?? "en",
+      category: "Writing",
+    })),
+    ...thoughts.map((thought) => {
+      const summary = quoteExcerpt(thought.content, 280);
+      return {
+        title: thought.metadata.title ?? quoteExcerpt(thought.content, 60),
+        url: `${SITE_URL}/thoughts/${thought.slug}`,
+        date: thought.metadata.createdAt,
+        summary: thought.metadata.author ? `${summary} — ${thought.metadata.author}` : summary,
+        lang: isTurkish(summary) ? ("tr" as const) : ("en" as const),
+        category: "Notes",
+      };
+    }),
+  ].sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
 
-      const detectedLang = post.metadata.lang
-        ? post.metadata.lang
-        : detectLanguage(post.metadata.title + " " + post.metadata.summary);
-      const language = detectedLang === "tr" ? "tr-tr" : "en-us";
-
-      const modifiedDate = post.metadata.modifiedAt
-        ? new Date(post.metadata.modifiedAt).toISOString()
-        : null;
-
-      const contentExcerpt = post.content.substring(0, 300).trim();
-
-      return `
+  const body = items
+    .map(
+      (item) => `
     <item>
-      <title><![CDATA[${escapeCdata(post.metadata.title)}]]></title>
-      <link>${postUrl}</link>
-      <guid isPermaLink="true">${postUrl}</guid>
-      <description><![CDATA[${escapeCdata(
-        post.metadata.summary
-      )}]]></description>
-      <pubDate>${pubDate}</pubDate>
-      <dc:creator><![CDATA[Onurhan Demir]]></dc:creator>
-      <dc:language>${language}</dc:language>
-      ${modifiedDate ? `<dc:date>${modifiedDate}</dc:date>` : ""}
-      <content:encoded><![CDATA[${escapeCdata(
-        contentExcerpt
-      )}...]]></content:encoded>
-    </item>`;
-    })
+      <title>${cdata(item.title)}</title>
+      <link>${item.url}</link>
+      <guid isPermaLink="true">${item.url}</guid>
+      <description>${cdata(item.summary)}</description>
+      <category>${item.category}</category>
+      <pubDate>${new Date(item.date).toUTCString()}</pubDate>
+      <dc:creator>${cdata(AUTHOR)}</dc:creator>
+      <dc:language>${item.lang === "tr" ? "tr-tr" : "en-us"}</dc:language>
+    </item>`
+    )
     .join("");
 
   const rss = `<?xml version="1.0" encoding="UTF-8" ?>
-<rss version="2.0" 
-     xmlns:content="http://purl.org/rss/1.0/modules/content/"
-     xmlns:dc="http://purl.org/dc/elements/1.1/"
-     xmlns:atom="http://www.w3.org/2005/Atom">
+<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title><![CDATA[Onurhan Demir - Blog]]></title>
-    <link>${baseUrl}/blog</link>
-    <description><![CDATA[Software development articles, tutorials, and insights on React, Next.js, TypeScript, and modern web technologies.]]></description>
+    <title>${cdata(AUTHOR)}</title>
+    <link>${SITE_URL}</link>
+    <description>${cdata(SITE_DESCRIPTION)}</description>
     <language>en-us</language>
     <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
-    <atom:link href="${baseUrl}/feed.xml" rel="self" type="application/rss+xml" />
-    <managingEditor>onurhan@onurhan.dev (Onurhan Demir)</managingEditor>
-    <webMaster>onurhan@onurhan.dev (Onurhan Demir)</webMaster>
-    <copyright>Copyright ${new Date().getFullYear()} Onurhan Demir</copyright>
+    <atom:link href="${SITE_URL}/feed.xml" rel="self" type="application/rss+xml" />
+    <managingEditor>${EMAIL} (${AUTHOR})</managingEditor>
+    <webMaster>${EMAIL} (${AUTHOR})</webMaster>
+    <copyright>© ${new Date().getFullYear()} ${AUTHOR}</copyright>
     <image>
-      <url>${baseUrl}/logo.svg</url>
-      <title>Onurhan Demir</title>
-      <link>${baseUrl}</link>
-    </image>
-    ${rssItems}
+      <url>${SITE_URL}/opengraph-image</url>
+      <title>${AUTHOR}</title>
+      <link>${SITE_URL}</link>
+    </image>${body}
   </channel>
 </rss>`;
 
   return new Response(rss, {
-    headers: {
-      "Content-Type": "application/rss+xml; charset=utf-8",
-      "Cache-Control": "public, s-maxage=18000, stale-while-revalidate=86400",
-    },
+    headers: { "Content-Type": "application/rss+xml; charset=utf-8" },
   });
-}
-
-function escapeCdata(value: string): string {
-  return value.replace(/]]>/g, "]]]]><![CDATA[>");
 }

@@ -1,7 +1,14 @@
 "use client";
 
-import React, { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import {
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
+import { highlight } from "sugar-high";
 import { cn } from "@/lib/utils";
 
 export interface ProcessStep {
@@ -17,99 +24,238 @@ export interface ProcessStepsProps {
   steps: ProcessStep[];
 }
 
-export function ProcessSteps({ title, steps }: ProcessStepsProps) {
-  const [activeStep, setActiveStep] = useState(0);
+/*
+  Shell reads better unhighlighted, as in the site's own code blocks: a JS
+  tokenizer turns the "//" in every URL into a comment. Comment lines still
+  step back.
+*/
+const SHELL =
+  /^\s*(\$\s+)?(curl|bunx?|npm|npx|pnpm|yarn|git|wrangler|openssl|docker|cd|export)\b/;
 
-  if (!steps?.length) return null;
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+function highlightShell(code: string): string {
+  return code
+    .split("\n")
+    .map((line) =>
+      /^\s*#/.test(line)
+        ? `<span class="sh__token--comment">${escapeHtml(line)}</span>`
+        : escapeHtml(line)
+    )
+    .join("\n");
+}
+
+/**
+ * Code inside a figure: GitHub colors on the code surface, and its own
+ * horizontal scroll so a long line never widens the page. The padding sits
+ * on a wrapper because prose resets it on <pre> inside figures.
+ */
+export function CodePane({ code }: { code: string }) {
+  const html = useMemo(
+    () => (SHELL.test(code) ? highlightShell(code) : highlight(code)),
+    [code]
+  );
 
   return (
-    <div className="my-8 rounded-md border border-rule bg-paper p-6">
-      <p className="mb-4 text-caption text-ink-2">
-        {title ?? "How the request flows"}
-      </p>
+    <div className="overflow-x-auto overscroll-x-contain rounded-lg bg-code">
+      <div className="w-max min-w-full px-4 py-3">
+        <pre className="font-mono text-[13px] leading-[1.375rem] text-ink">
+          <code dangerouslySetInnerHTML={{ __html: html }} />
+        </pre>
+      </div>
+    </div>
+  );
+}
 
-      <div className="flex flex-col gap-6 md:flex-row">
-        <div className="w-full border-b border-rule pb-4 md:w-1/3 md:border-b-0 md:border-r md:pb-0 md:pr-6">
-          {steps.map((step, index) => {
-            const isActive = index === activeStep;
+const STEP_ROW =
+  "flex items-baseline gap-3 rounded-md px-2 py-[5px] text-left transition-[color,background-color,scale] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]";
+
+const LIST_WIDTH = {
+  narrow: "sm:grid-cols-[9rem_minmax(0,1fr)]",
+  wide: "sm:grid-cols-[11rem_minmax(0,1fr)]",
+} as const;
+
+interface StepsFigureProps {
+  title: string;
+  labels: string[];
+  panels: ReactNode[];
+  /** Back and Next in the head, and the position in the foot. */
+  stepper?: boolean;
+  listWidth?: keyof typeof LIST_WIDTH;
+}
+
+/**
+ * A quiet list of steps beside (or, when narrow, above) the step it shows.
+ * Readers click through these many times, so the detail swaps at once and
+ * only fades in over 120ms. Every panel is laid out in the same cell, so the
+ * figure keeps the height of its tallest step and the page never jumps.
+ */
+export function StepsFigure({
+  title,
+  labels,
+  panels,
+  stepper = false,
+  listWidth = "narrow",
+}: StepsFigureProps) {
+  const [active, setActive] = useState(0);
+  const tabs = useRef<Array<HTMLButtonElement | null>>([]);
+  const id = useId();
+  const count = labels.length;
+  const current = Math.min(active, count - 1);
+
+  const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+    const targets: Record<string, number> = {
+      ArrowDown: current + 1,
+      ArrowRight: current + 1,
+      ArrowUp: current - 1,
+      ArrowLeft: current - 1,
+      Home: 0,
+      End: count - 1,
+    };
+    const target = targets[event.key];
+    if (target === undefined) return;
+    event.preventDefault();
+    const next = (target + count) % count;
+    setActive(next);
+    tabs.current[next]?.focus();
+  };
+
+  return (
+    <div className="figure">
+      <div className="figure-head">
+        <span className="figure-title">{title}</span>
+        {stepper && (
+          <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              className="figure-button"
+              onClick={() => setActive(current - 1)}
+              disabled={current === 0}
+            >
+              Back
+            </button>
+            <button
+              type="button"
+              className="figure-button"
+              onClick={() => setActive(current + 1)}
+              disabled={current === count - 1}
+            >
+              Next
+            </button>
+          </div>
+        )}
+      </div>
+
+      <div
+        className={cn(
+          "figure-body grid grid-cols-[minmax(0,1fr)] gap-5 sm:gap-6",
+          LIST_WIDTH[listWidth]
+        )}
+      >
+        <div
+          role="tablist"
+          aria-label={title}
+          aria-orientation="vertical"
+          className="-mx-2 flex flex-col gap-0.5 self-start"
+        >
+          {labels.map((label, index) => {
+            const selected = index === current;
             return (
               <button
-                key={step.label}
-                onClick={() => setActiveStep(index)}
+                key={index}
+                ref={(element) => {
+                  tabs.current[index] = element;
+                }}
+                type="button"
+                role="tab"
+                id={`${id}-tab-${index}`}
+                aria-selected={selected}
+                aria-controls={`${id}-panel-${index}`}
+                tabIndex={selected ? 0 : -1}
+                onClick={() => setActive(index)}
+                onKeyDown={onKeyDown}
                 className={cn(
-                  "flex w-full items-center justify-between rounded px-3 py-2 text-left text-small transition-colors",
-                  isActive
-                    ? "bg-ink text-paper"
-                    : "text-ink-2 hover:text-ink"
+                  STEP_ROW,
+                  selected ? "bg-well text-ink" : "text-ink-2 hover:text-ink"
                 )}
               >
-                <span>
-                  {(index + 1).toString().padStart(2, "0")} · {step.label}
+                <span className="w-4 shrink-0 text-caption tabular-nums text-ink-3">
+                  {index + 1}
                 </span>
+                <span className="min-w-0">{label}</span>
               </button>
             );
           })}
         </div>
 
-        <div className="w-full md:w-2/3">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activeStep}
-              initial={{ opacity: 0, y: 4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.2, ease: "easeOut" }}
-            >
-              <p className="text-caption text-ink-2">
-                {(activeStep + 1).toString().padStart(2, "0")} ·{" "}
-                {steps[activeStep].label}
-              </p>
-              <h4 className="mt-2 text-body font-medium text-ink">
-                {steps[activeStep].title}
-              </h4>
-              <p className="mt-2 text-small text-ink-2">
-                {steps[activeStep].description}
-              </p>
-
-              {steps[activeStep].meta && (
-                <div className="mt-4 grid grid-cols-1 gap-px rounded border border-rule bg-rule sm:grid-cols-3">
-                  {steps[activeStep].meta?.map((metaItem) => (
-                    <div
-                      key={`${metaItem.label}-${metaItem.value}`}
-                      className="bg-paper p-2"
-                    >
-                      <p
-                        className="text-caption text-ink-3"
-                        style={{
-                          margin: "0",
-                        }}
-                      >
-                        {metaItem.label}
-                      </p>
-                      <p className="font-mono text-caption text-ink">
-                        {metaItem.value}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {steps[activeStep].code && (
-                <div className="mt-4 rounded-md bg-well">
-                  <pre
-                    className="overflow-x-auto bg-transparent p-4 font-mono text-caption"
-                    style={{ borderRadius: "0" }}
-                  >
-                    <code className="bg-transparent text-ink">
-                      {steps[activeStep].code}
-                    </code>
-                  </pre>
-                </div>
-              )}
-            </motion.div>
-          </AnimatePresence>
+        <div className="grid grid-cols-[minmax(0,1fr)]">
+          {panels.map((panel, index) => {
+            const selected = index === current;
+            return (
+              <div
+                key={index}
+                role="tabpanel"
+                id={`${id}-panel-${index}`}
+                aria-labelledby={`${id}-tab-${index}`}
+                tabIndex={selected ? 0 : -1}
+                className={cn(
+                  "col-start-1 row-start-1 flex min-w-0 flex-col gap-4 transition-opacity duration-[120ms] ease-[cubic-bezier(0.23,1,0.32,1)]",
+                  selected ? "opacity-100" : "invisible opacity-0"
+                )}
+              >
+                {panel}
+              </div>
+            );
+          })}
         </div>
       </div>
+
+      {stepper && (
+        <div className="figure-foot tabular-nums" aria-live="polite">
+          Step {current + 1} of {count}
+        </div>
+      )}
     </div>
+  );
+}
+
+function Meta({ items }: { items: NonNullable<ProcessStep["meta"]> }) {
+  return (
+    <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 text-caption">
+      {items.map((item) => (
+        <div key={`${item.label}-${item.value}`} className="contents">
+          <dt className="text-ink-2">{item.label}</dt>
+          <dd className="font-mono text-ink [overflow-wrap:anywhere]">
+            {item.value}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+export function ProcessSteps({ title, steps }: ProcessStepsProps) {
+  if (!steps?.length) return null;
+
+  return (
+    <StepsFigure
+      title={title ?? "How the request flows"}
+      labels={steps.map((step) => step.label)}
+      panels={steps.map((step) => (
+        <>
+          <div className="flex flex-col gap-1">
+            <p className="font-medium text-ink">{step.title}</p>
+            <p className="text-ink-2">{step.description}</p>
+          </div>
+          {step.meta?.length ? <Meta items={step.meta} /> : null}
+          {step.code ? <CodePane code={step.code} /> : null}
+        </>
+      ))}
+    />
   );
 }

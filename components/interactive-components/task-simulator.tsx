@@ -1,373 +1,244 @@
 'use client'
 
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-
-interface Task {
-  id: number;
-  duration: number;
-  progress: number;
-  status: 'waiting' | 'running' | 'completed';
-  startTime?: number;
-  endTime?: number;
-}
+import { useEffect, useRef, useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { highlight } from 'sugar-high';
 
 type TaskMode = 'sequential' | 'concurrent';
+type Phase = 'idle' | 'running' | 'done';
+type Status = 'waiting' | 'running' | 'done';
+type Bezier = [number, number, number, number];
 
-const INITIAL_TASKS: Task[] = [
-  { id: 1, duration: 3000, progress: 0, status: 'waiting' },
-  { id: 2, duration: 2000, progress: 0, status: 'waiting' },
-  { id: 3, duration: 4000, progress: 0, status: 'waiting' },
+const TASKS = [
+  { id: 1, duration: 3000 },
+  { id: 2, duration: 2000 },
+  { id: 3, duration: 4000 },
 ];
 
+const MODES: { value: TaskMode; label: string }[] = [
+  { value: 'sequential', label: 'Sequential' },
+  { value: 'concurrent', label: 'Concurrent' },
+];
+
+// Both modes are drawn on the same time scale, so the two runs compare by eye.
+const SCALE = TASKS.reduce((sum, task) => sum + task.duration, 0);
+const TICKS = [0, 1, 2, 3].map((i) => (SCALE * i) / 3);
+
+const EASE_OUT: Bezier = [0.23, 1, 0.32, 1];
+const EASE_IN_OUT: Bezier = [0.77, 0, 0.175, 1];
+// Order matters when the bars rearrange, so they leave a beat apart.
+const STAGGER = [0, 0.04, 0.1];
+
+const GO = highlight('go', { keywords: new Set(['go']) });
+const CALLS = TASKS.map((task) => highlight(`task${task.id}()`));
+
+const percent = (ms: number) => `${(ms / SCALE) * 100}%`;
+const seconds = (ms: number) => `${(ms / 1000).toFixed(1)}s`;
+
+function schedule(mode: TaskMode) {
+  let cursor = 0;
+  return TASKS.map((task) => {
+    const start = mode === 'sequential' ? cursor : 0;
+    cursor += task.duration;
+    return { ...task, start, end: start + task.duration };
+  });
+}
+
+function list(ids: number[]) {
+  if (ids.length === 1) return `task ${ids[0]}`;
+  return `tasks ${ids.slice(0, -1).join(', ')} and ${ids[ids.length - 1]}`;
+}
+
+function describe(
+  mode: TaskMode,
+  phase: Phase,
+  rows: { id: number; status: Status }[],
+  total: number
+) {
+  if (phase === 'idle') {
+    return mode === 'sequential'
+      ? 'Each task starts only when the one before it has finished.'
+      : 'All three tasks start at the same moment.';
+  }
+  if (phase === 'done') {
+    return mode === 'sequential'
+      ? `Finished in ${seconds(total)}, every duration added together.`
+      : `Finished in ${seconds(total)}, only as long as the slowest task.`;
+  }
+  const sentence = (['running', 'waiting', 'done'] as const)
+    .map((status) => ({ status, ids: rows.filter((row) => row.status === status).map((row) => row.id) }))
+    .filter(({ ids }) => ids.length > 0)
+    .map(({ status, ids }) => `${list(ids)} ${status}`)
+    .join(', ');
+  return `${sentence.charAt(0).toUpperCase()}${sentence.slice(1)}.`;
+}
+
 export const TaskSimulator = ({ tasks = 'sequential' }: { tasks: TaskMode }) => {
+  const reduceMotion = useReducedMotion();
   const [mode, setMode] = useState<TaskMode>(tasks);
-  const [isRunning, setIsRunning] = useState(false);
-  const [startTime, setStartTime] = useState<number | null>(null);
-  const [taskList, setTaskList] = useState<Task[]>(INITIAL_TASKS);
+  const [phase, setPhase] = useState<Phase>('idle');
+  const [elapsed, setElapsed] = useState(0);
+  const startedAt = useRef(0);
 
-  const resetTasks = useCallback(() => {
-    setTaskList(tasks => tasks.map(task => ({
-      ...task,
-      progress: 0,
-      status: 'waiting' as const,
-      startTime: undefined,
-      endTime: undefined
-    })));
-    setIsRunning(false);
-    setStartTime(null);
-  }, []);
-
-  const startSimulation = useCallback(() => {
-    resetTasks();
-    setStartTime(Date.now());
-    setIsRunning(true);
-  }, [resetTasks]);
+  const plan = schedule(mode);
+  const total = Math.max(...plan.map((task) => task.end));
 
   useEffect(() => {
-    if (!isRunning || !startTime) return;
+    if (phase !== 'running') return;
 
-    let animationFrameId: number;
-    let isMounted = true;
-
-    const updateTasks = () => {
-      if (!isMounted) return;
-
-      setTaskList(prevTasks => {
-        const currentTime = Date.now();
-        const elapsedTime = currentTime - startTime;
-        let allCompleted = true;
-
-        const updatedTasks = prevTasks.map(task => {
-          if (mode === 'sequential') {
-            const previousTasksDuration = prevTasks
-              .filter(t => t.id < task.id)
-              .reduce((sum, t) => sum + t.duration, 0);
-
-            const previousTasksCompleted = prevTasks
-              .filter(t => t.id < task.id)
-              .every(t => t.status === 'completed');
-
-            if (!previousTasksCompleted) {
-              allCompleted = false;
-              return {
-                ...task,
-                progress: 0,
-                status: 'waiting' as const,
-                startTime: startTime + previousTasksDuration,
-                endTime: startTime + previousTasksDuration + task.duration
-              };
-            }
-
-            const taskStartTime = startTime + previousTasksDuration;
-            const taskElapsedTime = Math.max(0, currentTime - taskStartTime);
-            const newProgress = Math.min(100, (taskElapsedTime / task.duration) * 100);
-            const newStatus = newProgress >= 100 
-              ? 'completed' as const 
-              : 'running' as const;
-
-            if (newStatus !== 'completed') {
-              allCompleted = false;
-            }
-
-            return {
-              ...task,
-              progress: newProgress,
-              status: newStatus,
-              startTime: taskStartTime,
-              endTime: taskStartTime + task.duration
-            };
-          }
-
-          // Concurrent mode
-          const newProgress = Math.min(100, (elapsedTime / task.duration) * 100);
-          const newStatus = newProgress >= 100 
-            ? 'completed' as const 
-            : 'running' as const;
-
-          if (newStatus !== 'completed') {
-            allCompleted = false;
-          }
-
-          return {
-            ...task,
-            progress: newProgress,
-            status: newStatus,
-            startTime: startTime,
-            endTime: startTime + task.duration
-          };
-        });
-
-        if (allCompleted) {
-          if (isMounted) {
-            setTimeout(() => {
-              setIsRunning(false);
-            }, 500); // Add a small delay before stopping
-          }
-        }
-
-        return updatedTasks;
-      });
-
-      animationFrameId = requestAnimationFrame(updateTasks);
-    };
-
-    animationFrameId = requestAnimationFrame(updateTasks);
-
-    return () => {
-      isMounted = false;
-      if (animationFrameId) {
-        cancelAnimationFrame(animationFrameId);
+    let frame = 0;
+    const tick = (now: number) => {
+      const time = Math.min(Math.max(0, now - startedAt.current), total);
+      // With reduced motion the clock advances in whole seconds instead of sweeping.
+      setElapsed(reduceMotion ? Math.floor(time / 1000) * 1000 : time);
+      if (time >= total) {
+        setElapsed(total);
+        setPhase('done');
+        return;
       }
+      frame = requestAnimationFrame(tick);
     };
-  }, [isRunning, startTime, mode]);
+    frame = requestAnimationFrame(tick);
 
-  useEffect(() => {
-    resetTasks();
-  }, [mode, resetTasks]);
+    return () => cancelAnimationFrame(frame);
+  }, [phase, total, reduceMotion]);
 
-  const getStatusColor = useCallback((status: Task['status']) => {
-    switch (status) {
-      case 'waiting':
-        return 'bg-rule';
-      case 'running':
-        return 'bg-ink-2';
-      case 'completed':
-        return 'bg-ink';
-      default:
-        return 'bg-rule';
-    }
-  }, []);
-
-  const explanation = useMemo(() => {
-    if (mode === 'sequential') {
-      return (
-        <p className="mb-6 text-small text-ink-2">
-          In Go, when tasks run <span className="font-medium text-ink">sequentially</span>, each goroutine waits for the previous one to complete before starting. 
-          This is similar to using a <code className="rounded bg-well px-1 py-0.5 font-mono text-caption text-ink">sync.WaitGroup</code> or chaining goroutines with channels.
-        </p>
-      );
-    }
-    return (
-      <p className="mb-6 text-small text-ink-2">
-        In Go&apos;s <span className="font-medium text-ink">concurrent</span> execution, multiple goroutines run independently and simultaneously.
-        This is like launching goroutines with <code className="rounded bg-well px-1 py-0.5 font-mono text-caption text-ink">go func()</code> without synchronization.
-      </p>
-    );
-  }, [mode]);
-
-  const handleModeChange = useCallback((newMode: TaskMode) => {
-    setMode(newMode);
-  }, []);
-
-  const handleActionButton = useCallback(() => {
-    if (isRunning) {
-      resetTasks();
-    } else {
-      startSimulation();
-    }
-  }, [isRunning, resetTasks, startSimulation]);
-
-  const buttonClassName = useMemo(() => `text-small transition-colors ${
-    isRunning
-      ? 'text-ink-2 hover:text-ink'
-      : 'rounded bg-ink px-3 py-1.5 text-paper'
-  }`, [isRunning]);
-
-  const getTaskColor = (task: Task) => {
-    if (task.status === 'completed' && task.progress === 100) {
-      return 'bg-ink';
-    }
-    return task.status === 'running' ? 'bg-ink-2' : 'bg-rule';
+  const run = () => {
+    startedAt.current = performance.now();
+    setElapsed(0);
+    setPhase('running');
   };
 
-  const TimeAxis = () => {
-    const totalDuration = Math.max(...taskList.map(task => 
-      mode === 'sequential' 
-        ? task.duration + (task.startTime ?? 0) - (startTime ?? 0)
-        : task.duration
-    ));
-    
-    const timeMarkers = Array.from({ length: 6 }).map((_, i) => {
-      const seconds = ((i * totalDuration) / 5000).toFixed(1);
-      return {
-        position: i * 20,
-        time: parseFloat(seconds)
-      };
-    });
-
-    return (
-      <div className="relative mb-6 h-12">
-        {/* Base timeline */}
-        <div className="absolute left-0 right-0 top-1/2 h-px -translate-y-1/2 transform bg-rule" />
-        
-        {/* Time markers */}
-        {timeMarkers.map(({ position, time }, i) => (
-          <div
-            key={`marker-${i}`}
-            className="absolute top-1/2 h-2 w-px -translate-y-1/2 transform bg-ink-3"
-            style={{ left: `${position}%` }}
-          >
-            <span className="absolute -top-6 left-1/2 -translate-x-1/2 transform font-mono text-caption text-ink-3">
-              {time}s
-            </span>
-          </div>
-        ))}
-
-        {/* Unified progress bar */}
-        <div className="absolute inset-y-0 left-0 right-0 top-1/2 -translate-y-1/2 transform">
-          <div className="relative h-2">
-            {/* Background track */}
-            <div className="absolute inset-0 overflow-hidden rounded-full bg-rule">
-              {taskList.map((task) => {
-                const taskLeft = mode === 'sequential'
-                  ? ((task.startTime ?? 0) - (startTime ?? 0)) / totalDuration * 100
-                  : 0;
-                const taskWidth = task.duration / totalDuration * 100;
-
-                return (
-                  <div
-                    key={`track-${task.id}`}
-                    className={`absolute h-full border-r border-paper last:border-r-0 ${getTaskColor({ ...task, status: 'waiting' })}`}
-                    style={{
-                      left: `${taskLeft}%`,
-                      width: `${taskWidth}%`
-                    }}
-                  />
-                );
-              })}
-            </div>
-
-            {/* Progress overlay */}
-            <div className="absolute inset-0 overflow-hidden rounded-full">
-              {taskList.map((task) => {
-                const taskLeft = mode === 'sequential'
-                  ? ((task.startTime ?? 0) - (startTime ?? 0)) / totalDuration * 100
-                  : 0;
-                const taskWidth = task.duration / totalDuration * 100;
-
-                return (
-                  <motion.div
-                    key={`progress-${task.id}`}
-                    className={`absolute h-full border-r border-paper last:border-r-0 ${getTaskColor(task)}`}
-                    style={{
-                      left: `${taskLeft}%`,
-                      width: `${taskWidth}%`
-                    }}
-                    initial={false}
-                    animate={{ 
-                      clipPath: `inset(0 ${task.status !== 'waiting' ? 100 - task.progress : 100}% 0 0)`
-                    }}
-                    transition={{ 
-                      duration: 0.1,
-                      ease: 'linear'
-                    }}
-                  />
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      </div>
-    );
+  const reset = () => {
+    setElapsed(0);
+    setPhase('idle');
   };
 
-  const TaskItem = ({ task }: { task: Task }) => (
-    <motion.div
-      initial={false}
-      animate={{ opacity: 1, y: 0 }}
-      className="relative rounded border border-rule bg-paper p-4"
-      style={{
-        zIndex: task.status === 'running' ? 2 : 1
-      }}
-      layout
-    >
-      <div className="mb-3 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className={`h-2 w-2 rounded-full ${getStatusColor(task.status)}`} />
-          <span className="text-small font-medium text-ink">Task {task.id}</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <span className={`font-mono text-caption ${
-            task.status === 'waiting' ? 'text-ink-3' : 'text-ink-2'
-          }`}>
-            {task.status === 'completed' ? '●' : task.status === 'running' ? '◐' : '○'} {task.status}
-          </span>
-        </div>
-      </div>
-      <div className="relative h-1.5 overflow-hidden rounded-full bg-rule">
-        <motion.div
-          className={`h-full transition-colors duration-300 ${getTaskColor(task)}`}
-          initial={false}
-          animate={{ 
-            width: `${task.progress}%`
-          }}
-          transition={{ 
-            duration: 0.1,
-            ease: 'linear'
-          }}
-        />
-      </div>
-    </motion.div>
-  );
+  const choose = (next: TaskMode) => {
+    if (next === mode) return;
+    setMode(next);
+    reset();
+  };
+
+  const rows = plan.map((task) => {
+    const status: Status =
+      phase === 'idle' || elapsed < task.start ? 'waiting' : elapsed >= task.end ? 'done' : 'running';
+    const progress =
+      phase === 'idle' ? 0 : Math.min(1, Math.max(0, (elapsed - task.start) / task.duration));
+    return { ...task, status, progress };
+  });
+
+  const running = phase === 'running';
+  const summary = `${mode === 'sequential' ? 'Sequential' : 'Concurrent'} timeline: ${plan
+    .map((task) => `task ${task.id} runs from ${task.start / 1000} to ${task.end / 1000} seconds`)
+    .join(', ')}.`;
 
   return (
-    <div className="my-8 rounded-md bg-well p-6">
-      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="inline-flex gap-1">
-          {(['sequential', 'concurrent'] as const).map((modeOption) => (
-            <button
-              key={modeOption}
-              className={`rounded px-3 py-1.5 text-small transition-colors ${
-                mode === modeOption
-                  ? 'bg-ink text-paper'
-                  : 'text-ink-2 hover:text-ink'
-              }`}
-              onClick={() => handleModeChange(modeOption)}
-            >
-              {modeOption.charAt(0).toUpperCase() + modeOption.slice(1)}
-            </button>
-          ))}
-        </div>
-        <button
-          onClick={handleActionButton}
-          className={buttonClassName}
+    <figure className="figure" aria-label="Sequential and concurrent tasks">
+      {/* Inline row-gap: the shell's 1rem gap is too loose when the controls wrap. */}
+      <div className="figure-head flex-wrap" style={{ rowGap: 8 }}>
+        <span className="figure-title hidden sm:inline">Three tasks</span>
+        <div
+          className="flex flex-1 flex-wrap items-center justify-between gap-2 sm:flex-none sm:justify-end"
         >
-          {isRunning ? 'Reset' : 'Start'}
-        </button>
+          <div className="figure-segment" role="group" aria-label="How the tasks run">
+            {MODES.map(({ value, label }) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={mode === value}
+                onClick={() => choose(value)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            className="figure-button min-w-14"
+            data-variant={running ? undefined : 'primary'}
+            onClick={running ? reset : run}
+          >
+            {running ? 'Reset' : 'Run'}
+          </button>
+        </div>
       </div>
 
-      {explanation}
+      <div className="figure-body">
+        <div role="img" aria-label={summary} className="flex gap-3">
+          {/* The code that starts each task. `go` is always laid out, so the column never shifts. */}
+          <div className="flex shrink-0 flex-col gap-2 text-right font-mono text-[13px] leading-6">
+            {plan.map((task, i) => (
+              <div key={task.id} className="h-6 whitespace-pre">
+                <span
+                  className="transition-opacity duration-200 ease-[var(--ease-out)]"
+                  style={{ opacity: mode === 'concurrent' ? 1 : 0 }}
+                  dangerouslySetInnerHTML={{ __html: GO }}
+                />{' '}
+                <span dangerouslySetInnerHTML={{ __html: CALLS[i] }} />
+              </div>
+            ))}
+          </div>
 
-      <TimeAxis />
+          <div className="min-w-0 flex-1">
+            <div className="relative flex flex-col gap-2">
+              {rows.map((task, i) => (
+                <div key={task.id} className="relative h-6">
+                  <motion.div
+                    className="absolute top-2 h-2 overflow-hidden rounded-full bg-rule"
+                    style={{ width: percent(task.duration) }}
+                    initial={false}
+                    animate={{ left: percent(task.start) }}
+                    transition={
+                      reduceMotion
+                        ? { duration: 0 }
+                        : { duration: 0.5, ease: EASE_IN_OUT, delay: STAGGER[i] }
+                    }
+                  >
+                    <div
+                      className="h-full rounded-full bg-ink"
+                      style={{ width: `${task.progress * 100}%` }}
+                    />
+                  </motion.div>
+                </div>
+              ))}
 
-      <div className="space-y-4">
-        <AnimatePresence mode="wait">
-          {taskList.map((task) => (
-            <TaskItem key={task.id} task={task} />
-          ))}
-        </AnimatePresence>
+              {phase !== 'idle' && (
+                <motion.div
+                  className="pointer-events-none absolute -inset-y-1 w-px bg-ink-3"
+                  style={{ left: percent(elapsed) }}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.2, ease: EASE_OUT }}
+                />
+              )}
+            </div>
+
+            <div className="relative mt-2 h-5 font-mono text-caption text-ink-3 tabular-nums">
+              {TICKS.map((ms, i) => (
+                <span
+                  key={ms}
+                  className={`absolute top-0 ${
+                    i === 0 ? '' : i === TICKS.length - 1 ? '-translate-x-full' : '-translate-x-1/2'
+                  }`}
+                  style={{ left: percent(ms) }}
+                >
+                  {ms / 1000}s
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
       </div>
-    </div>
+
+      <div className="figure-foot flex items-start justify-between gap-4">
+        <p aria-live="polite" aria-atomic="true">
+          {describe(mode, phase, rows, total)}
+        </p>
+        <span className={`shrink-0 font-mono tabular-nums ${phase === 'idle' ? 'text-ink-3' : ''}`}>
+          {seconds(elapsed)}
+        </span>
+      </div>
+    </figure>
   );
 };

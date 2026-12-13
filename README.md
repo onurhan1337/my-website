@@ -4,69 +4,46 @@
 
 # onurhan.dev
 
-- **Icons**: [Lucide React](https://lucide.dev/icons/)
-- **Framework**: [Next.js](https://nextjs.org/)
-- **Deployment**: [Cloudflare Pages](https://pages.cloudflare.com/)
-- **Syntax Highlight**: [Sugar High](https://github.com/huozhi/sugar-high)
-- **Blog**: [Next MDX Remote](https://github.com/hashicorp/next-mdx-remote)
-- **Styling**: [Tailwind CSS](https://tailwindcss.com/) & [shadcn/ui](https://ui.shadcn.com/)
+Personal site of Onurhan Demir, Developer Advocate at ikas, in Ankara.
 
-## Overview
+Small on purpose: one column, one typeface, two inks. The details are in the
+interactions, and most of them are written down as comments next to the code.
 
-- `app/blog/*` - Static pre-rendered blog pages using Contentlayer.
-- `app/*` - All other pages.
-- `components/` - All components.
-- `public/*` - Static assets including images for blogs and other all images.
-- `content/` - Contains all posts and snippets.
-- `thoughts/` - Contains all thoughts.
-- `lib/`- Contains metadata and util functions.
-- `stores/`- Store files for zustand.
-- `types/`- Contains all types and interfaces.
-- `styles/*` - Contains all global styles.
-
-## Demo
+## Running locally
 
 ```bash
-https://onurhan.dev
-```
-
-## Running Locally
-
-This application requires Node.js v16.13+.
-
-```bash
-git clone https://github.com/onurhan1337/my-website.git
-cd my-website
 pnpm install
 pnpm dev
 ```
 
-Create a `.env` file similar to [`.env.example`](https://github.com/onurhan1337/my-website/blob/master/.env.example). You don't need to fill them out for the site to work.
+Open [http://localhost:3000](http://localhost:3000). `pnpm build` produces a
+fully static export in `out/`.
 
-## Cloning / Forking
+## Where things are
 
-Please review the [license](https://github.com/onurhan1337/my-website/blob/master/LICENSE.txt) and remove all of my personal information (resume, blog posts, images, etc.).
+- `app/` routes. The home page is `app/(about)/page.tsx`; blog, thoughts,
+  projects and work each have their own folder. `feed.xml`, `llms.txt`,
+  `sitemap.ts` and the Open Graph images are generated at build time.
+- `content/` blog posts and `thoughts/` short notes, as MDX with frontmatter.
+- `components/home/` the home page: header with the sun over Ankara and the
+  visit tally, the bilingual introduction, the lists and the hover previews.
+- `components/studio/` Studio, a pocket version of ikas Studio for the home
+  page. Open it with `S` on the home page, by typing `ikas` anywhere, or at
+  `/#studio`.
+- `components/mdx.tsx`, `components/code-block.tsx` how articles render.
+- `components/interactive-components/` the figures inside posts.
+- `lib/home.ts` what the home page lists, and the npm and GitHub figures it
+  fetches at build time. `lib/projects.ts` the projects.
+- `app/globals.css` the whole design system: tokens, motion curves, prose,
+  and the home, Studio and figure styles.
 
-## Getting Started
+## Deploying
 
-First, run the development server:
+Static export served by Cloudflare Workers static assets (`wrangler.jsonc`,
+`worker/index.ts`). `public/_headers` and `public/_redirects` ship with the
+build; the redirects send removed posts and projects to their index pages.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-```
+## Using this as a starting point
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
-
-## Deployment
-
-Deployed on [Cloudflare Pages](https://pages.cloudflare.com/) as a pure static export (`output: "export"`). All HTML is generated at build time, so MDX content is read from the filesystem during the build and served as plain static files from the CDN.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+The code is open; the writing, photos and personal details are mine. If you
+fork it, replace those first.

@@ -8,9 +8,19 @@ import {
   getBlogNeighbours,
 } from "@/app/db/blog";
 import { CustomMDX } from "@/components/mdx";
-import Container from "@/components/shared/container";
+import { CopyMarkdown } from "@/components/copy-markdown";
 import TableOfContents from "@/components/table-of-contents";
 import { extractHeadings, formatDate } from "@/lib/utils";
+import {
+  AUTHOR,
+  PERSON_REF,
+  SITE_URL,
+  WEBSITE_ID,
+  baseOpenGraph,
+  baseTwitter,
+  jsonLd,
+  ogImage,
+} from "@/lib/site";
 
 export const dynamic = "force-static";
 export const dynamicParams = false;
@@ -41,40 +51,36 @@ export async function generateMetadata({
     publishedAt: publishedTime,
     modifiedAt: modifiedTime,
     summary: description,
-    keywords,
+    lang,
   } = blog.metadata;
 
-  const blogUrl = `https://onurhan.dev/blog/${blog.slug}`;
+  const blogUrl = `${SITE_URL}/blog/${blog.slug}`;
+  const images = [ogImage(`/blog/${blog.slug}/opengraph-image`, title)];
 
   return {
     title,
     description,
-    keywords,
     openGraph: {
+      ...baseOpenGraph,
       title,
       description,
       type: "article",
       publishedTime,
       ...(modifiedTime && { modifiedTime }),
-      authors: ["Onurhan Demir"],
+      authors: [AUTHOR],
       url: blogUrl,
-      siteName: "Onurhan Demir",
-      locale: "en_US",
-      alternateLocale: ["tr_TR"],
+      locale: lang === "tr" ? "tr_TR" : "en_US",
+      images,
     },
     twitter: {
-      card: "summary_large_image",
+      ...baseTwitter,
       title,
       description,
-      site: "@onurhan1337",
-      creator: "@onurhan1337",
+      images,
     },
     alternates: {
       canonical: blogUrl,
-      languages: {
-        en: blogUrl,
-        tr: blogUrl,
-      },
+      types: { "text/markdown": `${blogUrl}.md` },
     },
   };
 }
@@ -91,45 +97,32 @@ export default async function BlogDetailPage({ params }: Props) {
 
   const headings = extractHeadings(blog.content);
   const modifiedAt = blog.metadata.modifiedAt;
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "https://onurhan.dev";
-  const blogUrl = `${baseUrl}/blog/${blog.slug}`;
+  const updated = Boolean(modifiedAt && modifiedAt !== blog.metadata.publishedAt);
+  const lang = blog.metadata.lang ?? "en";
+  const blogUrl = `${SITE_URL}/blog/${blog.slug}`;
+  const keywords = blog.metadata.keywords ?? [];
 
   const blogPostJsonLd = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
+    "@id": `${blogUrl}#article`,
     headline: blog.metadata.title,
     datePublished: blog.metadata.publishedAt,
     ...(modifiedAt && { dateModified: modifiedAt }),
     description: blog.metadata.summary,
     image: blog.metadata.image
-      ? `${baseUrl}${blog.metadata.image}`
-      : `${baseUrl}/blog/${blog.slug}/opengraph-image`,
+      ? `${SITE_URL}${blog.metadata.image}`
+      : `${SITE_URL}/blog/${blog.slug}/opengraph-image`,
     url: blogUrl,
     mainEntityOfPage: {
       "@type": "WebPage",
       "@id": blogUrl,
     },
-    author: {
-      "@type": "Person",
-      name: "Onurhan Demir",
-      url: baseUrl,
-      sameAs: [
-        "https://github.com/onurhan1337",
-        "https://youtube.com/@onurhandev",
-        "https://x.com/onurhan1337",
-      ],
-    },
-    publisher: {
-      "@type": "Person",
-      name: "Onurhan Demir",
-      url: baseUrl,
-    },
-    inLanguage: "en-US",
-    ...(blog.metadata.keywords && {
-      keywords: Array.isArray(blog.metadata.keywords)
-        ? blog.metadata.keywords.join(", ")
-        : blog.metadata.keywords,
-    }),
+    isPartOf: { "@id": WEBSITE_ID },
+    author: PERSON_REF,
+    publisher: PERSON_REF,
+    inLanguage: lang === "tr" ? "tr-TR" : "en-US",
+    ...(keywords.length > 0 && { keywords: keywords.join(", ") }),
   };
 
   const breadcrumbJsonLd = {
@@ -140,13 +133,13 @@ export default async function BlogDetailPage({ params }: Props) {
         "@type": "ListItem",
         position: 1,
         name: "Home",
-        item: baseUrl,
+        item: SITE_URL,
       },
       {
         "@type": "ListItem",
         position: 2,
         name: "Blog",
-        item: `${baseUrl}/blog`,
+        item: `${SITE_URL}/blog`,
       },
       {
         "@type": "ListItem",
@@ -158,65 +151,72 @@ export default async function BlogDetailPage({ params }: Props) {
   };
 
   return (
-    <Container>
+    <>
       <script
         type="application/ld+json"
-        suppressHydrationWarning
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(blogPostJsonLd),
-        }}
+        dangerouslySetInnerHTML={{ __html: jsonLd(blogPostJsonLd) }}
       />
       <script
         type="application/ld+json"
-        suppressHydrationWarning
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(breadcrumbJsonLd),
-        }}
+        dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbJsonLd) }}
       />
-      <header className="mb-16">
+      <header className="mb-14" lang={lang}>
         <h1 className="text-title">{blog.metadata.title}</h1>
-        <p className="mt-4 text-caption text-ink-3">
+        <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 text-small">
+        <p className="text-ink-2">
           <time dateTime={blog.metadata.publishedAt}>
             {formatDate(blog.metadata.publishedAt)}
           </time>
           <span className="mx-2">·</span>
-          <span>{blog.readingTime} min</span>
+          <span>{blog.readingTime} min read</span>
+          {updated && (
+            <>
+              <span className="mx-2">·</span>
+              <span>
+                Updated <time dateTime={modifiedAt}>{formatDate(modifiedAt!)}</time>
+              </span>
+            </>
+          )}
         </p>
+        <p className="flex gap-4" lang="en">
+          <CopyMarkdown path={`/blog/${blog.slug}`} />
+        </p>
+        </div>
       </header>
-      <TableOfContents headings={headings} />
-      <article className="prose">
-        <CustomMDX source={blog.content} />
-      </article>
+
+      <div className="article-frame">
+        <TableOfContents headings={headings} label={lang === "tr" ? "Bu sayfada" : "On this page"} />
+        <article className="prose" lang={lang}>
+          <CustomMDX source={blog.content} />
+        </article>
+      </div>
 
       {(newer || older) && (
-        <nav
-          aria-label="More posts"
-          className="mt-24 grid gap-8 rule pt-8 sm:grid-cols-2"
-        >
-          {newer ? (
-            <div>
-              <p className="text-caption text-ink-3">Newer</p>
-              <p className="mt-1">
-                <Link href={`/blog/${newer.slug}`} className="link">
-                  {newer.metadata.title}
-                </Link>
-              </p>
-            </div>
-          ) : (
-            <span />
-          )}
-          {older && (
-            <div className="sm:text-right">
-              <p className="text-caption text-ink-3">Older</p>
-              <p className="mt-1">
-                <Link href={`/blog/${older.slug}`} className="link">
-                  {older.metadata.title}
-                </Link>
-              </p>
-            </div>
-          )}
+        <nav aria-label="More writing" className="mt-24 rule pt-6">
+          <ul className="lines">
+            {[
+              newer && { post: newer, label: "Newer" },
+              older && { post: older, label: "Older" },
+            ]
+              .filter((item): item is { post: NonNullable<typeof newer>; label: string } => Boolean(item))
+              .map(({ post, label }) => (
+                <li key={post.slug}>
+                  <div className="row">
+                    <Link href={`/blog/${post.slug}`}>
+                      <span className="name">{post.metadata.title}</span>
+                    </Link>
+                    <span className="when">{label}</span>
+                  </div>
+                </li>
+              ))}
+          </ul>
+          <p className="mt-6 text-small">
+            <Link href="/blog" className="link">
+              All writing
+            </Link>
+          </p>
         </nav>
       )}
-    </Container>
+    </>
   );
 }

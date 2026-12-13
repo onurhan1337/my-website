@@ -21,7 +21,7 @@ When multiple goroutines work with shared data, problems can occur. Here's a pra
 
 <RaceConditionVisualizer />
 
-Click the button multiple times quickly. You'll see the counter behaving unpredictably - this is a race condition in action. Channels help us prevent these issues by providing controlled communication.
+Step through it. Both goroutines read `count` before either writes it back, so one update is lost and the result is wrong. That's a race condition. Channels prevent it by giving goroutines a controlled way to hand data to each other.
 
 ## How Channels Work
 

@@ -2,15 +2,11 @@ export type {
   BlogMetadata,
   BlogPost,
   BlogListItem,
-  BlogCardProps,
-  BlogListProps,
-  PaginationProps,
 } from "./blog";
 
 export type {
   ThoughtMetadata,
   ThoughtPost,
-  ThoughtCardProps,
 } from "./thought";
 
 export interface CachedResult<T> {
@@ -24,37 +20,8 @@ export interface Heading {
   id: string;
 }
 
-export interface FormatDateOptions {
-  time?: boolean;
-}
-
 export interface TableOfContentsProps {
   headings: Heading[];
-}
-
-export type ContainerProps = {
-  children: React.ReactNode;
-  size?: "small" | "medium" | "large";
-  className?: string;
-};
-
-export interface CopyCodeProps {
-  children: React.ReactNode;
-  code?: string;
-  className?: string;
-}
-
-export interface ExpandableCodeProps {
-  children: React.ReactNode;
-  className?: string;
-  code?: string;
-  [key: string]: unknown;
-}
-
-export interface CodeExpandModalProps {
-  code: string;
-  language?: string;
-  children: React.ReactNode;
 }
 
 export interface LinkCardProps {

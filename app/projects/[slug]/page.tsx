@@ -1,10 +1,11 @@
 import fs from "fs";
 import path from "path";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getProjectBySlug, getAllProjects } from "@/lib/projects";
+import { SITE_NAME, SITE_URL, baseOpenGraph, baseTwitter } from "@/lib/site";
+import { ZoomableImage } from "@/components/zoomable-image";
 
 interface ProjectPageProps {
   params: Promise<{ slug: string }>;
@@ -21,16 +22,27 @@ export async function generateMetadata({
   const project = getProjectBySlug(slug);
 
   if (!project) {
-    return { title: "Project Not Found" };
+    return { title: "Project not found", robots: { index: false } };
   }
 
+  const url = `${SITE_URL}/projects/${project.slug}`;
+
   return {
-    title: `${project.title} | Projects`,
+    title: project.title,
     description: project.description,
     openGraph: {
-      title: `${project.title} | Onurhan Demir`,
+      ...baseOpenGraph,
+      title: `${project.title} | ${SITE_NAME}`,
       description: project.description,
-      url: `https://onurhan.dev/projects/${project.slug}`,
+      url,
+    },
+    twitter: {
+      ...baseTwitter,
+      title: `${project.title} | ${SITE_NAME}`,
+      description: project.description,
+    },
+    alternates: {
+      canonical: url,
     },
   };
 }
@@ -59,33 +71,28 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
       <header>
         <h1 className="text-title">{project.title}</h1>
         <p className="mt-3 text-ink-2">{project.description}</p>
-        {external.length > 0 && (
-          <p className="mt-6 flex gap-5 text-small">
-            {external.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="link"
-              >
-                {item.label}
-              </a>
-            ))}
-          </p>
-        )}
+        <p className="mt-5 flex flex-wrap items-baseline gap-x-5 gap-y-1 text-small text-ink-2">
+          <time dateTime={project.date}>{new Date(project.date).getFullYear()}</time>
+          {project.tags.slice(0, 3).map((tag) => (
+            <span key={tag}>{tag}</span>
+          ))}
+          {external.map((item) => (
+            <a
+              key={item.href}
+              href={item.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="link first-of-type:ml-auto"
+            >
+              {item.label} ↗
+            </a>
+          ))}
+        </p>
       </header>
 
       {publicFileExists(project.image) && (
-        <div className="relative mt-12 aspect-video overflow-hidden rounded-md bg-well">
-          <Image
-            src={project.image}
-            alt={project.title}
-            fill
-            className="object-cover"
-            priority
-            sizes="(max-width: 640px) 100vw, 640px"
-          />
+        <div className="mt-12">
+          <ZoomableImage src={project.image} alt={project.title} priority />
         </div>
       )}
 
@@ -97,12 +104,17 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
 
       {project.highlights.length > 0 && (
         <section className="mt-16">
-          <h2 className="text-caption text-ink-3">Highlights</h2>
-          <dl className="mt-4 divide-y divide-rule">
+          <h2 className="text-ink-2">Highlights</h2>
+          <dl className="mt-3 space-y-3">
             {project.highlights.map((highlight) => (
-              <div key={highlight.title} className="py-4">
-                <dt className="font-medium">{highlight.title}</dt>
-                <dd className="mt-1 text-ink-2">{highlight.description}</dd>
+              <div key={highlight.title}>
+                <dt className="inline font-medium">
+                  {highlight.title}
+                  <span className="font-normal text-ink-3">, </span>
+                </dt>
+                <dd className="inline text-ink-2">
+                  {highlight.description.charAt(0).toLowerCase() + highlight.description.slice(1)}
+                </dd>
               </div>
             ))}
           </dl>
@@ -112,18 +124,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
       {screenshots.length > 0 && (
         <section className="mt-16 space-y-6">
           {screenshots.map((src, index) => (
-            <div
-              key={src}
-              className="relative aspect-video overflow-hidden rounded-md bg-well"
-            >
-              <Image
-                src={src}
-                alt={`${project.title} screenshot ${index + 1}`}
-                fill
-                className="object-cover"
-                sizes="(max-width: 640px) 100vw, 640px"
-              />
-            </div>
+            <ZoomableImage key={src} src={src} alt={`${project.title}, screenshot ${index + 1}`} />
           ))}
         </section>
       )}

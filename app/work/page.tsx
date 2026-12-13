@@ -1,38 +1,37 @@
-import Container from "@/components/shared/container";
 import { PageTitle } from "@/components/page-title";
 import type { Metadata } from "next";
-import { WorkClient } from "./work-client";
+import { SITE_NAME, SITE_URL, baseOpenGraph, baseTwitter } from "@/lib/site";
+import { WorkList } from "./work-list";
+
+const TITLE = "Work";
+const DESCRIPTION =
+  "Where Onurhan Demir has worked and what he did there: ikas, Kizzle Studio, Insider One, ION Labs, and Utilify.";
+const PAGE_URL = `${SITE_URL}/work`;
 
 export const metadata: Metadata = {
-  title: "Work",
-  description:
-    "Onurhan Demir's professional experience and work history. Developer Advocate & Frontend Developer at ikas, founder of Kizzle Studio, former Software Developer at Insider One, Frontend Engineer at ION Labs and Utilify. Building e-commerce solutions and web applications.",
-  keywords: [
-    "Onurhan Demir Work",
-    "Onurhan Demir Experience",
-    "Onurhan Demir Career",
-    "ikas",
-    "Kizzle Studio",
-    "ION Labs",
-    "Software Developer Turkey",
-    "Full Stack Developer Experience",
-  ],
+  title: TITLE,
+  description: DESCRIPTION,
   openGraph: {
-    title: "Work | Onurhan Demir",
-    description:
-      "Onurhan Demir's professional experience and work history. Developer Advocate & Frontend Developer at ikas, founder of Kizzle Studio, former Frontend Engineer at ION Labs, specializing in e-commerce and full-stack development.",
-    url: "https://onurhan.dev/work",
+    ...baseOpenGraph,
+    title: `${TITLE} | ${SITE_NAME}`,
+    description: DESCRIPTION,
+    url: PAGE_URL,
+  },
+  twitter: {
+    ...baseTwitter,
+    title: `${TITLE} | ${SITE_NAME}`,
+    description: DESCRIPTION,
   },
   alternates: {
-    canonical: "https://onurhan.dev/work",
+    canonical: PAGE_URL,
   },
 };
 
 export default function Work() {
   return (
-    <Container>
+    <>
       <PageTitle title="Work" description="Where I have worked and what I did there." />
-      <WorkClient />
-    </Container>
+      <WorkList />
+    </>
   );
 }

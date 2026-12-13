@@ -1,5 +1,4 @@
-import Link from "next/link";
-import { ExternalLink } from "lucide-react";
+import type { ReactNode } from "react";
 
 interface DocsExplorerProps {
   url: string;
@@ -9,6 +8,52 @@ interface DocsExplorerProps {
     local?: string;
     production?: string;
   };
+}
+
+/* Quick-start steps that are commands read as code; the rest read as words. */
+const COMMAND = /^(bunx?|npm|npx|pnpm|yarn|git|wrangler|curl|openssl)\s/;
+
+const bare = (href: string) =>
+  href.replace(/^https?:\/\//, "").replace(/\/$/, "");
+
+function Section({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-1">
+      <span className="text-caption text-ink-2">{label}</span>
+      {children}
+    </div>
+  );
+}
+
+/* The site's own row: "Name, note", the whole line is the link, ↗ on the right. */
+function LinkRow({
+  name,
+  note,
+  href,
+}: {
+  name: string;
+  note: string;
+  href: string;
+}) {
+  return (
+    <li>
+      <div className="row">
+        <a href={href} target="_blank" rel="noopener noreferrer">
+          <span className="name">{name}</span>
+          <span className="comma">, </span>
+          <span className="note">
+            {/* Inline-block, so narrow screens don't capitalize the path's first letter. */}
+            <span className="inline-block max-w-full font-mono text-caption [overflow-wrap:anywhere]">
+              {note}
+            </span>
+          </span>
+        </a>
+        <span className="when" aria-hidden="true">
+          ↗
+        </span>
+      </div>
+    </li>
+  );
 }
 
 export function DocsExplorer({
@@ -22,124 +67,97 @@ export function DocsExplorer({
   };
 
   return (
-    <div className="my-8 rounded-md border border-rule bg-paper p-6">
-      <h3 className="mb-4 text-caption text-ink-2">
-        Explore the hosted docs and API explorer
-      </h3>
+    <div className="figure">
+      <div className="figure-head">
+        <span className="figure-title">Docs and API explorer</span>
+      </div>
 
-      <div className="space-y-4">
-        <p className="text-small text-ink-2">
+      <div className="figure-body flex flex-col gap-6">
+        <p className="text-ink-2">
           The deployed instance ships with Scalar-powered docs at{" "}
-          <Link
+          <a
             href={url}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 font-medium text-ink transition-colors hover:text-ink-2"
+            className="text-ink"
           >
-            {url}
-            <ExternalLink className="h-3 w-3" />
-          </Link>
-          , so you can try every endpoint without cloning the repo.
+            {bare(url)}
+          </a>
+          , so you can try every endpoint, with built-in auth helpers, without
+          cloning the repo.
         </p>
 
         {quickStart && quickStart.length > 0 && (
-          <div className="rounded-md bg-well p-4">
-            <h4 className="mb-2 text-small font-medium text-ink">
-              Quick start
-            </h4>
-            <p className="mb-3 text-caption text-ink-2">
-              Get started in minutes: follow these steps to set up your own Kevi
-              instance.
-            </p>
-            <div className="rounded border border-rule bg-paper p-2">
-              <p className="font-mono text-caption text-ink">
-                {quickStart.join(" → ")}
-              </p>
-            </div>
-          </div>
+          <Section label="Quick start">
+            <ol className="flex flex-col">
+              {quickStart.map((step, index) => (
+                <li key={`${index}-${step}`}>
+                  <div className="flex items-baseline gap-3 py-[5px]">
+                    <span className="w-4 shrink-0 text-caption tabular-nums text-ink-3">
+                      {index + 1}
+                    </span>
+                    <span
+                      className={
+                        COMMAND.test(step)
+                          ? "min-w-0 font-mono text-caption text-ink [overflow-wrap:anywhere]"
+                          : "min-w-0 text-ink"
+                      }
+                    >
+                      {step}
+                    </span>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </Section>
         )}
 
         {docs && docs.length > 0 && (
-          <div className="rounded-md bg-well p-4">
-            <h4 className="mb-2 text-small font-medium text-ink">
-              Documentation hub
-            </h4>
-            <p className="mb-3 text-caption text-ink-2">
-              Deep dives covering architecture, configuration, and public key
-              patterns.
-            </p>
-            <div className="space-y-2">
-              {docs.map((doc) => {
-                const docUrl = doc.url || getDocUrl(doc.path);
-                return (
-                  <Link
-                    key={doc.path}
-                    href={docUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group flex items-center justify-between rounded border border-rule bg-paper p-2 no-underline transition-colors hover:border-ink-3"
-                  >
-                    <span className="text-caption text-ink-2 transition-colors group-hover:text-ink">
-                      {doc.name}
-                    </span>
-                    <div className="flex items-center gap-2">
-                      <span className="rounded bg-well px-1.5 py-0.5 font-mono text-caption text-ink-3">
-                        {doc.path}
-                      </span>
-                      <ExternalLink className="h-3 w-3 shrink-0 text-ink-3 transition-colors group-hover:text-ink" />
-                    </div>
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
+          <Section label="Documentation">
+            <ul className="lines">
+              {docs.map((doc) => (
+                <LinkRow
+                  key={doc.path}
+                  name={doc.name}
+                  note={doc.path}
+                  href={doc.url || getDocUrl(doc.path)}
+                />
+              ))}
+            </ul>
+          </Section>
         )}
 
-        {apiExplorer && (
-          <div className="rounded-md bg-well p-4">
-            <h4 className="mb-2 text-small font-medium text-ink">
-              API explorer
-            </h4>
-            <p className="mb-3 text-caption text-ink-2">
-              Interactive API documentation with Scalar UI. Test endpoints with
-              built-in authentication helpers.
-            </p>
-            <div className="space-y-2">
-              {apiExplorer.local && (
-                <div className="flex items-center justify-between rounded border border-rule bg-paper p-2">
-                  <span className="text-caption text-ink-2">
-                    Local development
-                  </span>
-                  <span className="rounded bg-well px-1.5 py-0.5 font-mono text-caption text-ink-3">
-                    {apiExplorer.local}
-                  </span>
-                </div>
-              )}
+        {apiExplorer && (apiExplorer.production || apiExplorer.local) && (
+          <Section label="API explorer">
+            <ul className="lines">
               {apiExplorer.production && (
-                <div className="flex items-center justify-between rounded border border-rule bg-paper p-2 transition-colors hover:border-ink-3">
-                  <span className="text-caption text-ink-2">Production</span>
-                  <Link
-                    href={apiExplorer.production}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-1 font-mono text-caption text-ink no-underline transition-colors hover:text-ink-2"
-                  >
-                    {apiExplorer.production}
-                    <ExternalLink className="h-3 w-3 shrink-0" />
-                  </Link>
-                </div>
+                <LinkRow
+                  name="Production"
+                  note={bare(apiExplorer.production)}
+                  href={apiExplorer.production}
+                />
               )}
-            </div>
-          </div>
+              {apiExplorer.local && (
+                // Somewhere on the reader's own machine: a line, not a link.
+                <li>
+                  <div className="px-2 py-[5px]">
+                    <span className="text-ink">Local development</span>
+                    <span className="text-ink-2 max-[539px]:hidden">, </span>
+                    <span className="font-mono text-caption text-ink-2 max-[539px]:block">
+                      {bare(apiExplorer.local)}
+                    </span>
+                  </div>
+                </li>
+              )}
+            </ul>
+          </Section>
         )}
+      </div>
 
-        <div className="border-t border-rule pt-4">
-          <p className="text-caption text-ink-2">
-            When you need infra details, the docs also walk through Wrangler
-            login, namespace creation, admin/master tokens, and typegen, so you
-            can replicate the setup exactly rather than guess.
-          </p>
-        </div>
+      <div className="figure-foot">
+        When you need infra details, the docs also walk through Wrangler login,
+        namespace creation, admin/master tokens, and typegen, so you can
+        replicate the setup exactly rather than guess.
       </div>
     </div>
   );

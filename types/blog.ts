@@ -15,19 +15,3 @@ export interface BlogListItem {
   slug: string;
   readingTime: number;
 }
-
-
-export interface BlogCardProps {
-  blog: BlogListItem;
-}
-
-export interface BlogListProps {
-  blogs: BlogListItem[];
-  currentPage: number;
-}
-
-export interface PaginationProps {
-  blogs: BlogListItem[];
-  currentPage: number;
-  totalPages: number;
-}

@@ -1,10 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { highlight } from "sugar-high";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
-import { Loader2 } from "lucide-react";
+import { CodePane } from "./process-steps";
 
 export interface ApiRequestProps {
   method: "GET" | "POST" | "PUT" | "DELETE" | "PATCH";
@@ -18,22 +17,77 @@ export interface ApiRequestProps {
   description?: string;
 }
 
-const methodColors = {
-  GET: "bg-well text-ink-2",
-  POST: "bg-well text-ink-2",
-  PUT: "bg-well text-ink-2",
-  DELETE: "bg-ink text-paper",
-  PATCH: "bg-ink text-paper",
+type Phase = "idle" | "sending" | "done";
+
+const EASE_OUT = [0.23, 1, 0.32, 1] as const;
+
+const REASONS: Record<number, string> = {
+  200: "OK",
+  201: "Created",
+  202: "Accepted",
+  204: "No Content",
+  301: "Moved Permanently",
+  302: "Found",
+  304: "Not Modified",
+  400: "Bad Request",
+  401: "Unauthorized",
+  403: "Forbidden",
+  404: "Not Found",
+  405: "Method Not Allowed",
+  409: "Conflict",
+  422: "Unprocessable Content",
+  429: "Too Many Requests",
+  500: "Internal Server Error",
+  502: "Bad Gateway",
+  503: "Service Unavailable",
 };
+
+/* A status is colored by what it means, and only the status. */
+function statusTone(status: number) {
+  if (status >= 400) return "text-negative";
+  if (status >= 300) return "text-info";
+  if (status >= 200) return "text-positive";
+  return "text-ink-2";
+}
+
+function parse(data: string | Record<string, unknown>): unknown {
+  return typeof data === "string" ? JSON.parse(data) : data;
+}
 
 const formatJson = (data: string | Record<string, unknown>) => {
   try {
-    const parsed = typeof data === "string" ? JSON.parse(data) : data;
-    return JSON.stringify(parsed, null, 2);
+    return JSON.stringify(parse(data), null, 2);
   } catch {
     return String(data);
   }
 };
+
+const compactJson = (data: string) => {
+  try {
+    return JSON.stringify(parse(data));
+  } catch {
+    return data;
+  }
+};
+
+/* "POST /v1/kv/settings" up top; the host travels as the Host header, as it does on the wire. */
+function splitUrl(url: string): { host: string | null; path: string } {
+  try {
+    const parsed = new URL(url);
+    return { host: parsed.host, path: `${parsed.pathname}${parsed.search}` };
+  } catch {
+    return { host: null, path: url };
+  }
+}
+
+/* Long hosts and paths wrap after a dot or slash, not mid-word. */
+function breakable(value: string): ReactNode[] {
+  return value
+    .split(/(?<=[./])/)
+    .flatMap((part, index) =>
+      index === 0 ? [part] : [<wbr key={index} />, part]
+    );
+}
 
 const buildCurlCommand = (
   method: string,
@@ -41,25 +95,23 @@ const buildCurlCommand = (
   headers: Record<string, string>,
   body?: string
 ) => {
-  let cmd = `curl -X ${method} ${url}`;
+  const lines = [
+    method === "GET" ? `curl "${url}"` : `curl -X ${method} "${url}"`,
+  ];
 
-  if (Object.keys(headers).length > 0) {
-    cmd +=
-      " \\\n" +
-      Object.entries(headers)
-        .map(([k, v]) => `  -H "${k}: ${v}"`)
-        .join(" \\\n");
+  for (const [key, value] of Object.entries(headers)) {
+    lines.push(`  -H "${key}: ${value}"`);
   }
 
   if (body) {
     const hasContentType = Object.keys(headers).some(
-      (k) => k.toLowerCase() === "content-type"
+      (key) => key.toLowerCase() === "content-type"
     );
-    if (!hasContentType) cmd += ` \\\n  -H "Content-Type: application/json"`;
-    cmd += ` \\\n  -d '${formatJson(body).replace(/'/g, "'\\''")}'`;
+    if (!hasContentType) lines.push(`  -H "Content-Type: application/json"`);
+    lines.push(`  -d '${compactJson(body).replace(/'/g, "'\\''")}'`);
   }
 
-  return cmd;
+  return lines.join(" \\\n");
 };
 
 export function ApiRequest({
@@ -70,184 +122,158 @@ export function ApiRequest({
   response,
   description,
 }: ApiRequestProps) {
-  const [isSending, setIsSending] = useState(false);
-  const [showResponse, setShowResponse] = useState(false);
-  const [requestTime, setRequestTime] = useState<number | null>(null);
+  const [phase, setPhase] = useState<Phase>("idle");
+  const [elapsed, setElapsed] = useState<number | null>(null);
+  const [view, setView] = useState<"http" | "curl">("http");
+  const timer = useRef<number | undefined>(undefined);
+  const reduceMotion = useReducedMotion();
 
-  const handleSendRequest = async () => {
-    setIsSending(true);
-    setShowResponse(false);
-    const startTime = Date.now();
+  useEffect(() => () => window.clearTimeout(timer.current), []);
 
-    await new Promise((resolve) =>
-      setTimeout(resolve, 400 + Math.random() * 600)
+  const send = () => {
+    if (phase === "sending") return;
+    setPhase("sending");
+    const start = performance.now();
+    // Simulated: about one round trip to an edge worker, long enough to see.
+    timer.current = window.setTimeout(
+      () => {
+        setElapsed(Math.round(performance.now() - start));
+        setPhase("done");
+      },
+      180 + Math.random() * 220
     );
-
-    setRequestTime(Date.now() - startTime);
-    setIsSending(false);
-    setShowResponse(true);
   };
 
-  const isSuccess = response.status >= 200 && response.status < 300;
-  const formattedBody = body ? formatJson(body) : "";
-  const formattedResponse = formatJson(response.body);
-  const curlCommand = buildCurlCommand(method, url, headers, body);
+  const { host, path } = splitUrl(url);
+  const hasHost = Object.keys(headers).some(
+    (key) => key.toLowerCase() === "host"
+  );
+  const headerRows: Array<[string, string]> = [
+    ...(host && !hasHost ? [["Host", host] as [string, string]] : []),
+    ...Object.entries(headers),
+  ];
+  const received = elapsed !== null;
+  const reason = REASONS[response.status];
 
   return (
-    <div className="my-8 rounded-md border border-rule bg-paper p-6">
-      <div className="flex items-center gap-3">
-        <div className="flex min-w-0 flex-1 items-center gap-2">
-          <span
-            className={cn(
-              "rounded px-2 py-1 font-mono text-caption",
-              methodColors[method]
-            )}
-          >
-            {method}
+    <div className="figure">
+      <div className="figure-head">
+        <span className="figure-title flex min-w-0 items-baseline gap-2 font-mono text-caption">
+          <span className="shrink-0">{method}</span>
+          <span className="min-w-0 truncate font-normal" title={url}>
+            {path}
           </span>
-          <div className="min-w-0 flex-1">
-            <input
-              type="text"
-              value={url}
-              readOnly
-              className="w-full rounded border border-rule bg-paper px-2.5 py-1.5 font-mono text-caption text-ink focus:border-ink focus:outline-none"
-            />
-          </div>
-        </div>
+        </span>
         <button
-          onClick={handleSendRequest}
-          disabled={isSending}
-          className={cn(
-            "flex items-center gap-2 rounded px-3 py-1.5 text-small transition-colors",
-            isSending
-              ? "cursor-default bg-well text-ink-3"
-              : "bg-ink text-paper"
-          )}
+          type="button"
+          className="figure-button shrink-0 aria-disabled:cursor-default"
+          data-variant="primary"
+          onClick={send}
+          aria-disabled={phase === "sending" || undefined}
         >
-          {isSending ? (
-            <>
-              <Loader2 className="h-4 w-4 animate-spin" />
-              <span>Sending</span>
-            </>
-          ) : (
-            <span>Send</span>
-          )}
+          Send
         </button>
       </div>
 
-      {description && (
-        <p className="mt-4 text-small text-ink-2">{description}</p>
-      )}
+      <div className="figure-body flex flex-col gap-6">
+        <div className="flex flex-col gap-3">
+          <div className="flex items-center justify-between gap-4">
+            <span className="text-caption text-ink-2">Request</span>
+            <div
+              className="figure-segment"
+              role="group"
+              aria-label="Show the request as"
+            >
+              <button
+                type="button"
+                aria-pressed={view === "http"}
+                onClick={() => setView("http")}
+              >
+                HTTP
+              </button>
+              <button
+                type="button"
+                aria-pressed={view === "curl"}
+                onClick={() => setView("curl")}
+              >
+                cURL
+              </button>
+            </div>
+          </div>
 
-      <div className="mt-4 divide-y divide-rule border-t border-rule">
-        {Object.keys(headers).length > 0 && (
-          <div className="py-4">
-            <div className="mb-2 text-caption text-ink-2">Headers</div>
-            <div className="space-y-2">
-              {Object.entries(headers).map(([key, value]) => (
-                <div
-                  key={key}
-                  className="flex items-center gap-3 rounded bg-well p-2 text-small"
-                >
-                  <span className="min-w-[140px] font-medium text-ink">
-                    {key}
+          {view === "http" ? (
+            <>
+              {headerRows.length > 0 && (
+                <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 font-mono text-caption">
+                  {headerRows.map(([key, value]) => (
+                    <div key={key} className="contents">
+                      <dt className="whitespace-nowrap text-ink-2">{key}</dt>
+                      <dd className="text-ink [overflow-wrap:anywhere]">
+                        {breakable(value)}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+              {body && <CodePane code={formatJson(body)} />}
+            </>
+          ) : (
+            <CodePane code={buildCurlCommand(method, url, headers, body)} />
+          )}
+        </div>
+
+        <div className="flex flex-col">
+          <div className="flex items-center justify-between gap-4">
+            <span className="text-caption text-ink-2">Response</span>
+            <span
+              role="status"
+              aria-live="polite"
+              className="font-mono text-caption tabular-nums"
+            >
+              {phase === "sending" ? (
+                <span className="text-ink-2">Sending…</span>
+              ) : received ? (
+                <>
+                  <span
+                    className={cn("font-medium", statusTone(response.status))}
+                  >
+                    {response.status}
+                    {reason ? ` ${reason}` : ""}
                   </span>
-                  <span className="flex-1 font-mono text-caption text-ink-2">
-                    {value}
-                  </span>
-                </div>
-              ))}
-            </div>
+                  <span className="text-ink-3"> · {elapsed} ms</span>
+                </>
+              ) : (
+                <span className="text-ink-3">Not sent</span>
+              )}
+            </span>
           </div>
-        )}
 
-        {body && (
-          <div className="py-4">
-            <div className="mb-2 text-caption text-ink-2">Request body</div>
-            <div className="overflow-hidden rounded-md bg-well">
-              <pre className="overflow-x-auto p-4">
-                <code
-                  className="font-mono text-caption text-ink"
-                  dangerouslySetInnerHTML={{ __html: highlight(formattedBody) }}
-                />
-              </pre>
-            </div>
-          </div>
-        )}
-
-        <details className="group">
-          <summary className="cursor-pointer py-4 text-caption text-ink-2 transition-colors hover:text-ink">
-            cURL command
-          </summary>
-          <div className="pb-4">
-            <div className="overflow-hidden rounded-md bg-well">
-              <pre className="overflow-x-auto p-4">
-                <code
-                  className="font-mono text-caption text-ink"
-                  dangerouslySetInnerHTML={{ __html: highlight(curlCommand) }}
-                />
-              </pre>
-            </div>
-          </div>
-        </details>
+          {/* The first answer opens its space; later sends dim it until the new one lands. */}
+          {received && (
+            <motion.div
+              className="overflow-hidden"
+              initial={
+                reduceMotion ? { opacity: 0 } : { opacity: 0, height: 0 }
+              }
+              animate={
+                reduceMotion ? { opacity: 1 } : { opacity: 1, height: "auto" }
+              }
+              transition={{ duration: 0.24, ease: EASE_OUT }}
+            >
+              <motion.div
+                className="pt-3"
+                initial={false}
+                animate={{ opacity: phase === "sending" ? 0.4 : 1 }}
+                transition={{ duration: 0.15, ease: EASE_OUT }}
+              >
+                <CodePane code={formatJson(response.body)} />
+              </motion.div>
+            </motion.div>
+          )}
+        </div>
       </div>
 
-      <AnimatePresence>
-        {(showResponse || isSending) && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.2, ease: "easeOut" }}
-            className="overflow-hidden border-t border-rule"
-          >
-            <div className="flex items-center justify-between py-4">
-              <div className="flex items-center gap-3">
-                <span className="text-small font-medium text-ink">
-                  Response
-                </span>
-                {requestTime && (
-                  <span className="font-mono text-caption text-ink-3">
-                    {requestTime}ms
-                  </span>
-                )}
-              </div>
-              <div className="flex items-center gap-2">
-                <span
-                  className={cn(
-                    "rounded px-2 py-1 font-mono text-caption",
-                    isSuccess ? "bg-ink text-paper" : "bg-well text-ink"
-                  )}
-                >
-                  {isSuccess ? "●" : "○"} {response.status}
-                </span>
-              </div>
-            </div>
-
-            {isSending ? (
-              <div className="flex items-center justify-center py-12">
-                <div className="flex flex-col items-center gap-3">
-                  <Loader2 className="h-4 w-4 animate-spin text-ink-2" />
-                  <span className="text-small text-ink-2">
-                    Sending request...
-                  </span>
-                </div>
-              </div>
-            ) : (
-              <div className="overflow-hidden rounded-md bg-well">
-                <pre className="overflow-x-auto p-4">
-                  <code
-                    className="font-mono text-caption text-ink"
-                    dangerouslySetInnerHTML={{
-                      __html: highlight(formattedResponse),
-                    }}
-                  />
-                </pre>
-              </div>
-            )}
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {description && <div className="figure-foot">{description}</div>}
     </div>
   );
 }
