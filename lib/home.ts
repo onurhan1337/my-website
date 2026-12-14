@@ -50,8 +50,8 @@ export const work: Line[] = [
       {
         name: "ikas Builders",
         note: "the developer portal",
-        tr: { note: "geliştirici portalı", href: "https://builders.ikas.com" },
-        href: "https://builders.ikas.com/en",
+        tr: { note: "geliştirici portalı" },
+        href: "https://builders.ikas.com",
         external: true,
       },
     ],

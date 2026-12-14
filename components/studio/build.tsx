@@ -12,7 +12,7 @@ const LINKS = [
   {
     title: "ikas Builders",
     note: "Themes, apps and the Admin API",
-    href: "https://builders.ikas.com/en",
+    href: "https://builders.ikas.com",
   },
   {
     title: "ikas Studio docs",
@@ -23,7 +23,8 @@ const LINKS = [
   {
     title: "App development",
     note: "Apps that run on the ikas Admin Panel",
-    href: "https://builders.ikas.com/en/docs/app-development",
+    tag: "Türkçe",
+    href: "https://builders.ikas.com/docs/app-development",
   },
   {
     title: "Become an ikas partner",
