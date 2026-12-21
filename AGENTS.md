@@ -45,6 +45,11 @@ take something away.
   from a third party, at build or at runtime.
 - `worker/index.ts`: serves Markdown to clients that ask for it, redirects
   removed pages (`worker/redirects.ts`, mirrored in `public/_redirects`).
+- `public/skills/`: skills.onurhan.dev. A plain static site, not Next pages:
+  `index.html` lists the skills, each skill has a folder with its own page and
+  look. `worker/index.ts` serves it on the subdomain without the `/skills`
+  prefix. The skills themselves live in onurhan1337/skills. To add one: a
+  folder here, a block in `index.html`, a line in `llms.txt` and `sitemap.xml`.
 
 ## Design system rules
 

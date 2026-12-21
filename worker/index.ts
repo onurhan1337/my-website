@@ -89,7 +89,7 @@ async function recordEvent(request: Request, response: Response, env: Env): Prom
   const body = JSON.stringify({
     id: crypto.randomUUID(),
     kind: isAutomated(landing.userAgent) ? "crawler" : "referral",
-    path: url.pathname,
+    path: url.hostname === SKILLS_HOST ? `/skills${url.pathname}` : url.pathname,
     query: landing.query,
     userAgent: landing.userAgent,
     referrer: landing.referrer,
@@ -146,9 +146,35 @@ function withHeaders(response: Response, headers: Record<string, string>): Respo
   return next;
 }
 
+/* ── skills.onurhan.dev ───────────────────────────────────────────────────
+   Its pages are plain files in public/skills, one folder per skill. The
+   subdomain drops the /skills prefix, and the same paths on the main site
+   point here, so each page has one address. Fonts are shared. */
+
+const SKILLS_HOST = "skills.onurhan.dev";
+
+async function serveSkills(request: Request, env: Env, url: URL): Promise<Response> {
+  const { pathname } = url;
+  if (pathname.startsWith("/fonts/") || pathname === "/logo.svg") return env.ASSETS.fetch(request);
+
+  // Pages are folders: /oil-painting is /oil-painting/, so relative links hold.
+  const last = pathname.slice(pathname.lastIndexOf("/") + 1);
+  if (last === "index.html" || (last && !last.includes("."))) {
+    const to = last === "index.html" ? pathname.slice(0, -last.length) : `${pathname}/`;
+    return Response.redirect(`${url.origin}${to}${url.search}`, 301);
+  }
+  return env.ASSETS.fetch(new Request(new URL(`/skills${pathname}`, url), request));
+}
+
 async function serve(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
+  if (url.hostname === SKILLS_HOST) return serveSkills(request, env, url);
+
   const path = url.pathname.replace(/\/$/, "") || "/";
+
+  if (url.hostname.endsWith("onurhan.dev") && /^\/skills(\/|$)/.test(url.pathname)) {
+    return Response.redirect(`https://${SKILLS_HOST}${url.pathname.slice(7) || "/"}${url.search}`, 301);
+  }
 
   const moved = REDIRECTS[path];
   if (moved) return Response.redirect(new URL(moved, url).toString(), 301);

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Not here | Skills</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%231d1d1f'/%3E%3Cpath d='M5 4.5L8.5 8 5 11.5' stroke='%23fff' stroke-width='1.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preload" href="/fonts/newsreader-latin.7171d5fb.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-sans-latin.e35fad09.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: "Newsreader"; font-weight: 400; font-display: swap; src: url("/fonts/newsreader-latin.7171d5fb.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Instrument Sans"; font-weight: 400 500; font-display: swap; src: url("/fonts/instrument-sans-latin-ext.e2385a01.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Instrument Sans"; font-weight: 400 500; font-display: swap; src: url("/fonts/instrument-sans-latin.e35fad09.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+:root { color-scheme: light dark; --paper: #fff; --ink: #211a16; --soft: #6b615a; --field: #f6f3ef; --press: #40362f; --ease: cubic-bezier(.23, 1, .32, 1); --serif: Newsreader, Georgia, serif; }
+@media (prefers-color-scheme: dark) { :root { --paper: #15110f; --ink: #f4ece4; --soft: #aca096; --field: #231d1a; --press: #dccfc3; } }
+* { box-sizing: border-box; margin: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body { background: var(--paper); color: var(--ink); font: 400 16px/1.55 "Instrument Sans", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 6px; }
+/* The introduction stays, the skills pass by. Each card is a small world of its own. */
+.page { display: grid; grid-template-columns: minmax(360px, 5fr) 8fr; gap: 16px; padding: 16px; }
+.side { position: sticky; top: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 48px; height: calc(100svh - 32px); min-height: 600px; padding: 16px 40px 12px 24px; }
+.top, .foot { display: flex; gap: 20px; font-size: 15px; }
+.top { font-weight: 500; }
+.foot { color: var(--soft); }
+.foot span { margin-right: auto; }
+.top a:hover, .foot a:hover { color: var(--soft); }
+.foot a:hover { color: var(--ink); }
+h1, h2 { font-family: var(--serif); font-weight: 400; letter-spacing: -.014em; text-wrap: balance; }
+h1 { font-size: clamp(38px, 4.3vw, 60px); line-height: 1.03; }
+.lead { max-width: 36ch; margin-top: 18px; color: var(--soft); text-wrap: pretty; }
+.page { display: block; }
+.lead a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 860px) { .side { padding: 12px; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <main class="side">
+    <div class="top"><a href="/">Skills</a></div>
+    <div>
+      <h1>There is no skill here</h1>
+      <p class="lead">It may have moved. <a href="/">See all skills</a></p>
+    </div>
+    <div class="foot"><a href="https://onurhan.dev">Onurhan Demir</a></div>
+  </main>
+</div>
+</body>
+</html>

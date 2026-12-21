@@ -1,0 +1,4 @@
+User-Agent: *
+Allow: /
+
+Sitemap: https://skills.onurhan.dev/sitemap.xml

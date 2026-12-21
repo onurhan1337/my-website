@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skills, by Onurhan Demir</title>
+<meta name="description" content="Skills for coding agents. Add one to your project, then ask in your own words.">
+<meta property="og:title" content="Skills, by Onurhan Demir">
+<meta property="og:description" content="Skills for coding agents. Add one to your project, then ask in your own words.">
+<meta property="og:image" content="https://skills.onurhan.dev/oil-painting/img/og.jpg">
+<meta property="og:url" content="https://skills.onurhan.dev/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://skills.onurhan.dev/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%231d1d1f'/%3E%3Cpath d='M5 4.5L8.5 8 5 11.5' stroke='%23fff' stroke-width='1.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preload" href="/fonts/newsreader-latin.7171d5fb.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-sans-latin.e35fad09.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: "Newsreader"; font-weight: 400; font-display: swap; src: url("/fonts/newsreader-latin.7171d5fb.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Instrument Sans"; font-weight: 400 500; font-display: swap; src: url("/fonts/instrument-sans-latin-ext.e2385a01.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Instrument Sans"; font-weight: 400 500; font-display: swap; src: url("/fonts/instrument-sans-latin.e35fad09.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+:root { color-scheme: light dark; --paper: #fff; --ink: #211a16; --soft: #6b615a; --field: #f6f3ef; --press: #40362f; --ease: cubic-bezier(.23, 1, .32, 1); --serif: Newsreader, Georgia, serif; }
+@media (prefers-color-scheme: dark) { :root { --paper: #15110f; --ink: #f4ece4; --soft: #aca096; --field: #231d1a; --press: #dccfc3; } }
+* { box-sizing: border-box; margin: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body { background: var(--paper); color: var(--ink); font: 400 16px/1.55 "Instrument Sans", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 6px; }
+/* The introduction stays, the skills pass by. Each card is a small world of its own. */
+.page { display: grid; grid-template-columns: minmax(360px, 5fr) 8fr; gap: 16px; padding: 16px; }
+.side { position: sticky; top: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 48px; height: calc(100svh - 32px); min-height: 600px; padding: 16px 40px 12px 24px; }
+.top, .foot { display: flex; gap: 20px; font-size: 15px; }
+.top { font-weight: 500; }
+.foot { color: var(--soft); }
+.foot span { margin-right: auto; }
+.top a:hover, .foot a:hover { color: var(--soft); }
+.foot a:hover { color: var(--ink); }
+h1, h2 { font-family: var(--serif); font-weight: 400; letter-spacing: -.014em; text-wrap: balance; }
+h1 { font-size: clamp(38px, 4.3vw, 60px); line-height: 1.03; }
+.lead { max-width: 36ch; margin-top: 18px; color: var(--soft); text-wrap: pretty; }
+.cmd { position: relative; display: flex; align-items: center; gap: 8px; max-width: 440px; padding: 5px 5px 5px 14px; border-radius: 10px; background: var(--field); overflow: hidden; }
+.side .cmd { margin-top: 28px; }
+.cmd code { flex: 1; min-width: 0; font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.cmd code span { white-space: nowrap; }
+.cmd button { flex: none; min-width: 72px; height: 34px; border: 0; border-radius: 7px; background: var(--ink); color: var(--paper); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; transition: transform .16s var(--ease), background-color .15s; }
+.cmd button:hover { background: var(--press); }
+.cmd button:active { transform: scale(.97); }
+/* Copied: the button grows until it fills the field. */
+.done { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: var(--ink); color: var(--paper); font-size: 14px; font-weight: 500; pointer-events: none; visibility: hidden;
+  clip-path: inset(5px 5px 5px calc(100% - 77px) round 7px); transition: clip-path .26s var(--ease), visibility 0s .26s; }
+.done span { display: flex; align-items: center; gap: 8px; opacity: 0; transform: translateY(6px); white-space: nowrap; transition: opacity .12s, transform .26s var(--ease); }
+.done path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .12s; }
+.copied .done { visibility: visible; clip-path: inset(0 round 10px); transition: clip-path .42s var(--ease), visibility 0s; }
+.copied .done span { opacity: 1; transform: none; transition: opacity .2s .1s, transform .36s .1s var(--ease); }
+.copied .done path { stroke-dashoffset: 0; transition: stroke-dashoffset .3s .2s ease-out; }
+.works { display: flex; align-items: center; gap: 18px; margin-top: 26px; color: var(--soft); }
+.works svg { display: block; width: 21px; height: 21px; }
+.works li { display: flex; }
+.works ul, .works { list-style: none; padding: 0; }
+
+.deck { display: grid; gap: 16px; }
+.card { position: relative; display: flex; flex-direction: column; justify-content: space-between; min-height: max(600px, calc(100svh - 33px)); padding: 36px 36px 28px; border-radius: 22px; overflow: hidden; isolation: isolate; background: #6a3f27; color: #fff; --ink: #211a16; --paper: #fff; --field: #fff; --press: #40362f; }
+.pic, .pic img, .pic svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pic { z-index: -1; }
+.pic img { object-fit: cover; object-position: 22% 50%; }
+.pic::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(36, 16, 8, .72), rgba(36, 16, 8, 0) 34%, rgba(36, 16, 8, 0) 66%, rgba(36, 16, 8, .66)); }
+.pic path { fill: none; stroke: #fff; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 1.2; }
+.pic.bare path { stroke-dashoffset: 1.1; }
+.pic.paint path { animation: brush 2.6s cubic-bezier(.45, .05, .35, 1) both; }
+@keyframes brush { from { stroke-dashoffset: 1.1; } to { stroke-dashoffset: 0; } }
+.card h2 { font-size: clamp(34px, 3.6vw, 50px); line-height: 1.04; }
+.card h2 a::after { content: ""; position: absolute; inset: 0; border-radius: 22px; }
+.card h2 a:focus-visible { outline: 0; }
+.card h2 a:focus-visible::after { outline: 3px solid #fff; outline-offset: -8px; }
+.card p { max-width: 36ch; margin-top: 10px; }
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.bar .cmd { flex: 0 1 490px; max-width: none; color: var(--ink); }
+.go { flex: none; display: flex; align-items: center; gap: 8px; font-weight: 500; }
+.go svg { width: 18px; height: 18px; transition: transform .25s var(--ease); }
+.sr { position: absolute; top: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+/* Which one? Three finished pages hung on a painted wall. The frames stay put: point at a small one and its page fades into the big one. */
+.choose { background: #b9cfdc url(which-one/img/wall.webp) 50% 20% / cover; color: #16222b; justify-content: flex-start; gap: 34px; }
+.choose p { color: #2b3b46; }
+.choose .by { margin-top: 8px; font-size: 14px; }
+.frames { pointer-events: none; flex: 1; display: grid; place-items: center; min-height: 0; }
+.frames > div { position: relative; width: min(100%, (100svh - 330px) * 1.06); aspect-ratio: 1.06; }
+.frame { position: absolute; display: grid; width: 48.4%; top: 70%; border: 10px solid; border-image: linear-gradient(135deg, #f0d08a, #a87a30 42%, #e0b863 60%, #8d6223) 1; box-shadow: 0 30px 38px -16px rgba(24, 48, 66, .6), 0 3px 6px rgba(24, 48, 66, .35); }
+.frame.big { left: 0; top: 0; width: 100%; } .frame.one { left: 0; } .frame.two { left: 51.6%; }
+.frame img { grid-area: 1 / 1; display: block; width: 100%; height: auto; }
+.frame img + img { opacity: 0; transition: opacity .4s ease; }
+[data-show="one"] .is-one, [data-show="two"] .is-two { opacity: 1 !important; }
+@media (hover: hover) and (pointer: fine) { .card:hover .go svg { transform: translateX(5px); } }
+@media (max-width: 860px) {
+  .page { grid-template-columns: minmax(0, 1fr); gap: 32px; padding: 8px; }
+  .side { position: static; height: auto; min-height: 0; padding: 12px 12px 0; gap: 40px; }
+  .side .foot { display: none; }
+  .card { min-height: 560px; padding: 26px 22px 20px; }
+  .bar { flex-direction: column; align-items: stretch; }
+  .bar .cmd { flex: none; }
+  .bar code { font-size: 11.5px; }
+  .frames > div { width: 100%; }
+  .frame { border-width: 6px; }
+}
+@media (min-width: 861px) { .last { display: none; } }
+.last { padding: 0 12px 20px; }
+@media (prefers-reduced-motion: reduce) { .done, .done span, .done path, .copied .done, .copied .done span, .copied .done path, .go svg { transition: none; } }
+.foot a, .side > a { display: inline-block; padding: 8px 0; margin: -8px 0; }
+/* Small phones: the button goes under the command, so the command is never cut. */
+@media (max-width: 480px) { .cmd, .bar .cmd { flex-wrap: wrap; padding: 6px; } .cmd code, .bar code { flex: 1 0 100%; padding: 5px 8px 2px; font-size: 12.5px; } .cmd button { flex: 1; } .done { clip-path: inset(calc(100% - 40px) 6px 6px 6px round 7px); } .copied .done { clip-path: inset(0 round 10px); } }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="side">
+    <div class="top"><a href="https://onurhan.dev">Onurhan Demir</a></div>
+    <div>
+      <h1>Skills for your coding agent</h1>
+      <p class="lead">Things I taught mine, packed so yours can learn them too. Add one, then ask in your own words.</p>
+      <div class="cmd"><code>npx skills add <span>onurhan1337/skills</span></code><button type="button" data-copy>Copy</button><div class="done" aria-hidden="true"><span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M3 8.5l3.2 3.2L13 4.8"/></svg>Copied</span></div></div>
+      <ul class="works" aria-label="Works with">
+        <li title="Claude Code"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path clip-rule="evenodd" d="M20.998 10.949H24v3.102h-3v3.028h-1.487V20H18v-2.921h-1.487V20H15v-2.921H9V20H7.488v-2.921H6V20H4.487v-2.921H3V14.05H0V10.95h3V5h17.998v5.949zM6 10.949h1.488V8.102H6v2.847zm10.51 0H18V8.102h-1.49v2.847z"></path></svg><span class="sr">Claude Code</span></li>
+        <li title="Grok Build"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"></path></svg><span class="sr">Grok Build</span></li>
+        <li title="Devin Desktop"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M2.033 9.867l2.554 1.483a.589.589 0 00.592 0l2.554-1.483.01-.008a.608.608 0 00.11-.084l.013-.015a.631.631 0 00.076-.1c.003-.005.008-.01.01-.016a.558.558 0 00.052-.125l.007-.028a.611.611 0 00.019-.14V7.868c0-.572.307-1.105.8-1.392a1.595 1.595 0 011.598 0l1.277.742a.54.54 0 00.129.053l.028.01c.044.01.088.015.133.016h.006l.013-.002a.587.587 0 00.27-.074l.011-.004 2.554-1.483a.596.596 0 00.297-.516V2.253a.595.595 0 00-.297-.516L12.293.257a.587.587 0 00-.591 0L9.148 1.737l-.01.01a.609.609 0 00-.109.083l-.014.015a.632.632 0 00-.076.1c-.003.005-.008.01-.01.016a.57.57 0 00-.052.124l-.007.028a.612.612 0 00-.018.14v1.483c0 .572-.307 1.105-.8 1.393a1.597 1.597 0 01-1.599 0l-1.276-.742a.603.603 0 00-.13-.053l-.028-.008a.658.658 0 00-.133-.018h-.02a.57.57 0 00-.269.074c-.003.002-.008.002-.012.005L2.033 5.872a.596.596 0 00-.297.515v2.966c0 .213.113.41.297.515z"></path><path d="M15.943 10.607a1.596 1.596 0 011.599 0l1.276.74c.041.025.085.04.13.055l.028.008c.043.01.088.016.133.018h.005c.005 0 .01-.002.014-.003a.474.474 0 00.122-.016l.021-.005a.616.616 0 00.126-.052c.004-.002.009-.002.013-.005l2.554-1.482a.597.597 0 00.297-.516V6.383a.596.596 0 00-.297-.515l-2.552-1.483a.587.587 0 00-.592 0l-2.553 1.482-.011.008a.61.61 0 00-.108.084l-.014.016a.637.637 0 00-.076.1c-.003.005-.008.01-.01.016a.57.57 0 00-.052.124l-.007.029a.612.612 0 00-.018.14v1.482c0 .572-.307 1.105-.8 1.393a1.597 1.597 0 01-1.599 0l-1.276-.742a.584.584 0 00-.13-.053l-.028-.008a.62.62 0 00-.133-.018h-.02a.587.587 0 00-.269.074l-.012.004L9.15 10a.596.596 0 00-.296.516v2.966c0 .212.112.409.296.515l2.554 1.483s.008.002.012.005c.04.022.082.04.126.052l.02.004a.57.57 0 00.123.017l.014.002h.006c.054 0 .108-.01.16-.025a.587.587 0 00.13-.054l1.277-.741a1.597 1.597 0 012.398 1.392v1.482c0 .049.007.095.019.14l.007.028a.619.619 0 00.051.125c.004.006.008.01.01.016a.6.6 0 00.076.1l.014.015c.033.032.069.06.108.084.004.002.006.006.011.008l2.554 1.483a.59.59 0 00.593 0l2.554-1.483a.597.597 0 00.296-.516v-2.965a.595.595 0 00-.296-.516l-2.554-1.483s-.008-.002-.012-.005a.54.54 0 00-.126-.051c-.007-.003-.013-.003-.02-.005a.635.635 0 00-.125-.017h-.018a.557.557 0 00-.16.026.588.588 0 00-.13.053l-1.276.742a1.595 1.595 0 01-1.598 0 1.615 1.615 0 010-2.785l-.005-.001z"></path><path d="M14.848 18.265l-2.554-1.482-.012-.005a.526.526 0 00-.126-.052c-.007-.002-.014-.002-.02-.005a.64.64 0 00-.124-.017h-.02a.56.56 0 00-.16.026.588.588 0 00-.13.053l-1.276.742a1.594 1.594 0 01-1.598 0c-.493-.286-.8-.82-.8-1.393V14.65a.563.563 0 00-.018-.14l-.008-.028a.604.604 0 00-.051-.124l-.01-.017a.603.603 0 00-.076-.1l-.014-.015a.596.596 0 00-.109-.084c-.003-.002-.005-.006-.01-.008L5.178 12.65a.587.587 0 00-.591 0l-2.554 1.483a.596.596 0 00-.297.516v2.965c0 .213.113.41.297.516l2.554 1.483.012.004a.618.618 0 00.267.074l.016.002h.007a.55.55 0 00.16-.026.584.584 0 00.129-.053l1.277-.742a1.597 1.597 0 012.398 1.393v1.482c0 .05.007.095.019.14l.007.028c.013.044.03.085.051.125l.01.016c.022.036.047.07.076.1l.014.015c.032.032.069.06.109.084l.01.008 2.554 1.483a.587.587 0 00.593 0l2.554-1.483a.596.596 0 00.296-.515v-2.966a.596.596 0 00-.296-.516h-.002z"></path></svg><span class="sr">Devin Desktop</span></li>
+        <li title="Kiro"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M4.594 6.677C6.67-2.226 18.746-2.211 21.16 6.632c.353 1.297 1.725 7.582-1.673 13.747-1.545 2.797-5.841 5.49-6.99 1.883C8.6 25.477 3.315 24.1 5.789 18.609l-.318.143c-3.57 1.305-3.863-1.208-3.173-2.513.45-.84.727-1.335.937-1.897.353-.975.458-1.568.593-2.498.27-1.837.277-3.607.765-5.167zm8.37.01a.92.92 0 00-.81.428c-.217.323-.33.825-.33 1.462 0 .705.15 1.89 1.14 1.89h.008c.757 0 1.214-.705 1.214-1.89 0-.622-.127-1.125-.367-1.455a1.014 1.014 0 00-.855-.435zm4.08 0a.92.92 0 00-.81.428c-.217.323-.33.825-.33 1.462 0 .705.15 1.89 1.14 1.89h.008c.757 0 1.215-.705 1.215-1.89 0-.622-.128-1.125-.368-1.455a1.014 1.014 0 00-.855-.435z"></path></svg><span class="sr">Kiro</span></li>
+        <li title="GitHub Copilot"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M19.245 5.364c1.322 1.36 1.877 3.216 2.11 5.817.622 0 1.2.135 1.592.654l.73.964c.21.278.323.61.323.955v2.62c0 .339-.173.669-.453.868C20.239 19.602 16.157 21.5 12 21.5c-4.6 0-9.205-2.583-11.547-4.258-.28-.2-.452-.53-.453-.868v-2.62c0-.345.113-.679.321-.956l.73-.963c.392-.517.974-.654 1.593-.654l.029-.297c.25-2.446.81-4.213 2.082-5.52 2.461-2.54 5.71-2.851 7.146-2.864h.198c1.436.013 4.685.323 7.146 2.864zm-7.244 4.328c-.284 0-.613.016-.962.05-.123.447-.305.85-.57 1.108-1.05 1.023-2.316 1.18-2.994 1.18-.638 0-1.306-.13-1.851-.464-.516.165-1.012.403-1.044.996a65.882 65.882 0 00-.063 2.884l-.002.48c-.002.563-.005 1.126-.013 1.69.002.326.204.63.51.765 2.482 1.102 4.83 1.657 6.99 1.657 2.156 0 4.504-.555 6.985-1.657a.854.854 0 00.51-.766c.03-1.682.006-3.372-.076-5.053-.031-.596-.528-.83-1.046-.996-.546.333-1.212.464-1.85.464-.677 0-1.942-.157-2.993-1.18-.266-.258-.447-.661-.57-1.108-.32-.032-.64-.049-.96-.05zm-2.525 4.013c.539 0 .976.426.976.95v1.753c0 .525-.437.95-.976.95a.964.964 0 01-.976-.95v-1.752c0-.525.437-.951.976-.951zm5 0c.539 0 .976.426.976.95v1.753c0 .525-.437.95-.976.95a.964.964 0 01-.976-.95v-1.752c0-.525.437-.951.976-.951zM7.635 5.087c-1.05.102-1.935.438-2.385.906-.975 1.037-.765 3.668-.21 4.224.405.394 1.17.657 1.995.657h.09c.649-.013 1.785-.176 2.73-1.11.435-.41.705-1.433.675-2.47-.03-.834-.27-1.52-.63-1.813-.39-.336-1.275-.482-2.265-.394zm6.465.394c-.36.292-.6.98-.63 1.813-.03 1.037.24 2.06.675 2.47.968.957 2.136 1.104 2.776 1.11h.044c.825 0 1.59-.263 1.995-.657.555-.556.765-3.187-.21-4.224-.45-.468-1.335-.804-2.385-.906-.99-.088-1.875.058-2.265.394zM12 7.615c-.24 0-.525.015-.84.044.03.16.045.336.06.526l-.001.159a2.94 2.94 0 01-.014.25c.225-.022.425-.027.612-.028h.366c.187 0 .387.006.612.028-.015-.146-.015-.277-.015-.409.015-.19.03-.365.06-.526a9.29 9.29 0 00-.84-.044z"></path></svg><span class="sr">GitHub Copilot</span></li>
+        <li title="Codex"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path clip-rule="evenodd" d="M8.086.457a6.105 6.105 0 013.046-.415c1.333.153 2.521.72 3.564 1.7a.117.117 0 00.107.029c1.408-.346 2.762-.224 4.061.366l.063.03.154.076c1.357.703 2.33 1.77 2.918 3.198.278.679.418 1.388.421 2.126a5.655 5.655 0 01-.18 1.631.167.167 0 00.04.155 5.982 5.982 0 011.578 2.891c.385 1.901-.01 3.615-1.183 5.14l-.182.22a6.063 6.063 0 01-2.934 1.851.162.162 0 00-.108.102c-.255.736-.511 1.364-.987 1.992-1.199 1.582-2.962 2.462-4.948 2.451-1.583-.008-2.986-.587-4.21-1.736a.145.145 0 00-.14-.032c-.518.167-1.04.191-1.604.185a5.924 5.924 0 01-2.595-.622 6.058 6.058 0 01-2.146-1.781c-.203-.269-.404-.522-.551-.821a7.74 7.74 0 01-.495-1.283 6.11 6.11 0 01-.017-3.064.166.166 0 00.008-.074.115.115 0 00-.037-.064 5.958 5.958 0 01-1.38-2.202 5.196 5.196 0 01-.333-1.589 6.915 6.915 0 01.188-2.132c.45-1.484 1.309-2.648 2.577-3.493.282-.188.55-.334.802-.438.286-.12.573-.22.861-.304a.129.129 0 00.087-.087A6.016 6.016 0 015.635 2.31C6.315 1.464 7.132.846 8.086.457zm-.804 7.85a.848.848 0 00-1.473.842l1.694 2.965-1.688 2.848a.849.849 0 001.46.864l1.94-3.272a.849.849 0 00.007-.854l-1.94-3.393zm5.446 6.24a.849.849 0 000 1.695h4.848a.849.849 0 000-1.696h-4.848z"></path></svg><span class="sr">Codex</span></li>
+      </ul>
+    </div>
+    <div class="foot"><span>MIT licence</span><a href="https://github.com/onurhan1337/skills">GitHub</a></div>
+  </header>
+
+  <main class="deck">
+    <!-- One card per skill. The picture shows the result, the colours are its own. -->
+    <article class="card">
+      <div class="pic" data-photo="oil-painting/img/pomegranate-photo.webp" data-oil="oil-painting/img/pomegranate.webp"><img src="oil-painting/img/pomegranate.webp" width="2400" height="1340" alt="Pomegranates on a linen cloth, painted in thick oil strokes"></div>
+      <div>
+        <h2><a href="oil-painting/">Oil painting</a></h2>
+        <p>Turns your product photos into oil paintings and puts them in place on your site.</p>
+      </div>
+      <div class="bar"><div class="cmd"><code>npx skills add <span>onurhan1337/skills@oil-painting</span></code><button type="button" data-copy>Copy</button><div class="done" aria-hidden="true"><span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M3 8.5l3.2 3.2L13 4.8"/></svg>Copied</span></div></div><span class="go" aria-hidden="true">See how it paints <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9h11M10 4.5L14.5 9 10 13.5"/></svg></span></div>
+    </article>
+
+    <article class="card choose">
+      <div>
+        <h2><a href="which-one/">Which one?</a></h2>
+        <p>Builds a few real versions of your page, lays them side by side and finishes the one you keep.</p>
+        <p class="by">Built on create-canvas and device-frames by <span style="white-space: nowrap">Julien Thibeaut</span></p>
+      </div>
+      <div class="frames" aria-hidden="true"><div><div class="frame big"><img src="which-one/img/table.webp" width="1800" height="1125" alt="" loading="lazy"><img src="which-one/img/shelf.webp" class="is-one" width="1800" height="1125" alt="" loading="lazy"><img src="which-one/img/claret.webp" class="is-two" width="1800" height="1125" alt="" loading="lazy"></div><div class="frame one"><img src="which-one/img/shelf.webp" width="1800" height="1125" alt="" loading="lazy"><img src="which-one/img/table.webp" class="is-one" width="1800" height="1125" alt="" loading="lazy"></div><div class="frame two"><img src="which-one/img/claret.webp" width="1800" height="1125" alt="" loading="lazy"><img src="which-one/img/table.webp" class="is-two" width="1800" height="1125" alt="" loading="lazy"></div></div></div>
+      <div class="bar"><div class="cmd"><code>npx skills add <span>onurhan1337/skills@which-one</span></code><button type="button" data-copy>Copy</button><div class="done" aria-hidden="true"><span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M3 8.5l3.2 3.2L13 4.8"/></svg>Copied</span></div></div><span class="go" aria-hidden="true">Keep one <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9h11M10 4.5L14.5 9 10 13.5"/></svg></span></div>
+    </article>
+  </main>
+  <div class="foot last"><span>MIT licence</span><a href="https://github.com/onurhan1337/skills">GitHub</a></div>
+</div>
+<div class="sr" role="status" id="status"></div>
+<script>
+// The photo is painted over once, when the page opens.
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) for (const [i, pic] of document.querySelectorAll('.pic').entries()) {
+  const { photo, oil } = pic.dataset, first = pic.querySelector('img'), { alt } = first, shape = first.getAttribute('width') / first.getAttribute('height'), left = .22;
+  const load = src => Object.assign(new Image(), { src }).decode();
+  // One zigzag stroke, drawn by four hairs a little out of step, so the front edge is ragged.
+  const build = () => {
+    const w = pic.clientWidth, h = pic.clientHeight, rows = Math.max(5, Math.round(h / 80)), gap = h / rows;
+    let zig = `M${-gap} ${gap / 2}`;
+    for (let k = 0; k < rows; k++) {
+      const x = k % 2 ? -gap : w + gap, y = gap * (k + .5);
+      zig += ` L${x} ${y}` + (k < rows - 1 ? ` L${x} ${y + gap}` : '');
+    }
+    const hairs = [-.4, -.136, .136, .4].map((d, k) => `<path pathLength="1" d="${zig}" stroke-width="${gap * .46}" transform="translate(0 ${d * gap})" style="animation-delay:${[60, 0, 110, 30][k]}ms"/>`).join('');
+    // The painting covers the card exactly as the photo below it does (object-fit and object-position).
+    const iw = Math.max(w, h * shape), ih = iw / shape;
+    pic.innerHTML = `<img src="${photo}" alt=""><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${alt}"><mask id="m${i}" maskUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}">${hairs}</mask><g mask="url(#m${i})"><image href="${oil}" x="${(w - iw) * left}" y="${(h - ih) / 2}" width="${iw}" height="${ih}"/></g></svg>`;
+  };
+  Promise.all([load(photo), load(oil)]).then(() => {
+    let size = '';
+    const paint = () => { pic.classList.remove('bare'); pic.classList.add('paint'); };
+    new ResizeObserver(() => {
+      const now = `${pic.clientWidth} ${pic.clientHeight}`;
+      if (now === size) return;
+      if (size) pic.classList.remove('paint');
+      size = now;
+      build();
+    }).observe(pic);
+    pic.classList.add('bare');
+    build();
+    size = `${pic.clientWidth} ${pic.clientHeight}`;
+    setTimeout(paint, 500);
+  }).catch(() => {});
+}
+// Which one? Point at a small frame and its page trades places with the big one. The frames do not move.
+const choose = document.querySelector('.choose');
+choose.addEventListener('pointermove', e => {
+  if (e.pointerType !== 'mouse') return;
+  const at = [...choose.querySelectorAll('.one, .two')].find(f => { const r = f.getBoundingClientRect(); return e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom; });
+  choose.dataset.show = at ? at.classList[1] : '';
+});
+choose.addEventListener('pointerleave', () => { choose.dataset.show = ''; });
+
+for (const b of document.querySelectorAll('[data-copy]')) {
+  let timer;
+  b.addEventListener('click', async () => {
+    const code = b.previousElementSibling;
+    let ok = true;
+    try { await navigator.clipboard.writeText(code.textContent); }
+    catch { ok = false; getSelection().selectAllChildren(code); }
+    const status = document.getElementById('status');
+    b.parentElement.classList.toggle('copied', ok);
+    if (!ok) b.textContent = 'Selected';
+    status.textContent = ok ? 'Command copied' : 'Command selected, copy it with your keyboard';
+    clearTimeout(timer);
+    timer = setTimeout(() => { b.parentElement.classList.remove('copied'); b.textContent = 'Copy'; status.textContent = ''; }, 1700);
+  });
+}
+</script>
+</body>
+</html>

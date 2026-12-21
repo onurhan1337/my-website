@@ -124,6 +124,29 @@ export const software: Line[] = [
     tally: "zen",
   },
   {
+    name: "Skills",
+    note: "things I taught my coding agent",
+    tr: { note: "kodlama asistanıma öğrettiklerim" },
+    href: "https://skills.onurhan.dev",
+    external: true,
+    made: [
+      {
+        name: "Oil painting",
+        note: "turns product photos into oil paintings",
+        tr: { note: "ürün fotoğraflarını yağlı boyaya çeviriyor" },
+        href: "https://skills.onurhan.dev/oil-painting/",
+        external: true,
+      },
+      {
+        name: "Which one?",
+        note: "shows you a few versions of a page, finishes the one you keep",
+        tr: { note: "sayfanın birkaç hâlini gösteriyor, seçtiğini bitiriyor" },
+        href: "https://skills.onurhan.dev/which-one/",
+        external: true,
+      },
+    ],
+  },
+  {
     name: "This site",
     note: "open source",
     tr: { name: "Bu site", note: "açık kaynak" },

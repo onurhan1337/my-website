@@ -1,0 +1,11 @@
+# Skills, by Onurhan Demir
+
+> Skills for coding agents. They work with Claude Code, Grok Build, Devin Desktop, Kiro, GitHub Copilot and Codex.
+
+Install one: `npx skills add onurhan1337/skills@oil-painting`
+Choose from all: `npx skills add onurhan1337/skills`
+
+## Skills
+
+- [Oil painting](https://skills.onurhan.dev/oil-painting/): turns product photos into oil paintings and places them on a site. Runs a local Python script, no API key. Source: https://github.com/onurhan1337/skills/tree/main/skills/oil-painting
+- [Which one?](https://skills.onurhan.dev/which-one/): builds a few real versions of a page, lays them side by side on a live board, finishes the one the user keeps and deletes the rest. Combines create-canvas and device-frames by Julien Thibeaut (https://github.com/ibelick/skills, MIT). Source: https://github.com/onurhan1337/skills/tree/main/skills/which-one

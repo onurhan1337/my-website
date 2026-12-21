@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en" data-home="now">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Bakkal, a made-up grocer</title>
+<script>const h=new URLSearchParams(location.search).get('home');if(/^(table|shelf|claret)$/.test(h))document.documentElement.dataset.home=h;if(new URLSearchParams(location.search).get('theme')==='dark')document.documentElement.dataset.theme='dark'</script>
+<style>
+@font-face { font-family: "Newsreader"; font-weight: 400; font-display: swap; src: url("/fonts/newsreader-latin.7171d5fb.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face {
+  font-family: "Inter Variable";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/inter-latin-ext.b5a272c5.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Inter Variable";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/inter-latin.2870bcb8.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Inter Fallback";
+  src: local("Arial"), local("ArialMT");
+  size-adjust: 107.12%;
+  ascent-override: 90.44%;
+  descent-override: 22.52%;
+  line-gap-override: 0%;
+}
+* { box-sizing: border-box; margin: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body { background: #fff; color: #171717; font: 400 15px/1.5 "Inter Variable", "Inter Fallback", system-ui, sans-serif; letter-spacing: -.011em; -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; } ul { list-style: none; padding: 0; } img { display: block; width: 100%; }
+nav { display: flex; align-items: center; gap: 28px; height: 72px; padding: 0 40px; font-size: 14px; font-weight: 500; }
+nav b { margin-right: auto; font-size: 20px; font-weight: 600; letter-spacing: -.045em; }
+h1 { font: 500 46px/1.05 "Inter Variable", system-ui, sans-serif; letter-spacing: -.045em; text-wrap: balance; } h2 { font: 500 28px/1.15 "Inter Variable", system-ui, sans-serif; letter-spacing: -.04em; }
+.b { display: inline-flex; align-items: center; height: 44px; padding: 0 20px; border-radius: 99px; background: #171717; color: #fff; font-size: 14.5px; font-weight: 500; }
+.home > section { display: none; }
+.grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.grid img { aspect-ratio: 4 / 5; object-fit: cover; border-radius: 14px; }
+.grid span { display: flex; justify-content: space-between; padding-top: 12px; } .grid b { font-weight: 500; } .grid i { font-style: normal; } small { font-size: 13.5px; color: #74747a; }
+[data-home="now"] .now { display: grid; place-items: center; align-content: center; gap: 14px; min-height: 460px; padding: 40px 24px; background: linear-gradient(rgba(0,0,0,.5), rgba(0,0,0,.5)), url(img/table.webp) 50% 50% / cover; color: #fff; text-align: center; font-family: Arial, sans-serif; }
+.now h1 { font: 700 36px/1.2 Arial, sans-serif; letter-spacing: 0; } .now .b { background: #2f7de1; border-radius: 4px; }
+[data-home="table"] nav { position: absolute; z-index: 1; left: 0; right: 0; color: #fff; }
+[data-home="table"] .table { position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; min-height: 100vh; padding: 0 40px 48px; background: url(img/table.webp) 50% 50% / cover; color: #fff; }
+.table::before { content: ""; position: absolute; inset: 0; background: linear-gradient(35deg, rgba(20, 16, 8, .88), rgba(20, 16, 8, .3) 42%, rgba(20, 16, 8, 0) 62%), linear-gradient(180deg, rgba(20, 16, 8, .62), rgba(20, 16, 8, 0) 22%); }
+.table > * { position: relative; max-width: 420px; } .table p { margin: 14px 0 22px; font-size: 16px; } .table .b { background: #d8e04a; color: #171717; }
+[data-home="shelf"] .shelf { display: block; padding: 20px 40px 0; }
+.shelf .t { display: flex; justify-content: space-between; align-items: flex-end; padding-bottom: 28px; } .shelf h1 { font-size: 34px; max-width: 14ch; }
+[data-home="shelf"] .all { display: none; }
+[data-home="claret"] body { background: #5a0f1e; color: #ffeae4; } [data-home="claret"] small { color: #dba79f; }
+[data-home="claret"] .claret { display: grid; grid-template-columns: 1fr 1.05fr; align-items: center; gap: 40px; min-height: calc(100vh - 72px); padding: 0 40px 40px; }
+.claret h1, [data-home="claret"] nav b { font-family: Newsreader, Georgia, serif; font-weight: 400; letter-spacing: -.02em; } .claret h1 { font-size: 62px; line-height: 1; max-width: 9ch; }
+.claret p { max-width: 36ch; margin: 20px 0 28px; font-size: 16.5px; color: #f1bdb4; } .claret .b { background: #ffeae4; color: #5a0f1e; }
+.claret img { height: min(640px, 80vh); object-fit: cover; object-position: 45% 50%; border-radius: 20px; }
+.all { padding: 72px 40px 0; } .all h2 { padding-bottom: 24px; }
+footer { display: flex; justify-content: space-between; margin-top: 88px; padding: 26px 40px; border-top: 1px solid rgba(128, 128, 128, .25); font-size: 14px; }
+[data-theme="dark"] body { background: #141413; color: #f3f1ea; } [data-theme="dark"] small { color: #a09e96; } [data-theme="dark"] .shelf .b { background: #f3f1ea; color: #141413; }
+[data-theme="dark"][data-home="claret"] body { background: #26060d; }
+@media (max-width: 900px) { .grid { grid-template-columns: 1fr 1fr; gap: 24px 16px; } }
+@media (max-width: 700px) {
+  nav { height: 58px; padding: 0 20px; } nav a:not(:last-child) { display: none; } h1 { font-size: 36px; }
+  .grid { grid-template-columns: 1fr 1fr; gap: 20px 12px; }
+  [data-home="table"] .table { padding: 0 20px 28px; background-position: 36% 50%; } .table::before { background: linear-gradient(0deg, rgba(20, 16, 8, .9), rgba(20, 16, 8, .3) 46%, rgba(20, 16, 8, 0) 66%); }
+  [data-home="shelf"] .shelf { padding: 14px 20px 0; } .shelf .t { flex-direction: column; align-items: flex-start; gap: 14px; padding-bottom: 20px; } .shelf h1 { font-size: 28px; }
+  [data-home="claret"] .claret { grid-template-columns: 1fr; gap: 26px; padding: 14px 20px 0; min-height: 0; } .claret h1 { font-size: 46px; } .claret img { height: 400px; }
+  .all { padding: 48px 20px 0; } footer { padding: 22px 20px; margin-top: 56px; }
+}
+</style>
+</head>
+<body>
+<nav><b>Bakkal</b><a href="#shelf">Shop</a><a href="#shelf">Growers</a><a href="#shelf">Basket</a></nav>
+<div class="home">
+  <section class="now"><h1>Welcome to Bakkal Online Store</h1><p>The best natural products for you</p><a class="b" href="#shelf">SHOP NOW</a></section>
+  <section class="table"><h1>What came in this week</h1><p>Bought from the people who grow it, sent the next morning. When it is gone, it is gone.</p><a class="b" href="#shelf">Fill a crate</a></section>
+  <section class="shelf"><div class="t"><h1>What came in this week</h1><a class="b" href="#shelf">Fill a crate</a></div><ul class="grid"><li><a href="#shelf"><img src="img/olive.webp" alt="Olive oil" loading="lazy"><span><b>Olive oil</b><i>€18</i></span><small>First press, 500 ml</small></a></li><li><a href="#shelf"><img src="img/honey.webp" alt="Honeycomb" loading="lazy"><span><b>Honeycomb</b><i>€14</i></span><small>Pine forest, 450 g</small></a></li><li><a href="#shelf"><img src="img/tea.webp" alt="Black tea" loading="lazy"><span><b>Black tea</b><i>€9</i></span><small>Loose leaf, 250 g</small></a></li><li><a href="#shelf"><img src="img/herbs.webp" alt="Garden herbs" loading="lazy"><span><b>Garden herbs</b><i>€7</i></span><small>Sage, thyme, lavender</small></a></li></ul></section>
+  <section class="claret"><div><h1>What came in this week</h1><p>Bought from the people who grow it, sent the next morning. When it is gone, it is gone.</p><a class="b" href="#shelf">Fill a crate</a></div><img src="img/glass.webp" alt="A glass of black tea on marble"></section>
+</div>
+<section class="all" id="shelf"><h2>On the shelf</h2><ul class="grid"><li><a href="#shelf"><img src="img/olive.webp" alt="Olive oil" loading="lazy"><span><b>Olive oil</b><i>€18</i></span><small>First press, 500 ml</small></a></li><li><a href="#shelf"><img src="img/honey.webp" alt="Honeycomb" loading="lazy"><span><b>Honeycomb</b><i>€14</i></span><small>Pine forest, 450 g</small></a></li><li><a href="#shelf"><img src="img/tea.webp" alt="Black tea" loading="lazy"><span><b>Black tea</b><i>€9</i></span><small>Loose leaf, 250 g</small></a></li><li><a href="#shelf"><img src="img/herbs.webp" alt="Garden herbs" loading="lazy"><span><b>Garden herbs</b><i>€7</i></span><small>Sage, thyme, lavender</small></a></li></ul></section>
+<footer><span>Bakkal</span><span>A made-up grocer</span></footer>
+</body>
+</html>
