@@ -88,6 +88,15 @@ h1 { font-size: clamp(38px, 4.3vw, 60px); line-height: 1.03; }
 .frame img { grid-area: 1 / 1; display: block; width: 100%; height: auto; }
 .frame img + img { opacity: 0; transition: opacity .4s ease; }
 [data-show="one"] .is-one, [data-show="two"] .is-two { opacity: 1 !important; }
+/* Long text: one button in five languages, each as long as it really is. */
+.long { background: #d1a45b url(long-text/img/wall.webp) 50% 30% / cover; color: #2a1d0b; justify-content: flex-start; gap: 34px; }
+.long p { color: #4a3a22; }
+.stair { flex: 1; display: grid; align-content: center; gap: clamp(12px, 1.4vw, 20px); margin: 0; padding: 0; list-style: none; }
+.stair li { display: flex; align-items: center; gap: 14px; }
+.stair .say { padding: .55em 1.1em; border-radius: 99px; background: #2a1d0b; color: #fff; font: 500 clamp(15px, 2vw, 27px)/1.3 "Instrument Sans", system-ui, sans-serif; white-space: nowrap; box-shadow: 0 14px 24px -14px rgba(66, 44, 14, .7); }
+.stair .flag { position: relative; flex: none; width: clamp(26px, 2.6vw, 40px); height: clamp(26px, 2.6vw, 40px); border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 2px rgba(255, 250, 240, .7); }
+.stair .flag svg { display: block; width: 100%; height: 100%; }
+@media (max-width: 480px) { .stair .say { font-size: 14px; padding: 8px 15px; } .stair .flag { width: 24px; height: 24px; } }
 @media (hover: hover) and (pointer: fine) { .card:hover .go svg { transform: translateX(5px); } }
 @media (max-width: 860px) {
   .page { grid-template-columns: minmax(0, 1fr); gap: 32px; padding: 8px; }
@@ -147,6 +156,15 @@ h1 { font-size: clamp(38px, 4.3vw, 60px); line-height: 1.03; }
       </div>
       <div class="frames" aria-hidden="true"><div><div class="frame big"><img src="which-one/img/table.webp" width="1800" height="1125" alt="" loading="lazy"><img src="which-one/img/shelf.webp" class="is-one" width="1800" height="1125" alt="" loading="lazy"><img src="which-one/img/claret.webp" class="is-two" width="1800" height="1125" alt="" loading="lazy"></div><div class="frame one"><img src="which-one/img/shelf.webp" width="1800" height="1125" alt="" loading="lazy"><img src="which-one/img/table.webp" class="is-one" width="1800" height="1125" alt="" loading="lazy"></div><div class="frame two"><img src="which-one/img/claret.webp" width="1800" height="1125" alt="" loading="lazy"><img src="which-one/img/table.webp" class="is-two" width="1800" height="1125" alt="" loading="lazy"></div></div></div>
       <div class="bar"><div class="cmd"><code>npx skills add <span>onurhan1337/skills@which-one</span></code><button type="button" data-copy>Copy</button><div class="done" aria-hidden="true"><span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M3 8.5l3.2 3.2L13 4.8"/></svg>Copied</span></div></div><span class="go" aria-hidden="true">Keep one <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9h11M10 4.5L14.5 9 10 13.5"/></svg></span></div>
+    </article>
+
+    <article class="card long">
+      <div>
+        <h2><a href="long-text/">Long text</a></h2>
+        <p>Opens your site in every language, on phone, tablet and desktop, and fixes the text that breaks it.</p>
+      </div>
+      <ul class="stair" aria-hidden="true"><li><span class="flag"><svg viewBox="0 0 24 24"><rect width="24" height="24" fill="#012169"/><path d="M0 0l24 24M24 0L0 24" stroke="#fff" stroke-width="5"/><path d="M0 0l24 24M24 0L0 24" stroke="#c8102e" stroke-width="1.6"/><path d="M12 0v24M0 12h24" stroke="#fff" stroke-width="7"/><path d="M12 0v24M0 12h24" stroke="#c8102e" stroke-width="4"/></svg></span><span class="say" lang="en">Sign up</span></li><li><span class="flag"><svg viewBox="0 0 24 24"><rect width="24" height="8" fill="#000"/><rect y="8" width="24" height="8" fill="#dd0000"/><rect y="16" width="24" height="8" fill="#ffce00"/></svg></span><span class="say" lang="de">Jetzt kostenlos registrieren</span></li><li><span class="flag"><svg viewBox="0 0 24 24"><rect width="24" height="24" fill="#e30a17"/><circle cx="10" cy="12" r="6" fill="#fff"/><circle cx="11.5" cy="12" r="4.8" fill="#e30a17"/><polygon points="13.70,12.00 15.39,11.41 15.43,9.62 16.51,11.05 18.22,10.53 17.20,12.00 18.22,13.47 16.51,12.95 15.43,14.38 15.39,12.59" fill="#fff"/></svg></span><span class="say" lang="tr">Ücretsiz üye ol</span></li><li><span class="flag"><svg viewBox="0 0 24 24"><rect width="24" height="24" fill="#fff"/><rect x="6" width="4.5" height="24" fill="#002f6c"/><rect y="9.75" width="24" height="4.5" fill="#002f6c"/></svg></span><span class="say" lang="fi">Rekisteröidy maksutta</span></li><li><span class="flag"><svg viewBox="0 0 24 24"><rect width="24" height="8" fill="#00732f"/><rect y="8" width="24" height="8" fill="#fff"/><rect y="16" width="24" height="8" fill="#000"/><rect width="7" height="24" fill="#ff0000"/></svg></span><span class="say" lang="ar" dir="rtl">سجّل مجاناً</span></li></ul>
+      <div class="bar"><div class="cmd"><code>npx skills add <span>onurhan1337/skills@long-text</span></code><button type="button" data-copy>Copy</button><div class="done" aria-hidden="true"><span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M3 8.5l3.2 3.2L13 4.8"/></svg>Copied</span></div></div><span class="go" aria-hidden="true">Every language <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9h11M10 4.5L14.5 9 10 13.5"/></svg></span></div>
     </article>
   </main>
   <div class="foot last"><span>MIT licence</span><a href="https://github.com/onurhan1337/skills">GitHub</a></div>

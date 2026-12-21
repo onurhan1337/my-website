@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Bakkal, a made-up grocer</title>
+<!-- A made-up shop, built for English only. It breaks in other languages on purpose: the long-text board on the skill page is the checker's real report on this page. -->
+<style>
+@font-face { font-family: "Newsreader"; font-weight: 400; font-display: swap; src: url("/fonts/newsreader-latin.7171d5fb.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Inter Variable"; font-weight: 100 900; font-display: swap; src: url("/fonts/inter-latin-ext.b5a272c5.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Inter Variable"; font-weight: 100 900; font-display: swap; src: url("/fonts/inter-latin.2870bcb8.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+* { box-sizing: border-box; margin: 0; }
+body { background: #fffdf8; color: #1f1a12; font: 400 15px/1.5 "Inter Variable", system-ui, sans-serif; letter-spacing: -.01em; -webkit-font-smoothing: antialiased; }
+img { display: block; width: 100%; }
+a { color: inherit; text-decoration: none; }
+nav { display: flex; align-items: center; gap: 24px; height: 68px; padding: 0 24px; white-space: nowrap; font-size: 14px; font-weight: 500; border-bottom: 1px solid #eee6d6; }
+nav b { margin-right: auto; font: 400 24px/1 Newsreader, Georgia, serif; letter-spacing: -.02em; }
+.join { width: 96px; height: 38px; line-height: 38px; overflow: hidden; border-radius: 99px; background: #1f1a12; color: #fff; text-align: center; }
+header { display: grid; gap: 12px; padding: 48px 24px 36px; max-width: 760px; }
+h1 { font: 400 46px/1.05 Newsreader, Georgia, serif; letter-spacing: -.02em; }
+header p { color: #6b6152; max-width: 46ch; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; padding: 0 24px 40px; }
+.card { position: relative; }
+.card img { aspect-ratio: 4 / 5; object-fit: cover; border-radius: 12px; }
+.new { position: absolute; top: 10px; left: 10px; width: 44px; padding: 2px 9px; border-radius: 99px; background: #f6d77a; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+.card h3 { margin-top: 12px; font-size: 15px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card p { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+.add { width: 112px; height: 34px; overflow: hidden; border: 0; border-radius: 99px; background: #efe7d6; font: inherit; font-size: 13.5px; font-weight: 500; white-space: nowrap; }
+.mail { display: flex; gap: 10px; align-items: center; margin: 0 24px 48px; padding: 20px; border-radius: 14px; background: #f6efe1; }
+.mail p { margin-right: auto; font-weight: 500; }
+.mail input { width: 190px; height: 40px; padding: 0 12px; border: 1px solid #ddd2bd; border-radius: 10px; font: inherit; }
+.mail button { height: 40px; padding: 0 16px; border: 0; border-radius: 10px; background: #1f1a12; color: #fff; font: inherit; font-weight: 500; white-space: nowrap; }
+footer { padding: 0 24px 40px; color: #6b6152; font-size: 13.5px; }
+@media (max-width: 600px) { h1 { font-size: 34px; } .grid { grid-template-columns: 1fr 1fr; gap: 12px; } .mail { flex-wrap: wrap; } }
+</style>
+</head>
+<body>
+<nav><b>Bakkal</b><a href="#" data-t="shop"></a><a href="#" data-t="help"></a><a href="#" class="join" data-t="join"></a></nav>
+<header><h1 data-t="title"></h1><p data-t="lead"></p></header>
+<section class="grid">
+  <div class="card"><span class="new" data-t="new"></span><img src="../../which-one/demo/img/tea.webp" width="800" height="1000" alt=""><h3 data-t="tea"></h3><p><span>₺240</span><button class="add" data-t="add"></button></p></div>
+  <div class="card"><img src="../../which-one/demo/img/honey.webp" width="800" height="1000" alt=""><h3 data-t="honey"></h3><p><span>₺380</span><button class="add" data-t="add"></button></p></div>
+  <div class="card"><img src="../../which-one/demo/img/olive.webp" width="800" height="1000" alt=""><h3 data-t="olive"></h3><p><span>₺310</span><button class="add" data-t="add"></button></p></div>
+  <div class="card"><img src="../../which-one/demo/img/herbs.webp" width="800" height="1000" alt=""><h3 data-t="herbs"></h3><p><span>₺95</span><button class="add" data-t="add"></button></p></div>
+</section>
+<section class="mail"><p data-t="mail"></p><input data-p="email"><button data-t="send"></button></section>
+<footer data-t="foot"></footer>
+<script>
+const T = {
+  en: { shop: "Shop", help: "Help", join: "Sign up", title: "Good things from small farms", lead: "Tea, honey and oil from the people who make them, at your door the next morning.", new: "New", tea: "Black tea from Rize", honey: "Pine honey", olive: "Olive oil", herbs: "Dried mint", add: "Add to basket", mail: "A letter every Friday", email: "Your email", send: "Subscribe", foot: "Free delivery in Istanbul over ₺500." },
+  de: { shop: "Einkaufen", help: "Hilfe und Kontakt", join: "Jetzt kostenlos registrieren", title: "Gutes von kleinen Höfen", lead: "Tee, Honig und Öl von den Menschen, die sie herstellen, am nächsten Morgen an Ihrer Tür.", new: "Neuheit", tea: "Schwarzer Tee aus Rize", honey: "Kiefernhonig", olive: "Natives Olivenöl extra", herbs: "Getrocknete Minze", add: "In den Warenkorb legen", mail: "Jeden Freitag ein Brief", email: "Ihre E-Mail-Adresse", send: "Abonnieren", foot: "Free delivery in Istanbul over ₺500." },
+  tr: { shop: "Alışveriş", help: "Yardım", join: "Ücretsiz üye ol", title: "Küçük çiftliklerden güzel şeyler", lead: "Çay, bal ve yağ, onları yapanlardan, ertesi sabah kapınızda.", new: "Yeni", tea: "Rize'den siyah çay", honey: "Çam balı", olive: "Soğuk sıkım zeytinyağı", herbs: "Kuru nane", add: "Sepete ekle", mail: "Her cuma bir mektup", email: "E-posta adresiniz", send: "Abone ol", foot: "İstanbul içi ₺500 üzeri ücretsiz teslimat." },
+  ar: { shop: "تسوق", help: "مساعدة", join: "سجّل مجاناً الآن", title: "أشياء طيبة من مزارع صغيرة", lead: "شاي وعسل وزيت من الناس الذين يصنعونها، عند بابك صباح اليوم التالي.", new: "جديد", tea: "شاي أسود من ريزة", honey: "عسل الصنوبر", olive: "زيت زيتون", herbs: "نعناع مجفف", add: "أضف إلى السلة", mail: "رسالة كل يوم جمعة", email: "بريدك الإلكتروني", send: "اشترك", foot: "توصيل مجاني في إسطنبول للطلبات فوق ٥٠٠ ليرة." },
+};
+const t = T[new URLSearchParams(location.search).get("lang")] || T.en;
+for (const e of document.querySelectorAll("[data-t]")) e.textContent = t[e.dataset.t];
+for (const e of document.querySelectorAll("[data-p]")) e.placeholder = t[e.dataset.p];
+</script>
+</body>
+</html>

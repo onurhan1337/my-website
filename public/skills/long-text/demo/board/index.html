@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Long text: 6 problems, 1 to check</title>
+<style>
+  :root { --ink:#17181a; --soft:#62656b; --line:#e6e4df; --paper:#f7f6f2; --red:#d93f43; --amber:#c7861a; --ok:#2f7d4f; }
+  * { box-sizing:border-box }
+  body { margin:0; font:15px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); background:var(--paper) }
+  header { padding:40px clamp(20px,5vw,56px) 24px; display:grid; gap:6px }
+  h1 { margin:0; font-size:28px; letter-spacing:-.01em; font-weight:600 }
+  h2 { margin:0 0 14px; font-size:15px; font-weight:600 }
+  .meta { color:var(--soft) }
+  main { padding:0 clamp(20px,5vw,56px) 64px; display:grid; gap:40px }
+  .matrix { border-collapse:collapse; background:#fff; border:1px solid var(--line); border-radius:10px; overflow:hidden }
+  .matrix th, .matrix td { padding:10px 16px; border-bottom:1px solid var(--line); text-align:left; font-weight:500 }
+  .matrix thead th { color:var(--soft); font-size:13px }
+  .matrix tr:last-child td, .matrix tr:last-child th { border-bottom:0 }
+  .matrix button { all:unset; cursor:pointer; display:inline-flex; gap:6px; align-items:center; padding:3px 10px; border-radius:999px; font-variant-numeric:tabular-nums }
+  .matrix button:focus-visible, .chip:focus-visible, .pill:focus-visible { outline:2px solid var(--ink); outline-offset:2px }
+  .n0 { color:var(--ok) } .nP { background:#fbe7e7; color:var(--red) } .nC { background:#fbf0dc; color:#8a5d12 }
+  .on { box-shadow:inset 0 0 0 1.5px currentColor }
+  .bar { display:flex; gap:8px; flex-wrap:wrap; align-items:center }
+  .chip { all:unset; cursor:pointer; padding:5px 12px; border-radius:999px; border:1px solid var(--line); background:#fff; font-size:13px }
+  .chip[aria-pressed=true] { background:var(--ink); color:#fff; border-color:var(--ink) }
+  .cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr)); gap:16px }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; overflow:hidden; display:grid; grid-template-rows:auto 1fr; min-width:0 }
+  .card .pic { background:#efeee9; display:grid; place-items:center; height:220px; overflow:hidden; cursor:zoom-in }
+  .card .pic img { max-width:100%; max-height:220px; display:block }
+  .card .pic.none { cursor:default; color:var(--soft); font-size:13px }
+  .body { padding:14px 16px 16px; display:grid; gap:6px; min-width:0 }
+  .kind { display:flex; gap:8px; align-items:center; font-weight:600 }
+  .dot { width:8px; height:8px; border-radius:50% }
+  .text { overflow-wrap:anywhere }
+  .where { font:12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace; color:var(--soft); overflow-wrap:anywhere }
+  .detail { color:var(--soft); font-size:14px }
+  .pills { display:flex; flex-wrap:wrap; gap:6px; margin-top:4px }
+  .pill { all:unset; cursor:pointer; font-size:12px; padding:2px 9px; border-radius:999px; border:1px solid var(--line) }
+  .pill[aria-current=true] { border-color:var(--ink) }
+  .pages { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:14px }
+  .pages a { color:inherit; text-decoration:none; display:grid; gap:6px; font-size:13px }
+  .pages img { width:100%; height:200px; object-fit:cover; object-position:top; border:1px solid var(--line); border-radius:8px; background:#fff }
+  .empty { padding:32px; background:#fff; border:1px solid var(--line); border-radius:12px; color:var(--ok) }
+  dialog { border:0; padding:0; background:transparent; max-width:96vw; max-height:94vh }
+  dialog::backdrop { background:#17181acc }
+  dialog img { max-width:96vw; max-height:94vh; display:block; border-radius:8px }
+  .scroll { overflow-x:auto }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="sum"></h1>
+  <div class="meta" id="meta"></div>
+</header>
+<main>
+  <section><h2>Languages and devices</h2><div class="scroll"><table class="matrix" id="matrix"></table></div></section>
+  <section><div class="bar" id="bar"></div></section>
+  <section><div class="cards" id="cards"></div></section>
+  <section><h2>Whole pages</h2><div class="pages" id="pages"></div></section>
+</main>
+<dialog id="big"><img alt=""></dialog>
+<script>
+const R = {"summary":"6 problems, 1 to check","made":"2026-12-21T22:08:45.945Z","langs":["en","de","tr","ar"],"devices":[{"name":"phone","size":"360×800"},{"name":"desktop","size":"1440×900"}],"pages":[{"name":"demo","url":"https://skills.onurhan.dev/long-text/demo/?lang={lang}"}],"groups":[{"page":"demo","kind":"lang","label":"Wrong or missing lang","where":"page","problem":true,"seen":[{"lang":"de","device":"phone","text":"","detail":"\u003chtml lang=\"en\"> on the de page. Hyphens and letter case follow the wrong language.","shot":"shots/demo-de-phone.jpg"},{"lang":"de","device":"desktop","text":"","detail":"\u003chtml lang=\"en\"> on the de page. Hyphens and letter case follow the wrong language.","shot":"shots/demo-de-desktop.jpg"},{"lang":"tr","device":"phone","text":"","detail":"\u003chtml lang=\"en\"> on the tr page. Hyphens and letter case follow the wrong language.","shot":"shots/demo-tr-phone.jpg"},{"lang":"tr","device":"desktop","text":"","detail":"\u003chtml lang=\"en\"> on the tr page. Hyphens and letter case follow the wrong language.","shot":"shots/demo-tr-desktop.jpg"},{"lang":"ar","device":"phone","text":"","detail":"\u003chtml lang=\"en\"> on the ar page. Hyphens and letter case follow the wrong language.","shot":"shots/demo-ar-phone.jpg"},{"lang":"ar","device":"desktop","text":"","detail":"\u003chtml lang=\"en\"> on the ar page. Hyphens and letter case follow the wrong language.","shot":"shots/demo-ar-desktop.jpg"}]},{"page":"demo","kind":"cut","label":"Cut off","where":"nav > a.join","problem":true,"seen":[{"lang":"de","device":"phone","text":"Jetzt kostenlos registrieren","detail":"its box is squashed to 0×38px","shot":"shots/demo-de-phone-2.jpg"},{"lang":"de","device":"desktop","text":"Jetzt kostenlos registrieren","detail":"longer than its box, the rest is hidden","shot":"shots/demo-de-desktop-2.jpg"},{"lang":"tr","device":"phone","text":"Ücretsiz üye ol","detail":"longer than its box, the rest is hidden","shot":"shots/demo-tr-phone-2.jpg"}]},{"page":"demo","kind":"spill","label":"Sticks out of its box","where":"section.grid > div.card > span.new","problem":true,"seen":[{"lang":"de","device":"phone","text":"Neuheit","detail":"outside its own box","shot":"shots/demo-de-phone-3.jpg"},{"lang":"de","device":"desktop","text":"Neuheit","detail":"outside its own box","shot":"shots/demo-de-desktop-3.jpg"}]},{"page":"demo","kind":"cut","label":"Cut off","where":"section.grid > div.card > p > button.add","problem":true,"seen":[{"lang":"de","device":"phone","text":"In den Warenkorb legen","detail":"longer than its box, the rest is hidden","shot":"shots/demo-de-phone-4.jpg"},{"lang":"de","device":"desktop","text":"In den Warenkorb legen","detail":"longer than its box, the rest is hidden","shot":"shots/demo-de-desktop-4.jpg"}]},{"page":"demo","kind":"font","label":"Letters in another font","where":"h1","problem":true,"seen":[{"lang":"tr","device":"phone","text":"Küçük çiftliklerden güzel şeyler","detail":"Georgia draws some letters (ş) because Newsreader 16pt lacks them","shot":"shots/demo-tr-phone-3.jpg"},{"lang":"tr","device":"desktop","text":"Küçük çiftliklerden güzel şeyler","detail":"Georgia draws some letters (ş) because Newsreader 16pt lacks them","shot":"shots/demo-tr-desktop-2.jpg"}]},{"page":"demo","kind":"dir","label":"Not right to left","where":"page","problem":true,"seen":[{"lang":"ar","device":"phone","text":"","detail":"The page runs left to right. Set dir=\"rtl\" on \u003chtml> for ar.","shot":"shots/demo-ar-phone.jpg"},{"lang":"ar","device":"desktop","text":"","detail":"The page runs left to right. Set dir=\"rtl\" on \u003chtml> for ar.","shot":"shots/demo-ar-desktop.jpg"}]},{"page":"demo","kind":"same","label":"Same as the source","where":"page","problem":false,"seen":[{"lang":"de","device":"desktop","text":"Free delivery in Istanbul over ₺500.","detail":"1 line read the same as en. Maybe not translated.","shot":null,"list":["Free delivery in Istanbul over ₺500."]}]}],"runs":[{"id":"demo-en-phone","page":"demo","url":"https://skills.onurhan.dev/long-text/demo/?lang=en","lang":"en","device":"phone","size":"360×800","issues":[],"title":"Bakkal, a made-up grocer","full":"shots/demo-en-phone.jpg","cutAt":null},{"id":"demo-en-desktop","page":"demo","url":"https://skills.onurhan.dev/long-text/demo/?lang=en","lang":"en","device":"desktop","size":"1440×900","issues":[],"title":"Bakkal, a made-up grocer","full":"shots/demo-en-desktop.jpg","cutAt":null},{"id":"demo-de-phone","page":"demo","url":"https://skills.onurhan.dev/long-text/demo/?lang=de","lang":"de","device":"phone","size":"360×800","issues":[{"kind":"lang","where":"page","text":"","detail":"\u003chtml lang=\"en\"> on the de page. Hyphens and letter case follow the wrong language.","rect":null,"problem":true,"shot":"shots/demo-de-phone.jpg"},{"kind":"cut","where":"nav > a.join","text":"Jetzt kostenlos registrieren","detail":"its box is squashed to 0×38px","rect":{"x":337,"y":25,"w":178,"h":17},"problem":true,"shot":"shots/demo-de-phone-2.jpg"},{"kind":"spill","where":"section.grid > div.card > span.new","text":"Neuheit","detail":"outside its own box","rect":{"x":43,"y":316,"w":46,"h":15},"problem":true,"shot":"shots/demo-de-phone-3.jpg"},{"kind":"cut","where":"section.grid > div.card > p > button.add","text":"In den Warenkorb legen","detail":"longer than its box, the rest is hidden","rect":{"x":85,"y":1354,"w":153,"h":16},"problem":true,"shot":"shots/demo-de-phone-4.jpg"}],"title":"Bakkal, a made-up grocer","full":"shots/demo-de-phone.jpg","cutAt":null},{"id":"demo-de-desktop","page":"demo","url":"https://skills.onurhan.dev/long-text/demo/?lang=de","lang":"de","device":"desktop","size":"1440×900","issues":[{"kind":"lang","where":"page","text":"","detail":"\u003chtml lang=\"en\"> on the de page. Hyphens and letter case follow the wrong language.","rect":null,"problem":true,"shot":"shots/demo-de-desktop.jpg"},{"kind":"cut","where":"nav > a.join","text":"Jetzt kostenlos registrieren","detail":"longer than its box, the rest is hidden","rect":{"x":1320,"y":25,"w":178,"h":17},"problem":true,"shot":"shots/demo-de-desktop-2.jpg"},{"kind":"spill","where":"section.grid > div.card > span.new","text":"Neuheit","detail":"outside its own box","rect":{"x":43,"y":270,"w":46,"h":15},"problem":true,"shot":"shots/demo-de-desktop-3.jpg"},{"kind":"cut","where":"section.grid > div.card > p > button.add","text":"In den Warenkorb legen","detail":"longer than its box, the rest is hidden","rect":{"x":182,"y":1309,"w":153,"h":16},"problem":true,"shot":"shots/demo-de-desktop-4.jpg"},{"kind":"same","where":"page","text":"Free delivery in Istanbul over ₺500.","detail":"1 line read the same as en. Maybe not translated.","problem":false,"rect":null,"list":["Free delivery in Istanbul over ₺500."]}],"title":"Bakkal, a made-up grocer","full":"shots/demo-de-desktop.jpg","cutAt":null},{"id":"demo-tr-phone","page":"demo","url":"https://skills.onurhan.dev/long-text/demo/?lang=tr","lang":"tr","device":"phone","size":"360×800","issues":[{"kind":"lang","where":"page","text":"","detail":"\u003chtml lang=\"en\"> on the tr page. Hyphens and letter case follow the wrong language.","rect":null,"problem":true,"shot":"shots/demo-tr-phone.jpg"},{"kind":"cut","where":"nav > a.join","text":"Ücretsiz üye ol","detail":"longer than its box, the rest is hidden","rect":{"x":261,"y":25,"w":97,"h":17},"problem":true,"shot":"shots/demo-tr-phone-2.jpg"},{"kind":"font","where":"h1","text":"Küçük çiftliklerden güzel şeyler","detail":"Georgia draws some letters (ş) because Newsreader 16pt lacks them","rect":{"x":24,"y":116,"w":312,"h":71},"problem":true,"shot":"shots/demo-tr-phone-3.jpg"}],"title":"Bakkal, a made-up grocer","full":"shots/demo-tr-phone.jpg","cutAt":null},{"id":"demo-tr-desktop","page":"demo","url":"https://skills.onurhan.dev/long-text/demo/?lang=tr","lang":"tr","device":"desktop","size":"1440×900","issues":[{"kind":"lang","where":"page","text":"","detail":"\u003chtml lang=\"en\"> on the tr page. Hyphens and letter case follow the wrong language.","rect":null,"problem":true,"shot":"shots/demo-tr-desktop.jpg"},{"kind":"font","where":"h1","text":"Küçük çiftliklerden güzel şeyler","detail":"Georgia draws some letters (ş) because Newsreader 16pt lacks them","rect":{"x":24,"y":116,"w":712,"h":48},"problem":true,"shot":"shots/demo-tr-desktop-2.jpg"}],"title":"Bakkal, a made-up grocer","full":"shots/demo-tr-desktop.jpg","cutAt":null},{"id":"demo-ar-phone","page":"demo","url":"https://skills.onurhan.dev/long-text/demo/?lang=ar","lang":"ar","device":"phone","size":"360×800","issues":[{"kind":"lang","where":"page","text":"","detail":"\u003chtml lang=\"en\"> on the ar page. Hyphens and letter case follow the wrong language.","rect":null,"problem":true,"shot":"shots/demo-ar-phone.jpg"},{"kind":"dir","where":"page","text":"","detail":"The page runs left to right. Set dir=\"rtl\" on \u003chtml> for ar.","rect":null,"problem":true,"shot":"shots/demo-ar-phone.jpg"}],"title":"Bakkal, a made-up grocer","full":"shots/demo-ar-phone.jpg","cutAt":null},{"id":"demo-ar-desktop","page":"demo","url":"https://skills.onurhan.dev/long-text/demo/?lang=ar","lang":"ar","device":"desktop","size":"1440×900","issues":[{"kind":"lang","where":"page","text":"","detail":"\u003chtml lang=\"en\"> on the ar page. Hyphens and letter case follow the wrong language.","rect":null,"problem":true,"shot":"shots/demo-ar-desktop.jpg"},{"kind":"dir","where":"page","text":"","detail":"The page runs left to right. Set dir=\"rtl\" on \u003chtml> for ar.","rect":null,"problem":true,"shot":"shots/demo-ar-desktop.jpg"}],"title":"Bakkal, a made-up grocer","full":"shots/demo-ar-desktop.jpg","cutAt":null}]};
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" })[c]);
+let only = null, kind = "all";
+$("#sum").textContent = R.summary.charAt(0).toUpperCase() + R.summary.slice(1);
+$("#meta").textContent = R.langs.join(", ") + " · " + R.devices.map(d => d.name + " " + d.size).join(", ") + " · " + R.pages.map(p => p.name).join(", ");
+
+function count(lang, device) {
+  let p = 0, c = 0;
+  for (const g of R.groups) for (const s of g.seen) if (s.lang === lang && s.device === device) g.problem ? p++ : c++;
+  return { p, c };
+}
+function matrix() {
+  let h = "<thead><tr><th></th>" + R.devices.map(d => "<th>" + esc(d.name) + "</th>").join("") + "</tr></thead><tbody>";
+  for (const l of R.langs) {
+    h += "<tr><th>" + esc(l) + "</th>";
+    for (const d of R.devices) {
+      const failed = R.runs.some(r => r.lang === l && r.device === d.name && r.error);
+      const { p, c } = count(l, d.name);
+      const cls = failed ? "nP" : p ? "nP" : c ? "nC" : "n0";
+      const txt = failed ? "did not load" : p ? p + " problem" + (p > 1 ? "s" : "") + (c ? ", " + c + " to check" : "") : c ? c + " to check" : "fine";
+      const on = only && only[0] === l && only[1] === d.name ? " on" : "";
+      h += '<td><button class="' + cls + on + '" data-l="' + esc(l) + '" data-d="' + esc(d.name) + '">' + txt + "</button></td>";
+    }
+    h += "</tr>";
+  }
+  $("#matrix").innerHTML = h + "</tbody>";
+  $("#matrix").querySelectorAll("button").forEach(b => b.onclick = () => {
+    only = only && only[0] === b.dataset.l && only[1] === b.dataset.d ? null : [b.dataset.l, b.dataset.d];
+    draw();
+  });
+}
+function bar() {
+  const kinds = [...new Set(R.groups.map(g => g.label))];
+  $("#bar").innerHTML = ["all", ...kinds].map(k => '<button class="chip" aria-pressed="' + (k === kind) + '" data-k="' + esc(k) + '">' + (k === "all" ? "Everything" : esc(k)) + "</button>").join("");
+  $("#bar").querySelectorAll("button").forEach(b => b.onclick = () => { kind = b.dataset.k; draw(); });
+}
+function cards() {
+  const gs = R.groups.filter(g => (kind === "all" || g.label === kind) && (!only || g.seen.some(s => s.lang === only[0] && s.device === only[1])));
+  if (!R.groups.length) { $("#cards").innerHTML = '<div class="empty">Nothing broke in any language or on any device.</div>'; return; }
+  $("#cards").innerHTML = gs.map((g, gi) => {
+    const seen = only ? g.seen.filter(s => s.lang === only[0] && s.device === only[1]) : g.seen;
+    const first = seen.find(s => s.shot) || seen[0];
+    const pic = g.kind === "same" ? "" : first.shot ? '<div class="pic"><img loading="lazy" src="' + esc(first.shot) + '" alt=""></div>' : '<div class="pic none">' + (g.kind === "same" ? "" : "Whole page") + "</div>";
+    return '<article class="card" data-g="' + gi + '">' + pic + '<div class="body">' +
+      '<div class="kind"><span class="dot" style="background:' + (g.problem ? "var(--red)" : "var(--amber)") + '"></span>' + esc(g.label) + "</div>" +
+      (first.text ? '<div class="text">“' + esc(first.text) + '”</div>' : "") +
+      '<div class="detail">' + esc(first.detail) + "</div>" +
+      '<div class="where">' + esc(g.page) + " · " + esc(g.where) + (g.inSource && g.kind !== "same" ? " · already in " + esc(R.langs[0]) : "") + "</div>" +
+      '<div class="pills">' + seen.map((s, i) => '<button class="pill" data-i="' + i + '" aria-current="' + (s === first) + '">' + esc(s.lang) + " · " + esc(s.device) + "</button>").join("") + "</div>" +
+      "</div></article>";
+  }).join("");
+  $("#cards").querySelectorAll(".card").forEach((el, ci) => {
+    const g = gs[ci];
+    const seen = only ? g.seen.filter(s => s.lang === only[0] && s.device === only[1]) : g.seen;
+    el.querySelectorAll(".pill").forEach(p => p.onclick = () => {
+      const s = seen[+p.dataset.i];
+      el.querySelectorAll(".pill").forEach(q => q.setAttribute("aria-current", q === p));
+      el.querySelector(".text") && (el.querySelector(".text").textContent = "“" + s.text + "”");
+      el.querySelector(".detail").textContent = s.detail;
+      const pic = el.querySelector(".pic");
+      pic.innerHTML = s.shot ? '<img src="' + esc(s.shot) + '" alt="">' : "";
+    });
+  });
+}
+function pages() {
+  $("#pages").innerHTML = R.runs.filter(r => r.full).map(r => '<a href="' + esc(r.full) + '" data-big><img loading="lazy" src="' + esc(r.full) + '" alt=""><span>' + esc(r.page) + " · " + esc(r.lang) + " · " + esc(r.device) + "</span></a>").join("");
+}
+document.addEventListener("click", (e) => {
+  const img = e.target.closest(".pic img, [data-big]");
+  if (!img) return;
+  e.preventDefault();
+  $("#big img").src = img.getAttribute("href") || img.getAttribute("src");
+  $("#big").showModal();
+});
+$("#big").onclick = () => $("#big").close();
+function draw() { matrix(); bar(); cards(); }
+draw(); pages();
+</script>
+</body>
+</html>
