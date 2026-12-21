@@ -144,6 +144,13 @@ export const software: Line[] = [
         href: "https://skills.onurhan.dev/which-one/",
         external: true,
       },
+      {
+        name: "Long text",
+        note: "checks your site in every language, fixes what breaks",
+        tr: { note: "siteni her dilde kontrol ediyor, bozulanı düzeltiyor" },
+        href: "https://skills.onurhan.dev/long-text/",
+        external: true,
+      },
     ],
   },
   {
