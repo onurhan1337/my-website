@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leftovers: a skill for your coding agent</title>
+<meta name="description" content="Your agents leave browsers, servers and folders behind on your Mac. This skill shows you a short list, waits for your yes and clears what you picked.">
+<meta property="og:title" content="Leftovers">
+<meta property="og:description" content="Your agents leave browsers, servers and folders behind on your Mac. This skill shows you a short list, waits for your yes and clears what you picked.">
+<meta property="og:image" content="https://skills.onurhan.dev/leftovers/img/og.jpg">
+<meta property="og:url" content="https://skills.onurhan.dev/leftovers/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://skills.onurhan.dev/leftovers/">
+<meta name="theme-color" content="#8f8469">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%238f8469'/%3E%3Cpath d='M5 4h6v7a1.5 1.5 0 0 1-1.500 1.500h-3A1.500 1.500 0 0 1 5 11z' fill='%23f6efe0'/%3E%3Cpath d='M5.500 8h5v3a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1z' fill='%237a4a16'/%3E%3C/svg%3E">
+<link rel="preload" href="/fonts/newsreader-latin.7171d5fb.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-sans-latin.e35fad09.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: "Newsreader"; font-weight: 400; font-display: swap; src: url("/fonts/newsreader-latin.7171d5fb.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Instrument Sans"; font-weight: 400 500; font-display: swap; src: url("/fonts/instrument-sans-latin-ext.e2385a01.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Instrument Sans"; font-weight: 400 500; font-display: swap; src: url("/fonts/instrument-sans-latin.e35fad09.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+:root { --ink: #1f1a11; --soft: #6a604c; --field: #f4f0e6; --ease: cubic-bezier(.23, 1, .32, 1); --serif: Newsreader, Georgia, serif; }
+* { box-sizing: border-box; margin: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body { background: #fff; color: var(--ink); font: 400 16px/1.55 "Instrument Sans", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+img { display: block; width: 100%; height: auto; }
+a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; text-decoration-color: rgba(31, 26, 17, .35); }
+a:hover { text-decoration-color: currentColor; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 6px; }
+.wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+h1, h2 { font-family: var(--serif); font-weight: 400; letter-spacing: -.014em; text-wrap: balance; }
+h1 { font-size: clamp(38px, 4.500vw, 62px); line-height: 1.03; }
+h2 { font-size: clamp(30px, 3vw, 38px); line-height: 1.12; }
+p { text-wrap: pretty; }
+.soft { color: var(--soft); }
+.cmd { position: relative; overflow: hidden; display: flex; align-items: center; gap: 8px; margin-top: 18px; padding: 5px 5px 5px 14px; border-radius: 10px; background: var(--field); max-width: 500px; }
+.cmd code { flex: 1; min-width: 0; font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.cmd span { white-space: nowrap; }
+.cmd button { flex: none; min-width: 72px; height: 34px; border: 0; border-radius: 7px; background: var(--ink); color: #fff; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; transition: transform .16s var(--ease), background-color .15s; }
+.cmd button:hover { background: #3b3325; }
+.cmd button:active { transform: scale(.97); }
+/* Copied: the button grows until it fills the field. */
+.done { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: var(--ink); color: #fff; font-size: 14px; font-weight: 500; pointer-events: none; visibility: hidden;
+  clip-path: inset(5px 5px 5px calc(100% - 77px) round 7px); transition: clip-path .26s var(--ease), visibility 0s .26s; }
+.done span { display: flex; align-items: center; gap: 8px; opacity: 0; transform: translateY(6px); white-space: nowrap; transition: opacity .12s, transform .26s var(--ease); }
+.done path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .12s; }
+.copied .done { visibility: visible; clip-path: inset(0 round 10px); transition: clip-path .42s var(--ease), visibility 0s; }
+.copied .done span { opacity: 1; transform: none; transition: opacity .2s .1s, transform .36s .1s var(--ease); }
+.copied .done path { stroke-dashoffset: 0; transition: stroke-dashoffset .3s .2s ease-out; }
+
+
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* The table nobody cleared. The painter left the wall empty on the right, so the words go there. */
+.hero { --h: max(640px, min(100svh, 62vw)); position: relative; height: var(--h); overflow: hidden; background: #8f8469; container-type: inline-size; }
+.paint { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 2400 / 2318; }
+.paint picture, .paint img, .paint svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* A cloth goes over the table, four folds a little out of step. Under it is the same painting, cleared. */
+.paint path { fill: none; stroke: #fff; stroke-width: 132; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 1.2; stroke-dashoffset: 1.1; }
+.clear .paint path { stroke-dashoffset: 0; transition: stroke-dashoffset 1.9s cubic-bezier(.4, .1, .3, 1); }
+.back .paint path { stroke-dashoffset: -1.1; transition: stroke-dashoffset 1.500s cubic-bezier(.45, .05, .35, 1); }
+/* Said where the eye already is: on the wall that has just come free. The last line comes with the first sip. */
+.motto { position: absolute; left: 32px; bottom: 61.500%; font: 400 clamp(34px, 2.950vw, 54px)/1.18 var(--serif); letter-spacing: -.016em; visibility: hidden; }
+.clear .motto { visibility: visible; }
+.motto span { display: block; opacity: 0; transform: translateY(10px); white-space: nowrap; }
+.clear .motto span { opacity: 1; transform: none; transition: opacity .7s 1.350s, transform .9s 1.350s var(--ease); }
+.clear .motto span:nth-child(2) { transition-delay: 1.750s; }
+.clear .motto span:nth-child(3) { transition-delay: 2.400s; }
+.back .motto { opacity: 0; transition: opacity .35s; }
+/* The last glass: the light finds it, and somebody drinks */
+.glass { position: absolute; left: 72.933%; top: 39.061%; width: 6.200%; height: 6.280%; opacity: 0; }
+.clear .glass { opacity: 1; transition: opacity 0s 1.800s; }
+.back .glass { opacity: 0; transition: opacity 0s .5s; }
+.light { position: absolute; left: 76%; top: 42%; width: 44%; aspect-ratio: 1; translate: -50% -50%; background: radial-gradient(closest-side, rgba(255, 238, 196, .5), rgba(255, 238, 196, .2) 45%, rgba(255, 238, 196, 0)); mix-blend-mode: soft-light; pointer-events: none; opacity: 0; transition: opacity .4s; }
+.back .light { opacity: 0 !important; }
+.clear .light { opacity: 1; transition: opacity 1.200s 1.300s; }
+/* The yellow of the lemon on the table */
+.wipe { height: 44px; margin-top: 12px; padding: 0 18px; border: 0; border-radius: 10px; background: #f0be35 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .55' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .22 0 0 0 0 .02 0 0 0 .32 -.06'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); color: var(--ink); font: inherit; font-size: 15.500px; font-weight: 500; cursor: pointer; box-shadow: 0 1px 2px rgba(20, 14, 6, .28); transition: transform .16s var(--ease), background-color .15s; }
+.wipe:active { transform: scale(.97); }
+.top { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center; height: 64px; padding: 0 32px; font-size: 15px; }
+.top b { font-weight: 500; }
+.top i { margin: 0 5px; font-style: normal; opacity: .5; }
+.say { position: absolute; z-index: 1; left: 56%; right: 32px; top: clamp(52px, 5.400vw, 104px); max-width: 480px; }
+/* A little more of the window light, so the words read well */
+.say::before { content: ""; position: absolute; z-index: -1; pointer-events: none; inset: -90px -140px -70px; background: radial-gradient(closest-side, rgba(240, 228, 198, .46), rgba(240, 228, 198, .3) 45%, rgba(240, 228, 198, 0)); }
+.say p { margin-top: 16px; max-width: 44ch; font-size: 17px; }
+.say .cmd { margin-top: 20px; max-width: 460px; background: #fff; }
+
+/* What goes, what stays: three close-ups of the same table */
+.look { padding-top: 112px; }
+.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 36px; }
+.three figure { margin: 0; }
+.three img { border-radius: 14px; aspect-ratio: 4 / 3; object-fit: cover; }
+.three figcaption { margin-top: 16px; max-width: 34ch; color: var(--soft); }
+.three b { display: block; font: 400 24px/1.2 var(--serif); letter-spacing: -.008em; color: var(--ink); margin-bottom: 4px; }
+.yes { margin-top: 36px; max-width: 60ch; }
+
+.talk { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.250fr); gap: 32px 72px; align-items: center; padding-top: 120px; }
+/* Heda's lemon. Its peel comes off, stands up, and is a question. */
+.peel { display: block; width: 240px; height: auto; aspect-ratio: 440 / 620; margin: 0 0 6px -32px; }
+.talk .soft { margin-top: 12px; max-width: 40ch; }
+.chat { display: grid; gap: 12px; padding: 28px; border-radius: 18px; background: var(--field); }
+.me { justify-self: end; padding: 9px 15px; border-radius: 14px 14px 4px 14px; background: var(--ink); color: #fff; }
+.it { justify-self: start; max-width: 460px; padding: 14px 18px; border-radius: 14px 14px 14px 4px; background: #fff; }
+.it ol { display: grid; gap: 7px; margin: 9px 0; padding-left: 20px; }
+.it li::marker { color: var(--soft); }
+.it span { display: block; font-size: 14.500px; color: var(--soft); }
+.eg { font-size: 13.500px; color: var(--soft); }
+.tools { padding: 120px 0 72px; }
+.agents { display: grid; grid-template-columns: 1fr 1.35fr; gap: 56px; align-items: stretch; }
+.mine { display: flex; flex-direction: column; justify-content: space-between; gap: 28px; }
+.mine .soft { margin-top: 12px; max-width: 34ch; }
+.pick { position: relative; display: grid; margin: 0 -14px; }
+.pick button { position: relative; display: flex; align-items: center; gap: 14px; height: 50px; padding: 0 14px; border: 0; border-radius: 10px; background: none; color: var(--soft); font: inherit; font-weight: 500; text-align: left; cursor: pointer; transition: color .2s; }
+.pick button:hover, .pick button[aria-selected="true"] { color: var(--ink); }
+.pick svg { flex: none; width: 22px; height: 22px; }
+.pick small { margin-left: auto; font-size: 14px; font-weight: 400; color: var(--soft); }
+.thumb { position: absolute; top: 0; left: 0; width: var(--w, 100%); height: var(--h, 50px); border-radius: 10px; background: var(--field); transform: translate(var(--tx, 0), var(--ty, 0)); transition: transform .32s var(--ease); }
+/* The window hangs over a close-up of the painting from the top of the page. */
+.easel { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: 56px 44px; border-radius: 18px; overflow: hidden; background: #1f1a11; }
+.start { position: relative; width: 100%; padding: 22px 24px 24px; border-radius: 14px; background: #fff; box-shadow: 0 1px 3px rgba(48, 38, 18, .16), 0 26px 50px -18px rgba(48, 38, 18, .5); }
+.app { display: flex; align-items: center; gap: 11px; font-weight: 500; }
+.app svg { width: 24px; height: 24px; }
+.start > p { margin-top: 24px; font-size: 15px; }
+.start .cmd { max-width: none; margin-top: 8px; }
+.start code { font-size: 13px; }
+.start code b { font-weight: 400; color: #8a5a12; }
+.start > .soft { margin-top: 18px; font-size: 14px; }
+.start > .soft code { font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.swap { animation: swap .34s var(--ease); }
+@keyframes swap { from { opacity: 0; transform: translateY(5px); } }
+
+.easel { background: #b9b2a1 url(img/cloth.webp) 50% 50% / cover; }
+footer { display: flex; flex-wrap: wrap; gap: 6px 24px; padding-top: 20px; padding-bottom: 32px; font-size: 14px; color: var(--soft); }
+footer span { margin-right: auto; }
+
+@media (hover: hover) and (pointer: fine) { .wipe:hover { background-color: #f8cb4c; } }
+@media (max-width: 960px) { .agents, .talk { grid-template-columns: minmax(0, 1fr); } }
+/* On a narrow screen the words get their own piece of the same wall, above the painting. */
+@media (max-width: 1200px) {
+  .motto { left: 20px; font-size: clamp(14.500px, 4.300vw, 46px); }
+  .hero { height: auto; }
+  .paint { position: relative; top: auto; margin-top: -24px; -webkit-mask: linear-gradient(transparent, #000 16%); mask: linear-gradient(transparent, #000 16%); }
+  .top { padding: 0 20px; z-index: 1; }
+  .say { position: relative; z-index: 1; left: 0; right: auto; top: 0; max-width: none; padding: 20px 20px 0; }
+  .say .cmd { max-width: none; }
+  .say::before { display: none; }
+}
+@media (max-width: 760px) {
+  .wrap { padding: 0 20px; }
+  .three { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+  .look, .talk { padding-top: 72px; } .chat { padding: 18px 14px; } .tools { padding: 80px 0 48px; }
+  .easel { padding: 28px 14px; } .start { padding: 18px 16px 20px; }
+}
+@media (max-width: 480px) { .cmd { flex-wrap: wrap; padding: 6px; } .cmd code { flex: 1 0 100%; padding: 5px 8px 2px; font-size: 12.5px; } .cmd button { flex: 1; } .done { clip-path: inset(calc(100% - 40px) 6px 6px 6px round 7px); } .copied .done { clip-path: inset(0 round 10px); } }
+@media (max-width: 350px) { .start .cmd code { padding-inline: 6px 2px; font-size: 11.5px; } }
+@media (prefers-reduced-motion: reduce) { .done, .done span, .done path, .copied .done, .copied .done span, .copied .done path, .thumb, .wipe, .clear .paint path, .back .paint path, .clear .motto span { transition: none; } .swap { animation: none; } }
+</style>
+</head>
+<body>
+<section class="hero">
+  <header class="top"><span><a href="../">Skills</a> <i aria-hidden="true">/</i> <b>Leftovers</b></span><a href="https://github.com/onurhan1337/skills/tree/main/skills/leftovers">GitHub</a></header>
+  <div class="say">
+    <h1>Clean up after<br>your agents</h1>
+    <p>They finish and leave browsers, servers and folders all over your Mac. You pick what goes.</p>
+    <div class="cmd"><code>npx skills add <span>onurhan1337/skills@leftovers</span></code><button type="button" data-copy>Copy</button><div class="done" aria-hidden="true"><span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M3 8.5l3.2 3.2L13 4.8"/></svg>Copied</span></div></div>
+    <button type="button" class="wipe" id="wipe">Clear the table</button>
+  </div>
+  <div class="paint">
+    <picture><source media="(max-width: 700px)" srcset="img/table-small.webp"><img src="img/table.webp" width="2400" height="2318" alt="A painted table after a meal: a goblet and a glass lie on their sides, a pie is half eaten, a lemon hangs half peeled, and one glass is still half full." fetchpriority="high"></picture>
+    <svg viewBox="0 0 1500 1449" aria-hidden="true"><mask id="cloth" maskUnits="userSpaceOnUse" x="0" y="0" width="1500" height="1449"><path pathLength="1" d="M-140 60L1640 130L-140 300L1640 400L-140 560L1640 660L-140 800L1640 900L-140 1010" transform="translate(0 -105)" style="transition-delay:60ms"/><path pathLength="1" d="M-140 60L1640 130L-140 300L1640 400L-140 560L1640 660L-140 800L1640 900L-140 1010" transform="translate(0 -38)" style="transition-delay:0ms"/><path pathLength="1" d="M-140 60L1640 130L-140 300L1640 400L-140 560L1640 660L-140 800L1640 900L-140 1010" transform="translate(0 34)" style="transition-delay:120ms"/><path pathLength="1" d="M-140 60L1640 130L-140 300L1640 400L-140 560L1640 660L-140 800L1640 900L-140 1010" transform="translate(0 102)" style="transition-delay:30ms"/></mask><g mask="url(#cloth)"><image id="clear" width="1500" height="1449"/></g></svg>
+    <canvas class="glass" id="glass" aria-hidden="true"></canvas>
+    <i class="light"></i>
+    <p class="motto" aria-hidden="true"><span>Closes forgotten browsers and servers.</span><span>Deletes old folders and caches.</span><span>Leaves what you still use.</span></p>
+  </div>
+</section>
+<main class="wrap">
+  <section class="look">
+    <h2>What goes and what stays</h2>
+    <div class="three">
+      <figure><img src="img/goblet.webp" width="960" height="720" alt="The goblet lying on its side" loading="lazy"><figcaption><b>It closes</b>Test browsers without a window, dev servers nobody is connected to, open tunnels, and agent sessions you have not talked to for days.</figcaption></figure>
+      <figure><img src="img/pie.webp" width="960" height="720" alt="The half-eaten pie" loading="lazy"><figcaption><b>It deletes</b>Temporary folders, node_modules of projects you have not touched for a week, and big caches when the disk is low.</figcaption></figure>
+      <figure><img src="img/glass.webp" width="960" height="720" alt="The glass that is still half full" loading="lazy"><figcaption><b>It leaves</b>Whatever is in use, temporary files from the last day, and work you have not pushed yet.</figcaption></figure>
+    </div>
+  </section>
+  <section class="talk">
+    <div>
+      <canvas class="peel" id="peel" width="440" height="620" aria-hidden="true"></canvas>
+      <h2>It asks first, every time</h2>
+      <p class="soft">You get a short list with what each thing frees. It looks once more right before it clears what you picked.</p>
+    </div>
+    <div class="chat">
+      <p class="me">my Mac is slow</p>
+      <div class="it"><p>Four things can go:</p><ol><li>A test browser, open for 6 days <span>1.4 GB of memory</span></li><li>A dev server nobody uses <span>0.9 GB of memory</span></li><li>node_modules of a project from November <span>2.8 GB of disk</span></li><li>A temporary folder from last week <span>1.1 GB of disk</span></li></ol><p>Which ones?</p></div>
+      <p class="me">1, 3 and 4</p>
+      <div class="it"><p>Done. 1.4 GB of memory and 3.9 GB of disk are free. The dev server is still running.</p></div>
+      <p class="eg">A made-up example</p>
+    </div>
+  </section>
+  <section class="tools">
+    <div class="agents">
+      <div class="mine">
+      <div><h2>Add it to your agent</h2><p class="soft">For macOS, with Python 3.</p></div>
+      <div class="pick" role="tablist" aria-label="Your agent" aria-orientation="vertical">
+          <i class="thumb" aria-hidden="true"></i>
+          <button type="button" role="tab" id="a0" aria-controls="start" aria-selected="true" data-flag="claude-code" data-key="/" data-name="Claude Code"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path clip-rule="evenodd" d="M20.998 10.949H24v3.102h-3v3.028h-1.487V20H18v-2.921h-1.487V20H15v-2.921H9V20H7.488v-2.921H6V20H4.487v-2.921H3V14.05H0V10.95h3V5h17.998v5.949zM6 10.949h1.488V8.102H6v2.847zm10.51 0H18V8.102h-1.49v2.847z"></path></svg><span>Claude Code</span></button>
+          <button type="button" role="tab" id="a1" aria-controls="start" aria-selected="false" tabindex="-1" data-flag="grok" data-key="/" data-name="Grok Build"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"></path></svg><span>Grok Build</span><small>was Cursor</small></button>
+          <button type="button" role="tab" id="a2" aria-controls="start" aria-selected="false" tabindex="-1" data-flag="windsurf" data-key="/" data-name="Devin Desktop"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M2.033 9.867l2.554 1.483a.589.589 0 00.592 0l2.554-1.483.01-.008a.608.608 0 00.11-.084l.013-.015a.631.631 0 00.076-.1c.003-.005.008-.01.01-.016a.558.558 0 00.052-.125l.007-.028a.611.611 0 00.019-.14V7.868c0-.572.307-1.105.8-1.392a1.595 1.595 0 011.598 0l1.277.742a.54.54 0 00.129.053l.028.01c.044.01.088.015.133.016h.006l.013-.002a.587.587 0 00.27-.074l.011-.004 2.554-1.483a.596.596 0 00.297-.516V2.253a.595.595 0 00-.297-.516L12.293.257a.587.587 0 00-.591 0L9.148 1.737l-.01.01a.609.609 0 00-.109.083l-.014.015a.632.632 0 00-.076.1c-.003.005-.008.01-.01.016a.57.57 0 00-.052.124l-.007.028a.612.612 0 00-.018.14v1.483c0 .572-.307 1.105-.8 1.393a1.597 1.597 0 01-1.599 0l-1.276-.742a.603.603 0 00-.13-.053l-.028-.008a.658.658 0 00-.133-.018h-.02a.57.57 0 00-.269.074c-.003.002-.008.002-.012.005L2.033 5.872a.596.596 0 00-.297.515v2.966c0 .213.113.41.297.515z"></path><path d="M15.943 10.607a1.596 1.596 0 011.599 0l1.276.74c.041.025.085.04.13.055l.028.008c.043.01.088.016.133.018h.005c.005 0 .01-.002.014-.003a.474.474 0 00.122-.016l.021-.005a.616.616 0 00.126-.052c.004-.002.009-.002.013-.005l2.554-1.482a.597.597 0 00.297-.516V6.383a.596.596 0 00-.297-.515l-2.552-1.483a.587.587 0 00-.592 0l-2.553 1.482-.011.008a.61.61 0 00-.108.084l-.014.016a.637.637 0 00-.076.1c-.003.005-.008.01-.01.016a.57.57 0 00-.052.124l-.007.029a.612.612 0 00-.018.14v1.482c0 .572-.307 1.105-.8 1.393a1.597 1.597 0 01-1.599 0l-1.276-.742a.584.584 0 00-.13-.053l-.028-.008a.62.62 0 00-.133-.018h-.02a.587.587 0 00-.269.074l-.012.004L9.15 10a.596.596 0 00-.296.516v2.966c0 .212.112.409.296.515l2.554 1.483s.008.002.012.005c.04.022.082.04.126.052l.02.004a.57.57 0 00.123.017l.014.002h.006c.054 0 .108-.01.16-.025a.587.587 0 00.13-.054l1.277-.741a1.597 1.597 0 012.398 1.392v1.482c0 .049.007.095.019.14l.007.028a.619.619 0 00.051.125c.004.006.008.01.01.016a.6.6 0 00.076.1l.014.015c.033.032.069.06.108.084.004.002.006.006.011.008l2.554 1.483a.59.59 0 00.593 0l2.554-1.483a.597.597 0 00.296-.516v-2.965a.595.595 0 00-.296-.516l-2.554-1.483s-.008-.002-.012-.005a.54.54 0 00-.126-.051c-.007-.003-.013-.003-.02-.005a.635.635 0 00-.125-.017h-.018a.557.557 0 00-.16.026.588.588 0 00-.13.053l-1.276.742a1.595 1.595 0 01-1.598 0 1.615 1.615 0 010-2.785l-.005-.001z"></path><path d="M14.848 18.265l-2.554-1.482-.012-.005a.526.526 0 00-.126-.052c-.007-.002-.014-.002-.02-.005a.64.64 0 00-.124-.017h-.02a.56.56 0 00-.16.026.588.588 0 00-.13.053l-1.276.742a1.594 1.594 0 01-1.598 0c-.493-.286-.8-.82-.8-1.393V14.65a.563.563 0 00-.018-.14l-.008-.028a.604.604 0 00-.051-.124l-.01-.017a.603.603 0 00-.076-.1l-.014-.015a.596.596 0 00-.109-.084c-.003-.002-.005-.006-.01-.008L5.178 12.65a.587.587 0 00-.591 0l-2.554 1.483a.596.596 0 00-.297.516v2.965c0 .213.113.41.297.516l2.554 1.483.012.004a.618.618 0 00.267.074l.016.002h.007a.55.55 0 00.16-.026.584.584 0 00.129-.053l1.277-.742a1.597 1.597 0 012.398 1.393v1.482c0 .05.007.095.019.14l.007.028c.013.044.03.085.051.125l.01.016c.022.036.047.07.076.1l.014.015c.032.032.069.06.109.084l.01.008 2.554 1.483a.587.587 0 00.593 0l2.554-1.483a.596.596 0 00.296-.515v-2.966a.596.596 0 00-.296-.516h-.002z"></path></svg><span>Devin Desktop</span><small>was Windsurf</small></button>
+          <button type="button" role="tab" id="a3" aria-controls="start" aria-selected="false" tabindex="-1" data-flag="kiro-cli" data-key="/" data-name="Kiro"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M4.594 6.677C6.67-2.226 18.746-2.211 21.16 6.632c.353 1.297 1.725 7.582-1.673 13.747-1.545 2.797-5.841 5.49-6.99 1.883C8.6 25.477 3.315 24.1 5.789 18.609l-.318.143c-3.57 1.305-3.863-1.208-3.173-2.513.45-.84.727-1.335.937-1.897.353-.975.458-1.568.593-2.498.27-1.837.277-3.607.765-5.167zm8.37.01a.92.92 0 00-.81.428c-.217.323-.33.825-.33 1.462 0 .705.15 1.89 1.14 1.89h.008c.757 0 1.214-.705 1.214-1.89 0-.622-.127-1.125-.367-1.455a1.014 1.014 0 00-.855-.435zm4.08 0a.92.92 0 00-.81.428c-.217.323-.33.825-.33 1.462 0 .705.15 1.89 1.14 1.89h.008c.757 0 1.215-.705 1.215-1.89 0-.622-.128-1.125-.368-1.455a1.014 1.014 0 00-.855-.435z"></path></svg><span>Kiro</span></button>
+          <button type="button" role="tab" id="a4" aria-controls="start" aria-selected="false" tabindex="-1" data-flag="github-copilot" data-key="/" data-name="GitHub Copilot"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M19.245 5.364c1.322 1.36 1.877 3.216 2.11 5.817.622 0 1.2.135 1.592.654l.73.964c.21.278.323.61.323.955v2.62c0 .339-.173.669-.453.868C20.239 19.602 16.157 21.5 12 21.5c-4.6 0-9.205-2.583-11.547-4.258-.28-.2-.452-.53-.453-.868v-2.62c0-.345.113-.679.321-.956l.73-.963c.392-.517.974-.654 1.593-.654l.029-.297c.25-2.446.81-4.213 2.082-5.52 2.461-2.54 5.71-2.851 7.146-2.864h.198c1.436.013 4.685.323 7.146 2.864zm-7.244 4.328c-.284 0-.613.016-.962.05-.123.447-.305.85-.57 1.108-1.05 1.023-2.316 1.18-2.994 1.18-.638 0-1.306-.13-1.851-.464-.516.165-1.012.403-1.044.996a65.882 65.882 0 00-.063 2.884l-.002.48c-.002.563-.005 1.126-.013 1.69.002.326.204.63.51.765 2.482 1.102 4.83 1.657 6.99 1.657 2.156 0 4.504-.555 6.985-1.657a.854.854 0 00.51-.766c.03-1.682.006-3.372-.076-5.053-.031-.596-.528-.83-1.046-.996-.546.333-1.212.464-1.85.464-.677 0-1.942-.157-2.993-1.18-.266-.258-.447-.661-.57-1.108-.32-.032-.64-.049-.96-.05zm-2.525 4.013c.539 0 .976.426.976.95v1.753c0 .525-.437.95-.976.95a.964.964 0 01-.976-.95v-1.752c0-.525.437-.951.976-.951zm5 0c.539 0 .976.426.976.95v1.753c0 .525-.437.95-.976.95a.964.964 0 01-.976-.95v-1.752c0-.525.437-.951.976-.951zM7.635 5.087c-1.05.102-1.935.438-2.385.906-.975 1.037-.765 3.668-.21 4.224.405.394 1.17.657 1.995.657h.09c.649-.013 1.785-.176 2.73-1.11.435-.41.705-1.433.675-2.47-.03-.834-.27-1.52-.63-1.813-.39-.336-1.275-.482-2.265-.394zm6.465.394c-.36.292-.6.98-.63 1.813-.03 1.037.24 2.06.675 2.47.968.957 2.136 1.104 2.776 1.11h.044c.825 0 1.59-.263 1.995-.657.555-.556.765-3.187-.21-4.224-.45-.468-1.335-.804-2.385-.906-.99-.088-1.875.058-2.265.394zM12 7.615c-.24 0-.525.015-.84.044.03.16.045.336.06.526l-.001.159a2.94 2.94 0 01-.014.25c.225-.022.425-.027.612-.028h.366c.187 0 .387.006.612.028-.015-.146-.015-.277-.015-.409.015-.19.03-.365.06-.526a9.29 9.29 0 00-.84-.044z"></path></svg><span>GitHub Copilot</span></button>
+          <button type="button" role="tab" id="a5" aria-controls="start" aria-selected="false" tabindex="-1" data-flag="codex" data-key="$" data-name="Codex"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path clip-rule="evenodd" d="M8.086.457a6.105 6.105 0 013.046-.415c1.333.153 2.521.72 3.564 1.7a.117.117 0 00.107.029c1.408-.346 2.762-.224 4.061.366l.063.03.154.076c1.357.703 2.33 1.77 2.918 3.198.278.679.418 1.388.421 2.126a5.655 5.655 0 01-.18 1.631.167.167 0 00.04.155 5.982 5.982 0 011.578 2.891c.385 1.901-.01 3.615-1.183 5.14l-.182.22a6.063 6.063 0 01-2.934 1.851.162.162 0 00-.108.102c-.255.736-.511 1.364-.987 1.992-1.199 1.582-2.962 2.462-4.948 2.451-1.583-.008-2.986-.587-4.21-1.736a.145.145 0 00-.14-.032c-.518.167-1.04.191-1.604.185a5.924 5.924 0 01-2.595-.622 6.058 6.058 0 01-2.146-1.781c-.203-.269-.404-.522-.551-.821a7.74 7.74 0 01-.495-1.283 6.11 6.11 0 01-.017-3.064.166.166 0 00.008-.074.115.115 0 00-.037-.064 5.958 5.958 0 01-1.38-2.202 5.196 5.196 0 01-.333-1.589 6.915 6.915 0 01.188-2.132c.45-1.484 1.309-2.648 2.577-3.493.282-.188.55-.334.802-.438.286-.12.573-.22.861-.304a.129.129 0 00.087-.087A6.016 6.016 0 015.635 2.31C6.315 1.464 7.132.846 8.086.457zm-.804 7.85a.848.848 0 00-1.473.842l1.694 2.965-1.688 2.848a.849.849 0 001.46.864l1.94-3.272a.849.849 0 00.007-.854l-1.94-3.393zm5.446 6.24a.849.849 0 000 1.695h4.848a.849.849 0 000-1.696h-4.848z"></path></svg><span>Codex</span></button>
+        </div>
+        
+      </div>
+      <div class="easel">
+        <div class="start" role="tabpanel" id="start" aria-labelledby="a0">
+          <div class="app" id="app"></div>
+          <p>First, in your terminal</p>
+          <div class="cmd"><code>npx skills add <span>onurhan1337/skills@leftovers</span> <span>-a <b id="flag">claude-code</b></span></code><button type="button" data-copy>Copy</button><div class="done" aria-hidden="true"><span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M3 8.5l3.2 3.2L13 4.8"/></svg>Copied</span></div></div>
+          <p>Then, in <span id="who">Claude Code</span></p>
+          <div class="cmd"><code><span><b id="key">/</b>leftovers</span> my Mac is slow</code><button type="button" data-copy>Copy</button><div class="done" aria-hidden="true"><span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M3 8.5l3.2 3.2L13 4.8"/></svg>Copied</span></div></div>
+          <p class="soft">It lands in <code id="dir">.claude/skills/</code> and stays in your project.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="wrap"><span>Painting: Willem Claesz. Heda, Banquet Piece with Mince Pie, 1635, <a href="https://commons.wikimedia.org/wiki/File:Willem_Claesz_Heda,_Banquet_Piece_with_Mince_Pie,_1635,_NGA_72869.jpg">National Gallery of Art</a>. The cleared table is a digital edit.</span><a href="../">Other skills</a><a href="https://github.com/onurhan1337/skills">GitHub</a></footer>
+<div class="sr" role="status" id="status"></div>
+<script>
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+// Clear the table: the cloth wipes the table. The glass that is still half full stays, as the skill would leave it.
+const hero = document.querySelector('.hero'), wipe = document.getElementById('wipe'), clear = document.getElementById('clear');
+const src = matchMedia('(max-width: 700px)').matches ? 'img/clear-small.webp' : 'img/clear.webp', ready = new Promise(ok => addEventListener('load', () => { const m = new Image(); m.src = src; m.decode().catch(() => {}).then(() => { clear.setAttribute('href', src); art = m; level(0); ok(); }); }));
+// No words needed: once the table is empty, the drink in the last glass goes down, one sip after another.
+// Rows of the painting, in its 1500 wide grid: empty glass, the surface, the drink, the bottom.
+let art, sip = 0, now = 0;
+const glass = document.getElementById('glass'), pen = glass.getContext('2d'), G = { x: 1094, w: 93, top: 566, surface: 609, drink: 623, bottom: 657 };
+const level = p => {
+  now = p;
+  const k = art.naturalWidth / 1500, d = p * 25; glass.width = Math.round(G.w * k); glass.height = Math.round((G.bottom - G.top) * k);
+  const strip = (from, to, a, b) => pen.drawImage(art, G.x * k, from * k, G.w * k, (to - from) * k, 0, (a - G.top) * k, glass.width, (b - a) * k + .6);
+  strip(G.top, G.surface, G.top, G.surface + d); strip(G.surface, G.drink, G.surface + d, G.drink + d); strip(G.drink, G.bottom, G.drink + d, G.bottom);
+};
+const drink = () => {
+  const run = ++sip, sips = [[2300, 0, .34], [4300, .34, .64]], t0 = performance.now(), ease = x => x * x * (3 - 2 * x);
+  if (calm.matches) return level(.64);
+  const step = time => {
+    if (run !== sip) return;
+    const t = time - t0; let p = 0;
+    for (const [at, a, b] of sips) if (t >= at) p = a + (b - a) * ease(Math.min(1, (t - at) / 900));
+    level(p); if (t < 5300) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+};
+const refill = () => {
+  const run = ++sip, from = now, t0 = performance.now();
+  if (calm.matches) return level(0);
+  const step = t => { if (run !== sip) return; const x = Math.min(1, (t - t0) / 450); level(from * (1 - x * x * (3 - 2 * x))); if (x < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+};
+let busy = false;
+wipe.addEventListener('click', async () => {
+  if (busy) return;
+  busy = true; await ready;
+  const on = !hero.classList.contains('clear');
+  if (on) { hero.classList.add('clear'); document.getElementById('status').textContent = 'Closes forgotten browsers and servers. Deletes old folders and caches. Leaves what you still use.'; drink(); }
+  else { hero.classList.add('back'); document.getElementById('status').textContent = ''; refill(); await new Promise(r => setTimeout(r, calm.matches ? 0 : 1650)); hero.classList.remove('clear', 'back'); }
+  setTimeout(() => { wipe.textContent = on ? 'Put it all back' : 'Clear the table'; busy = false; }, on && !calm.matches ? 2000 : 0);
+});
+// The lemon peels itself into a question mark once it is in view. Point at it and it winds back up, then asks again.
+const peel = document.getElementById('peel'), LAST = 53, skins = new Image();
+let at = 0, goal = LAST, raf = 0, wait = 0;
+const skin = f => { const g = peel.getContext('2d'); g.clearRect(0, 0, 440, 620); g.drawImage(skins, f % 9 * 440, Math.floor(f / 9) * 620, 440, 620, 0, 0, 440, 620); };
+const turn = to => {
+  goal = to; cancelAnimationFrame(raf); clearTimeout(wait);
+  let from = at, t0 = 0;
+  const step = now => {
+    t0 ||= now;
+    const gone = (now - t0) * (goal > from ? .027 : .05);
+    at = goal > from ? Math.min(goal, from + gone) : Math.max(goal, from - gone);
+    skin(Math.round(at));
+    if (at !== goal) raf = requestAnimationFrame(step); else if (!goal) wait = setTimeout(turn, 450, LAST);
+  };
+  raf = requestAnimationFrame(step);
+};
+new IntersectionObserver(async ([e], io) => {
+  if (!e.isIntersecting) return;
+  io.disconnect(); skins.src = 'img/peel.webp'; await skins.decode();
+  if (calm.matches) return skin(at = LAST);
+  skin(0);
+  new IntersectionObserver(([e], io) => { if (e.isIntersecting) { io.disconnect(); wait = setTimeout(turn, 500, LAST); peel.addEventListener('pointerenter', e => e.pointerType === 'mouse' && turn(0)); peel.addEventListener('click', () => turn(0)); } }, { threshold: .7 }).observe(peel);
+}, { rootMargin: '900px' }).observe(peel);
+// Tabs: click or arrow keys. pick(i) does the work.
+const tabset = (list, pick) => {
+  const tabs = [...list.querySelectorAll('[role=tab]')];
+  const mark = i => tabs.forEach((t, k) => { t.setAttribute('aria-selected', k === i); t.tabIndex = k === i ? 0 : -1; });
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => { mark(i); pick(i); });
+    t.addEventListener('keydown', e => {
+      const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+      if (!d) return;
+      e.preventDefault();
+      const n = (i + d + tabs.length) % tabs.length;
+      mark(n); pick(n); tabs[n].focus();
+    });
+  });
+  return { tabs, mark };
+};
+
+// Your agent: the command and the first sentence follow the choice.
+const pickRow = document.querySelector('.pick'), start = document.getElementById('start');
+let agent = 0;
+const place = () => {
+  const t = agents.tabs[agent], thumb = pickRow.querySelector('.thumb');
+  for (const [k, v] of [['--w', t.offsetWidth], ['--h', t.offsetHeight], ['--tx', t.offsetLeft], ['--ty', t.offsetTop]]) thumb.style.setProperty(k, v + 'px');
+};
+const agents = tabset(pickRow, i => {
+  agent = i;
+  const { flag, key, name } = agents.tabs[i].dataset;
+  document.getElementById('flag').textContent = flag;
+  document.getElementById('key').textContent = key;
+  document.getElementById('who').textContent = name;
+  document.getElementById('dir').textContent = flag === 'claude-code' ? '.claude/skills/' : '.agents/skills/';
+  paintApp();
+  start.setAttribute('aria-labelledby', 'a' + i);
+  place();
+});
+// The window wears the chosen agent's logo.
+const paintApp = () => {
+  const t = agents.tabs[agent], logo = t.querySelector('svg').outerHTML, name = t.dataset.name;
+  const row = document.createElement('span');
+  row.className = 'app swap'; row.innerHTML = logo; row.append(name);
+  document.getElementById('app').replaceChildren(row);
+};
+place();
+paintApp();
+new ResizeObserver(place).observe(pickRow);
+for (const b of document.querySelectorAll('[data-copy]')) {
+  let timer;
+  b.addEventListener('click', async () => {
+    const code = b.previousElementSibling;
+    let ok = true;
+    try { await navigator.clipboard.writeText(code.textContent); }
+    catch { ok = false; getSelection().selectAllChildren(code); }
+    const status = document.getElementById('status');
+    b.parentElement.classList.toggle('copied', ok);
+    if (!ok) b.textContent = 'Selected';
+    status.textContent = ok ? 'Command copied' : 'Command selected, copy it with your keyboard';
+    clearTimeout(timer);
+    timer = setTimeout(() => { b.parentElement.classList.remove('copied'); b.textContent = 'Copy'; status.textContent = ''; }, 1700);
+  });
+}
+</script>
+</body>
+</html>
