@@ -58,10 +58,10 @@ header { display: flex; justify-content: space-between; align-items: center; hei
 header b { font-weight: 500; }
 header i { margin: 0 5px; font-style: normal; opacity: .5; }
 .hero { padding: 22px 0 64px; }
-/* The whole set fits on the first screen, so you see all four change. */
-@media (min-width: 1001px) { .wall .wrap { max-width: clamp(940px, (100svh - 344px) * 1.730 + 48px, 1240px); } }
 .top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 460px); gap: 20px 48px; align-items: end; }
 .top .cmd { margin-top: 16px; max-width: none; }
+/* The whole set fits on the first screen, so you see all four change. */
+@media (min-width: 1001px) { .top { grid-template-columns: auto minmax(0, 460px); justify-content: space-between; } .top h1 { white-space: nowrap; } .wall .wrap { max-width: clamp(940px, (100svh - 344px) * 1.730 + 48px, 1240px); } }
 /* The set a theme needs: one tall picture and three wide ones. Each frame holds the first try and the one that stayed. */
 .set { display: grid; grid-template-columns: calc(44.855% - 2.400px) minmax(0, 1fr); gap: 14px; margin-top: 30px; }
 .set > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
