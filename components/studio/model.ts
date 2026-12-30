@@ -4,10 +4,11 @@
   first paint, so a published layout never flashes the default first.
 */
 
+import type { IconName } from "./icons";
+
 export type SectionKey = "work" | "software" | "writing" | "notes" | "elsewhere";
 export type Font = "inter" | "serif" | "mono";
 export type Scheme = "auto" | "light" | "dark";
-export type Device = "desktop" | "mobile";
 
 export interface Layout {
   order: SectionKey[];
@@ -22,6 +23,15 @@ export const SECTIONS: Record<SectionKey, string> = {
   writing: "Writing",
   notes: "Notes",
   elsewhere: "Elsewhere",
+};
+
+/** What a section holds, not a color, tells its row from the others. */
+export const SECTION_ICONS: Record<SectionKey, IconName> = {
+  work: "briefcase",
+  software: "code",
+  writing: "pencil",
+  notes: "note",
+  elsewhere: "at",
 };
 
 export const FONTS: { key: Font; label: string; family: string }[] = [

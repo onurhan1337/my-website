@@ -1,7 +1,8 @@
 "use client";
 
-import { ArrowDown, ArrowUp, EyeOff } from "lucide-react";
 import { createPortal } from "react-dom";
+
+import { Icon } from "./icons";
 import type { SectionKey } from "./model";
 
 /*
@@ -29,15 +30,15 @@ export function SectionToolbar({ section, first, last, onUp, onDown, onHide }: S
     <div className="st-toolbar" key={section} onClick={(event) => event.stopPropagation()}>
       <div className="st-toolbar-group">
         <button type="button" data-tip="Move up" aria-label="Move section up" disabled={first} onClick={onUp}>
-          <ArrowUp size={16} strokeWidth={1.75} />
+          <Icon name="arrowUp" />
         </button>
         <button type="button" data-tip="Move down" aria-label="Move section down" disabled={last} onClick={onDown}>
-          <ArrowDown size={16} strokeWidth={1.75} />
+          <Icon name="arrowDown" />
         </button>
       </div>
       <div className="st-toolbar-group">
         <button type="button" data-tip="Hide" aria-label="Hide section" onClick={onHide}>
-          <EyeOff size={16} strokeWidth={1.75} />
+          <Icon name="eyeOff" />
         </button>
       </div>
     </div>,

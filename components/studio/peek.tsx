@@ -5,7 +5,7 @@
 */
 
 const SECTIONS = [76, 116, 156, 196];
-const ROWS = [38, 52, 66, 80, 94];
+const ROWS = [47, 61, 75, 89, 103];
 
 function Lines({ x, y, widths }: { x: number; y: number; widths: number[] }) {
   return (
@@ -23,32 +23,39 @@ export function StudioPeek() {
       <svg viewBox="0 0 320 240" role="img" aria-label="A small drawing of the Studio editor">
         <rect className="sp-canvas" width="320" height="240" />
 
-        {/* Panel: rail, page selector, section rows */}
+        {/* Panel: the page selector, Sections and Add section, rows, places */}
         <rect className="sp-surface" width="92" height="240" />
-        <path className="sp-border" d="M92.5 0V240M18.5 0V240" />
-        <rect className="sp-emboss" x="4" y="22" width="10" height="10" rx="2.5" />
-        <rect className="sp-faint" x="6.5" y="9" width="5" height="5" rx="1.5" />
-        <rect className="sp-faint" x="6.5" y="40" width="5" height="5" rx="1.5" />
-        <rect className="sp-outline" x="24" y="8" width="62" height="12" rx="3" />
-        <rect className="sp-ink" x="29" y="13" width="26" height="2.5" rx="1.25" />
-        <rect className="sp-faint" x="25" y="28" width="22" height="2.5" rx="1.25" />
+        <rect className="sp-well" x="6" y="6" width="70" height="12" rx="3" />
+        <rect className="sp-strong" x="10" y="9.5" width="5" height="5" rx="1.5" />
+        <rect className="sp-ink" x="20" y="10.75" width="28" height="2.5" rx="1.25" />
+        <path className="sp-close" d="M81 10l4 4M85 10l-4 4" />
+        <rect className="sp-well" x="6" y="23" width="80" height="12" rx="3" />
+        <rect className="sp-thumb" x="7.5" y="24.5" width="37.5" height="9" rx="2" />
+        <rect className="sp-ink" x="17" y="27.75" width="18" height="2.5" rx="1.25" />
+        <rect className="sp-faint" x="55" y="27.75" width="22" height="2.5" rx="1.25" />
 
         <g className="sp-row-track">
-          <rect className="sp-row-on" x="22" y={ROWS[0] - 3} width="66" height="11" rx="3" />
+          <rect className="sp-row-on" x="6" y={ROWS[0] - 3} width="80" height="11" rx="3" />
         </g>
         {ROWS.map((y) => (
           <g key={y}>
-            <circle className="sp-section" cx="30" cy={y + 2.5} r="2.5" />
-            <rect className="sp-ink" x="36" y={y + 1.25} width={30 + ((y * 7) % 18)} height="2.5" rx="1.25" />
+            <rect className="sp-faint" x="16" y={y} width="5" height="5" rx="1.5" />
+            <rect className="sp-ink" x="27" y={y + 1.25} width={26 + ((y * 7) % 18)} height="2.5" rx="1.25" />
+          </g>
+        ))}
+        {[214, 226].map((y, index) => (
+          <g key={y}>
+            <rect className="sp-faint" x="16" y={y} width="5" height="5" rx="1.5" />
+            <rect className="sp-ink" x="27" y={y + 1.25} width={index ? 28 : 36} height="2.5" rx="1.25" />
           </g>
         ))}
 
-        {/* Bar: device toggle, Publish */}
-        <rect className="sp-surface" x="92.5" width="227.5" height="20" />
-        <path className="sp-border" d="M92.5 20.5H320" />
-        <rect className="sp-well" x="194" y="6" width="22" height="8" rx="2" />
-        <rect className="sp-emboss" x="195" y="7" width="10" height="6" rx="1.5" />
-        <rect className="sp-accent" x="292" y="5.5" width="22" height="9" rx="2" />
+        {/* Bar: the preview's width, Publish */}
+        <rect className="sp-surface" x="92" width="228" height="24" />
+        <rect className="sp-well" x="184" y="7" width="44" height="10" rx="2.5" />
+        <rect className="sp-thumb" x="185.5" y="8.5" width="11" height="7" rx="1.5" />
+        <rect className="sp-faint" x="213" y="10.75" width="10" height="2.5" rx="1.25" />
+        <rect className="sp-accent" x="290" y="7" width="24" height="10" rx="2.5" />
 
         {/* The page, framed on the canvas */}
         <rect className="sp-page" x="150" y="32" width="112" height="220" rx="3" />

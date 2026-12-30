@@ -1,36 +1,18 @@
 "use client";
 
-import {
-  AtSign,
-  Box,
-  Briefcase,
-  ChevronRight,
-  Code,
-  Eye,
-  EyeOff,
-  Home,
-  PenLine,
-  StickyNote,
-  type LucideIcon,
-} from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { SECTIONS, type Layout, type SectionKey } from "./model";
+
+import { Icon } from "./icons";
+import { SECTION_ICONS, SECTIONS, type Layout, type SectionKey } from "./model";
 
 /*
-  The Layers tab, after ikas Studio's: sections in page order with what they
-  hold folded underneath, rows that drag to reorder. Like the real editor,
+  The section list, after ikas Studio's: sections in page order with what
+  they hold folded underneath, rows that drag to reorder. Rows are quiet, a
+  gray icon and a name; the open one is only filled. Like the real editor,
   the drag is hand-rolled: the row you pick up dims, a copy follows the
   pointer, and a hairline with a ring shows where it will land.
 */
-
-const ICONS: Record<SectionKey, LucideIcon> = {
-  work: Briefcase,
-  software: Code,
-  writing: PenLine,
-  notes: StickyNote,
-  elsewhere: AtSign,
-};
 
 interface Drag {
   key: SectionKey;
@@ -125,23 +107,11 @@ export function Layers({ layout, outline, selected, onSelect, onMove, onToggle }
     return () => document.documentElement.removeAttribute("data-grabbing");
   }, [drag]);
 
-  const DragIcon = drag ? ICONS[drag.key] : null;
-
   return (
     <div className="st-layers">
-      <div className="st-page">
-        <Home size={16} strokeWidth={1.75} aria-hidden="true" />
-        <span>Homepage</span>
-      </div>
-
-      <p className="st-heading">
-        Sections <span>({layout.order.length})</span>
-      </p>
-
       <div className="relative">
         <ul ref={list} className="st-tree" role="tree" aria-label="Sections">
           {layout.order.map((key, index) => {
-            const Icon = ICONS[key];
             const hidden = layout.hidden.includes(key);
             // A selected section unfolds, the way the real tree follows the
             // canvas, unless it was folded by hand.
@@ -183,9 +153,9 @@ export function Layers({ layout, outline, selected, onSelect, onMove, onToggle }
                     data-open={expanded ? "" : undefined}
                     onClick={() => setOpen((current) => ({ ...current, [key]: !expanded }))}
                   >
-                    <ChevronRight size={14} strokeWidth={2} />
+                    <Icon name="chevronRight" />
                   </button>
-                  <Icon className="st-icon" data-kind="section" size={16} strokeWidth={2} aria-hidden="true" />
+                  <Icon name={SECTION_ICONS[key]} className="st-icon" />
                   <span className="st-name">{SECTIONS[key]}</span>
                   <button
                     type="button"
@@ -194,7 +164,7 @@ export function Layers({ layout, outline, selected, onSelect, onMove, onToggle }
                     aria-label={hidden ? `Show ${SECTIONS[key]}` : `Hide ${SECTIONS[key]}`}
                     onClick={() => onToggle(key)}
                   >
-                    {hidden ? <EyeOff size={14} strokeWidth={1.75} /> : <Eye size={14} strokeWidth={1.75} />}
+                    <Icon name={hidden ? "eyeOff" : "eye"} />
                   </button>
                 </div>
 
@@ -203,8 +173,6 @@ export function Layers({ layout, outline, selected, onSelect, onMove, onToggle }
                     <ul role="group">
                       {outline[key].map((label, index) => (
                         <li key={label + index} className="st-item st-child" data-hidden={hidden ? "" : undefined}>
-                          <span className="st-chevron" aria-hidden="true" />
-                          <Box className="st-icon" data-kind="component" size={16} strokeWidth={2} aria-hidden="true" />
                           <span className="st-name">{label}</span>
                         </li>
                       ))}
@@ -220,10 +188,9 @@ export function Layers({ layout, outline, selected, onSelect, onMove, onToggle }
       </div>
 
       {drag &&
-        DragIcon &&
         createPortal(
           <div className="st-ghost" style={{ left: drag.x + 12, top: drag.y - 15 }} aria-hidden="true">
-            <DragIcon className="st-icon" data-kind="section" size={16} strokeWidth={2} />
+            <Icon name={SECTION_ICONS[drag.key]} className="st-icon" />
             {SECTIONS[drag.key]}
           </div>,
           document.body

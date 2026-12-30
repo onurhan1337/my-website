@@ -1639,20 +1639,20 @@ html[data-hide-elsewhere] [data-section="elsewhere"] {
   Studio
   ──────
   A pocket ikas Studio for the home page. Geometry, colors and motion come
-  from the real editor: a 57px rail and a 287px panel, a 59px bar, rows on
-  a 36px rhythm, orange for sections. Purple is the real product's, and
-  only for Publish; every other accent is lime.
+  from the real editor: a 344px panel, a 59px bar without a line under it,
+  rows on a 36px rhythm, controls as filled gray boxes. Color is kept for
+  the canvas, where orange means a section. Purple is the real product's,
+  and only for Publish; every other accent is lime.
 */
 :root {
-  --st-rail: 57px;
-  --st-side: 287px;
-  --st-panel: calc(var(--st-rail) + var(--st-side));
+  --st-panel: 344px;
   --st-bar: 59px;
 
   --st-bg: #ffffff;
   --st-canvas: #f5f5f5;
   --st-strong: #101828;
   --st-text: #364153;
+  --st-icon: #4a5565;
   --st-muted: #6a7282;
   --st-faint: #99a1af;
   --st-hover: #f3f4f6;
@@ -1676,12 +1676,8 @@ html[data-hide-elsewhere] [data-section="elsewhere"] {
   --st-tooltip: #364153;
   --st-swatch-edge: rgb(16 24 40 / 0.1);
   --st-checker: #e0e0e0;
-  --st-emboss-bg: linear-gradient(180deg, #ffffff 0%, #f3f4f6 100%);
-  --st-emboss-shadow:
-    0 0 0 1px rgb(16 24 40 / 0.08),
-    0 1px 2px rgb(16 24 40 / 0.08),
-    inset 0 1px 0 #ffffff,
-    inset 0 -1.5px 0 rgb(16 24 40 / 0.06);
+  --st-thumb: #ffffff;
+  --st-thumb-shadow: -1px 1px 4px rgb(0 0 0 / 0.1);
   --st-shadow-xl: 0 20px 25px -5px rgb(16 24 40 / 0.1), 0 8px 10px -6px rgb(16 24 40 / 0.1);
 }
 
@@ -1691,6 +1687,7 @@ html[data-hide-elsewhere] [data-section="elsewhere"] {
     --st-canvas: #0b0b0c;
     --st-strong: #ededf0;
     --st-text: #d1d1d6;
+    --st-icon: #b8b8bf;
     --st-muted: #a1a1a6;
     --st-faint: #6e6e73;
     --st-hover: #222225;
@@ -1706,8 +1703,8 @@ html[data-hide-elsewhere] [data-section="elsewhere"] {
     --st-tooltip: #3a3a3f;
     --st-swatch-edge: rgb(255 255 255 / 0.12);
     --st-checker: #404040;
-    --st-emboss-bg: linear-gradient(180deg, #2a2a2e 0%, #1f1f22 100%);
-    --st-emboss-shadow: 0 0 0 1px rgb(255 255 255 / 0.06), 0 1px 2px rgb(0 0 0 / 0.4), inset 0 1px 0 rgb(255 255 255 / 0.06);
+    --st-thumb: #3a3a3f;
+    --st-thumb-shadow: 0 1px 2px rgb(0 0 0 / 0.4);
     --st-shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.5), 0 8px 10px -6px rgb(0 0 0 / 0.4);
   }
 }
@@ -1717,6 +1714,7 @@ html[data-hide-elsewhere] [data-section="elsewhere"] {
   --st-canvas: #0b0b0c;
   --st-strong: #ededf0;
   --st-text: #d1d1d6;
+  --st-icon: #b8b8bf;
   --st-muted: #a1a1a6;
   --st-faint: #6e6e73;
   --st-hover: #222225;
@@ -1732,8 +1730,8 @@ html[data-hide-elsewhere] [data-section="elsewhere"] {
   --st-tooltip: #3a3a3f;
   --st-swatch-edge: rgb(255 255 255 / 0.12);
   --st-checker: #404040;
-  --st-emboss-bg: linear-gradient(180deg, #2a2a2e 0%, #1f1f22 100%);
-  --st-emboss-shadow: 0 0 0 1px rgb(255 255 255 / 0.06), 0 1px 2px rgb(0 0 0 / 0.4), inset 0 1px 0 rgb(255 255 255 / 0.06);
+  --st-thumb: #3a3a3f;
+  --st-thumb-shadow: 0 1px 2px rgb(0 0 0 / 0.4);
   --st-shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.5), 0 8px 10px -6px rgb(0 0 0 / 0.4);
 }
 
@@ -1776,9 +1774,12 @@ body {
       0 12px 32px -16px rgb(16 24 40 / 0.18);
   }
 
-  /* Device: the preview narrows to a phone, and the rows lay out for one. */
-  html[data-studio][data-device="mobile"] .site {
-    max-width: 380px;
+  /*
+    The preview's width, from the bar, or as much as fits beside the panel.
+    Narrow enough, the rows lay out for a phone.
+  */
+  html[data-studio] .site {
+    max-width: min(var(--st-width, 640px), 100vw - var(--st-panel) - 3rem);
   }
 }
 
@@ -1907,14 +1908,15 @@ html[data-studio] [data-section][data-selected] {
   transition: scale 150ms var(--ease-out), background-color 150ms ease, color 150ms ease;
 }
 
-/* Panel: the rail and the side panel, sliding in from the left. */
+/* One panel, sliding in from the left: context, tabs, the open list, places. */
 .st-panel {
   position: absolute;
   inset: 0 auto 0 0;
   display: flex;
+  flex-direction: column;
   width: var(--st-panel);
   background: var(--st-bg);
-  border-right: 1px solid var(--st-border);
+  border-right: 1px solid var(--st-hover);
   animation: st-from-left 420ms var(--ease-drawer) both;
 }
 
@@ -1930,39 +1932,145 @@ html[data-studio] [data-section][data-selected] {
   to { translate: -100% 0; }
 }
 
-.st-rail {
+/* The page being edited, with the ikas mark standing inside the box. */
+.st-context {
   display: flex;
   flex: none;
-  flex-direction: column;
   align-items: center;
-  width: var(--st-rail);
-  padding: 12px 0;
-  border-right: 1px solid var(--st-border);
+  gap: 4px;
+  height: var(--st-bar);
+  padding: 0 12px;
 }
 
-.st-logo {
-  display: grid;
-  place-items: center;
-  width: 36px;
+.st-context-publish {
+  display: none;
+}
+
+.st-selector {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
   height: 36px;
+  padding: 0 12px 0 37px;
   border-radius: 6px;
-  background: var(--st-card);
+  background: var(--st-hover);
+}
+
+.st-selector-icon {
+  flex: none;
+  color: var(--st-muted);
+}
+
+.st-selector-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
   color: var(--st-strong);
 }
 
-.st-rail-tabs {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-top: 16px;
+.st-logo {
+  position: absolute;
+  inset: 0 auto 0 0;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  border-radius: 6px;
+  color: var(--st-strong);
 }
 
-.st-rail-tabs > button,
-.st-rail-close {
-  position: relative;
-  z-index: 1;
+/* The mark and the menu icon share one spot; the pointer swaps them. */
+.st-logo svg {
+  grid-area: 1 / 1;
+  transition: opacity 200ms ease;
+}
+
+.st-logo svg + svg {
+  color: var(--st-muted);
+  opacity: 0;
+}
+
+.st-logo[aria-expanded="true"] svg {
+  opacity: 0;
+}
+
+.st-logo[aria-expanded="true"] svg + svg {
+  opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .st-logo:hover svg {
+    opacity: 0;
+  }
+
+  .st-logo:hover svg + svg {
+    opacity: 1;
+  }
+}
+
+.st-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 6;
+  width: 232px;
+  padding: 5px;
+  border: 1px solid var(--st-hover);
+  border-radius: 8px;
+  background: var(--st-bg);
+  box-shadow: var(--st-shadow-xl);
+  transform-origin: 18px 0;
+  animation: st-pop-in 160ms var(--ease-out) both;
+}
+
+.st-menu button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  height: 36px;
+  padding: 0 8px;
+  border-radius: 4px;
+  text-align: left;
+  color: var(--st-strong);
+}
+
+.st-menu button svg {
+  flex: none;
+  color: var(--st-muted);
+}
+
+.st-menu button:disabled {
+  color: var(--st-faint);
+  cursor: default;
+}
+
+.st-menu button:disabled svg {
+  color: var(--st-faint);
+}
+
+.st-menu kbd {
+  margin-left: auto;
+  font-family: inherit;
+  font-size: 0.75rem;
+  color: var(--st-faint);
+}
+
+.st-menu-line {
+  display: block;
+  height: 1px;
+  margin: 5px 0;
+  background: var(--st-hover);
+}
+
+/* A button with no edge and no shadow: only Publish is raised. */
+.st-tool {
   display: grid;
+  flex: none;
   place-items: center;
   width: 32px;
   height: 32px;
@@ -1970,40 +2078,80 @@ html[data-studio] [data-section][data-selected] {
   color: var(--st-muted);
 }
 
-.st-rail-tabs > button[aria-pressed="true"] {
+@media (hover: hover) and (pointer: fine) {
+  .st-tool:hover {
+    background: var(--st-card);
+    color: var(--st-strong);
+  }
+
+  .st-menu button:not(:disabled):hover {
+    background: var(--st-card);
+  }
+}
+
+.st-tool:active {
+  background: var(--st-hover);
+}
+
+/*
+  The button group: a gray well and a white thumb. The options are equal
+  columns, so the thumb's place is the index times its own width.
+*/
+.st-segment {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+  gap: 4px;
+  height: 36px;
+  padding: 3px;
+  border: 1px solid var(--st-hover);
+  border-radius: 6px;
+  background: var(--st-card);
+}
+
+.st-segment > button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 28px;
+  border-radius: 4px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--st-muted);
+}
+
+.st-segment > button[data-on] {
   color: var(--st-strong);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .st-rail-tabs > button:not([aria-pressed="true"]):hover,
-  .st-rail-close:hover {
-    background: var(--st-card);
-    color: var(--st-strong);
+  .st-segment > button:not([data-on]):hover {
+    background: var(--st-hover);
   }
 }
 
-.st-rail-tabs > button:active,
-.st-rail-close:active {
-  scale: 0.94;
-}
-
-.st-rail-close {
-  margin-top: auto;
-}
-
-/* The raised pill behind the open tab. Only the slide animates. */
-.st-pill {
+.st-thumb {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 32px;
-  height: 32px;
-  border-radius: 6px;
-  background: var(--st-emboss-bg);
-  box-shadow: var(--st-emboss-shadow);
+  inset: 3px auto 3px 3px;
+  width: calc((100% - 6px - (var(--count) - 1) * 4px) / var(--count));
+  border-radius: 4px;
+  background: var(--st-thumb);
+  box-shadow: var(--st-thumb-shadow);
   pointer-events: none;
-  translate: 0 calc(var(--tab, 0) * 40px);
-  transition: translate 220ms var(--ease-drawer);
+  translate: calc(var(--index) * (100% + 4px)) 0;
+  transition: translate 200ms var(--ease-drawer);
+  animation: st-appear 150ms ease both;
+}
+
+@keyframes st-appear {
+  from { opacity: 0; }
+}
+
+.st-tabs {
+  flex: none;
+  padding: 4px 12px 9px;
 }
 
 .st-side {
@@ -2011,7 +2159,7 @@ html[data-studio] [data-section][data-selected] {
   flex: 1;
   flex-direction: column;
   min-width: 0;
-  padding: 12px;
+  min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
   animation: st-side-in 180ms var(--ease-out) both;
@@ -2024,48 +2172,141 @@ html[data-studio] [data-section][data-selected] {
   }
 }
 
+/* The editor's other places. Their icons and names stand under the list's. */
+.st-nav {
+  display: grid;
+  flex: none;
+  gap: 2px;
+  padding: 12px;
+}
+
+.st-nav-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 32px;
+  padding: 0 8px 0 32px;
+  border-radius: 6px;
+  text-align: left;
+  color: var(--st-text);
+}
+
+.st-nav-row[aria-pressed="true"] {
+  background: var(--st-hover);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .st-nav-row:not([aria-pressed="true"]):hover {
+    background: var(--st-card);
+  }
+}
+
+.st-nav-icon {
+  flex: none;
+  color: var(--st-icon);
+}
+
+.st-nav-icon path {
+  fill: currentColor;
+  fill-opacity: 0.3;
+}
+
+.st-pad {
+  padding: 12px;
+}
+
 .st-note {
   margin-top: auto;
-  padding: 16px 8px 4px;
+  padding: 16px 20px 4px 44px;
   font-size: 0.75rem;
   line-height: 1.125rem;
   color: var(--st-faint);
   text-wrap: pretty;
 }
 
-.st-side-publish {
-  display: none;
-}
-
+/* The heading over a panel's list, nearer to the list than to what's above. */
 .st-heading {
-  padding: 16px 8px 6px;
-  font-size: 0.8125rem;
+  padding: 12px 12px 0;
+  font-size: 0.75rem;
+  line-height: 1.25rem;
   font-weight: 500;
-  color: var(--st-strong);
-}
-
-.st-heading span {
-  font-weight: 400;
-  color: var(--st-faint);
-}
-
-.st-page {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 32px;
-  padding: 0 10px;
-  border: 1px solid var(--st-border);
-  border-radius: 6px;
-  color: var(--st-strong);
-  font-weight: 500;
-}
-
-.st-page svg {
   color: var(--st-muted);
 }
 
-/* ── Layers ──────────────────────────────────────────────────────────── */
+/* Add section: gray boxes with no edge, their icons in a 20px column. */
+.st-cards {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  list-style: none;
+}
+
+.st-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 40px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: var(--st-card);
+  text-align: left;
+  color: var(--st-strong);
+}
+
+.st-card-icon {
+  flex: none;
+  color: var(--st-icon);
+}
+
+.st-card-add {
+  flex: none;
+  margin-left: auto;
+  color: var(--st-muted);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .st-card:hover {
+    background: var(--st-hover);
+  }
+}
+
+.st-message {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 24px 12px;
+  border: 1px solid var(--st-hover);
+  border-radius: 6px;
+  background: var(--st-card);
+  text-align: center;
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+  color: var(--st-muted);
+  text-wrap: balance;
+}
+
+.st-message svg {
+  margin-bottom: 4px;
+}
+
+.st-message svg + p {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+  color: var(--st-strong);
+}
+
+:is(.st-logo, .st-tool, .st-segment > button, .st-nav-row, .st-card, .st-menu button):focus-visible {
+  outline: 1.5px solid var(--st-accent);
+  outline-offset: -1.5px;
+}
+
+/* ── Sections ──────────────────────────────────────────────────────────── */
+
+.st-layers {
+  padding: 9px 12px 12px;
+}
 
 .st-tree,
 .st-tree ul {
@@ -2077,16 +2318,6 @@ html[data-studio] [data-section][data-selected] {
 .st-node {
   position: relative;
   transition: opacity 150ms ease;
-}
-
-/* The selected section and everything under it sit on one card. */
-.st-node[data-selected]::before {
-  content: "";
-  position: absolute;
-  inset: -2px -5px;
-  border: 1px solid var(--st-border);
-  border-radius: 11px;
-  background: var(--st-card);
 }
 
 .st-node[data-dragging] {
@@ -2115,7 +2346,7 @@ html[data-studio] [data-section][data-selected] {
   z-index: 0;
   border: 1px solid transparent;
   border-radius: 6px;
-  transition: background-color 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+  transition: background-color 200ms ease, border-color 200ms ease;
 }
 
 .st-item > * {
@@ -2134,9 +2365,7 @@ html[data-studio] [data-section][data-selected] {
 }
 
 .st-node[data-selected] > .st-item::before {
-  background: var(--st-bg);
-  border-color: var(--st-border);
-  box-shadow: 0 1px 2px rgb(16 24 40 / 0.06);
+  background: var(--st-hover);
 }
 
 .st-node[data-selected] > .st-item .st-name {
@@ -2144,8 +2373,9 @@ html[data-studio] [data-section][data-selected] {
   color: var(--st-strong);
 }
 
+/* Lined up under the section's name: what it holds needs no icon of its own. */
 .st-child {
-  padding-left: calc(8px + 22px);
+  padding-left: 58px;
 }
 
 .st-chevron {
@@ -2165,16 +2395,11 @@ html[data-studio] [data-section][data-selected] {
   rotate: 90deg;
 }
 
+/* In a 20px column, the one the places at the foot of the panel share. */
 .st-icon {
   flex: none;
-}
-
-.st-icon[data-kind="section"] {
-  color: var(--st-section);
-}
-
-.st-icon[data-kind="component"] {
-  color: var(--st-accent);
+  margin: 0 4px 0 2px;
+  color: var(--st-icon);
 }
 
 .st-name {
@@ -2258,6 +2483,10 @@ html[data-studio] [data-section][data-selected] {
   background: var(--st-bg);
 }
 
+.st-ghost .st-icon {
+  margin: 0;
+}
+
 .st-ghost {
   position: fixed;
   z-index: 80;
@@ -2282,25 +2511,104 @@ html[data-grabbing] * {
   user-select: none;
 }
 
-/* ── Global Values ───────────────────────────────────────────────────── */
+/* ── Global Settings ─────────────────────────────────────────────────── */
 
 /*
-  After ikas Studio's own panel, at its measurements: a header that turns
-  into a back arrow, cards with a 24px embossed icon over a preview of what
-  they hold, 30px rows, and a lock on whatever the theme set.
+  After ikas Studio's own panel, at its measurements: 40px rows with what a
+  setting holds at their right, a header that turns into a back arrow, 34px
+  color rows, and a lock on whatever the theme set.
 */
 .st-gv {
   display: flex;
   flex-direction: column;
 }
 
-.st-gv-head {
+.st-gv-rows {
+  display: grid;
+  gap: 4px;
+}
+
+.st-gv-row {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin: -12px -12px 12px;
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 8px;
+  background: var(--st-card);
+  text-align: left;
+  color: var(--st-strong);
+}
+
+.st-gv-row-icon {
+  flex: none;
+  color: var(--st-icon);
+}
+
+.st-gv-row-title {
+  flex: none;
+  font-weight: 500;
+}
+
+.st-gv-row-value {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--st-muted);
+}
+
+.st-gv-row-arrow {
+  flex: none;
+  color: var(--st-muted);
+}
+
+.st-gv-aa {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+  color: var(--st-strong);
+}
+
+.st-gv-strip {
+  position: relative;
+  display: flex;
+  flex: none;
+  width: 98px;
+  height: 16px;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+/* Over the slices, so white and near-black keep an edge against the row. */
+.st-gv-strip::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--st-swatch-edge);
+}
+
+.st-gv-strip i {
+  flex: 1;
+  min-width: 0;
+}
+
+.st-gv-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
   padding: 12px;
-  border-bottom: 1px solid var(--st-border);
+  border-bottom: 1px solid var(--st-hover);
   font-size: 0.8125rem;
   line-height: 1.25rem;
   font-weight: 600;
@@ -2315,9 +2623,6 @@ html[data-grabbing] * {
   margin-left: -2px;
   border-radius: 6px;
   color: var(--st-muted);
-  transition:
-    background-color 150ms ease,
-    color 150ms ease;
 }
 
 .st-gv-body {
@@ -2326,203 +2631,119 @@ html[data-grabbing] * {
   animation: st-side-in 180ms var(--ease-out) both;
 }
 
-.st-gv-cards {
+/* A color scheme: a card with the scheme in miniature. */
+.st-gv-schemes {
   display: grid;
   gap: 8px;
+  padding: 4px 12px;
 }
 
 .st-gv-card {
-  display: grid;
-  gap: 10px;
-  width: 100%;
-  padding: 12px;
-  border: 1px solid var(--st-border);
-  border-radius: 8px;
-  text-align: left;
-  color: var(--st-strong);
-  transition: border-color 150ms ease;
-}
-
-.st-gv-card-head {
   display: flex;
   align-items: center;
   gap: 8px;
-  min-width: 0;
+  width: 100%;
+  padding: 9px;
+  border: 1px solid var(--st-hover);
+  border-radius: 6px;
+  text-align: left;
+  font-weight: 500;
+  color: var(--st-strong);
 }
 
-.st-gv-icon {
+.st-gv-card-text {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+}
+
+.st-gv-look {
   display: grid;
   flex: none;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 7px;
-  background: var(--st-emboss-bg);
-  box-shadow: var(--st-emboss-shadow);
-  color: var(--st-text);
+  justify-items: center;
+  gap: 4px;
+  width: 84px;
+  padding: 7px;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  background: var(--bg);
 }
 
-.st-gv-card-title {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.st-gv-look > span {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+}
+
+.st-gv-look b {
   font-size: 0.875rem;
   line-height: 1.25rem;
-  font-weight: 500;
+  font-weight: 600;
+  color: var(--head);
 }
 
-.st-gv-arrow {
-  flex: none;
-  color: var(--st-muted);
-}
-
-.st-gv-foot {
-  display: block;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.st-gv-look em {
   font-size: 0.75rem;
   line-height: 1.125rem;
-  color: var(--st-muted);
+  font-style: normal;
+  font-weight: 600;
+  color: var(--text);
 }
 
-.st-gv-text {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
+.st-gv-look > span + span {
+  gap: 4px;
 }
 
-.st-gv-text .st-gv-foot {
-  line-height: 1.25rem;
-}
-
-.st-gv-aa {
-  flex: none;
-  font-size: 1.375rem;
-  line-height: 1.625rem;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  color: var(--st-strong);
-}
-
-.st-gv-strip {
-  position: relative;
-  display: flex;
-  height: 22px;
-  border-radius: 6px;
-  overflow: hidden;
-}
-
-/* Over the slices, so white and near-black keep an edge against the panel. */
-.st-gv-strip::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  box-shadow: inset 0 0 0 1px var(--st-swatch-edge);
-}
-
-.st-gv-strip i {
-  flex: 1;
-  min-width: 0;
-}
-
-.st-gv-tiles {
-  display: flex;
-  gap: 8px;
-}
-
-.st-gv-tile {
+.st-gv-look i {
   display: grid;
-  flex: 1;
-  gap: 4px;
-  min-width: 0;
+  place-items: center;
+  width: 32px;
+  height: 14px;
+  border: 1px solid var(--head);
+  border-radius: 999px;
+  background: var(--head);
 }
 
-.st-gv-swatch {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 40px;
-  padding: 0 8px;
-  border-radius: 6px;
-  background: var(--sw-bg);
-  box-shadow: inset 0 0 0 1px var(--st-swatch-edge);
-  transition: box-shadow 150ms ease;
-}
-
-.st-gv-swatch-aa {
-  font-size: 0.9375rem;
-  line-height: 1.25rem;
-  font-weight: 500;
-  color: var(--sw-ink);
-}
-
-.st-gv-swatch i {
+.st-gv-look i::before {
+  content: "";
   width: 18px;
-  height: 8px;
-  border-radius: 3px;
-  background: var(--sw-button);
+  height: 2px;
+  border-radius: 2px;
+  background: var(--bg);
 }
 
-/* The two schemes as they are, whatever the panel's own scheme. */
-.st-gv-swatch[data-scheme="light"] {
-  --sw-bg: #ffffff;
-  --sw-ink: #1d1d1f;
-  --sw-button: #1d1d1f;
+.st-gv-look i + i {
+  border-color: var(--edge);
+  background: var(--bg);
 }
 
-.st-gv-swatch[data-scheme="dark"] {
-  --sw-bg: #101011;
-  --sw-ink: #ededf0;
-  --sw-button: #ededf0;
+.st-gv-look i + i::before {
+  background: var(--head);
 }
 
-.st-gv-swatch[data-scheme="auto"] {
-  --sw-bg: linear-gradient(90deg, #ffffff 50%, #101011 50%);
-  --sw-ink: #1d1d1f;
-  --sw-button: #ededf0;
+.st-gv-scheme-stage {
+  display: grid;
+  place-items: center;
+  margin-bottom: 2px;
+  padding: 12px;
+  border: 1px solid var(--st-hover);
+  border-radius: 6px;
+  background: var(--st-card);
 }
 
-.st-gv-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  min-width: 0;
-}
-
-/* A pill, as the product's summary chips and source tags are. */
-.st-gv-chip,
+/* A pill, as the product's source tags are. */
 .st-gv-tag {
   display: inline-flex;
   flex: none;
   align-items: center;
+  padding: 0 6px;
   border-radius: 999px;
   background: var(--st-hover);
   color: var(--st-text);
-  white-space: nowrap;
-}
-
-.st-gv-chip {
-  padding: 0 8px;
-  font-size: 0.75rem;
-  line-height: 1.25rem;
-}
-
-.st-gv-tag {
-  padding: 0 6px;
   font-size: 0.6875rem;
   line-height: 1rem;
   font-weight: 500;
-}
-
-/* Text Styles and Color run edge to edge, like the product's lists. */
-.st-gv-body[data-flush] {
-  margin: 0 -12px;
+  white-space: nowrap;
 }
 
 .st-gv-source {
@@ -2535,11 +2756,6 @@ html[data-grabbing] * {
   line-height: 1.25rem;
   font-weight: 500;
   color: var(--st-muted);
-}
-
-.st-gv-body > .st-gv-source:first-child {
-  padding-top: 0;
-  min-height: 24px;
 }
 
 .st-gv-texts {
@@ -2739,6 +2955,12 @@ input.st-gv-input {
   box-shadow: inset 0 0 0 1px var(--st-swatch-edge);
 }
 
+.st-gv-color-swatch[data-large] {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+}
+
 .st-gv-color-name {
   flex: 1;
   min-width: 0;
@@ -2752,6 +2974,7 @@ input.st-gv-input {
   min-width: 0;
   font-size: 0.75rem;
   line-height: 1.125rem;
+  font-weight: 400;
   font-variant-numeric: tabular-nums;
   color: var(--st-muted);
   white-space: nowrap;
@@ -2887,121 +3110,7 @@ input.st-gv-input {
   white-space: nowrap;
 }
 
-/* Color Schemes: a page over the canvas, the rail left in view. */
-.st-gv-page {
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  left: var(--st-rail);
-  z-index: 5;
-  display: flex;
-  flex-direction: column;
-  background: var(--st-card);
-  animation: st-side-in 180ms var(--ease-out) both;
-}
-
-.st-gv-page-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 12px;
-  border-bottom: 1px solid var(--st-border);
-  background: var(--st-bg);
-}
-
-.st-gv-page-source {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.875rem;
-  line-height: 1.25rem;
-  font-weight: 500;
-  color: var(--st-strong);
-}
-
-/* The product's segmented control: a well with an embossed thumb. */
-.st-segment {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 2px;
-  padding: 2px;
-  border-radius: 8px;
-  background: var(--st-hover);
-}
-
-.st-segment button {
-  height: 28px;
-  border-radius: 6px;
-  color: var(--st-muted);
-  font-size: 0.8125rem;
-  transition: color 150ms ease;
-}
-
-.st-segment button[aria-checked="true"] {
-  background: var(--st-emboss-bg);
-  box-shadow: var(--st-emboss-shadow);
-  color: var(--st-strong);
-  font-weight: 500;
-}
-
-.st-segment.st-gv-page-scheme {
-  width: 216px;
-  margin-left: auto;
-}
-
-.st-gv-table {
-  margin: 20px;
-  overflow: auto;
-  border: 1px solid var(--st-border);
-  border-radius: 8px;
-  background: var(--st-bg);
-}
-
-.st-gv-tr {
-  display: grid;
-  grid-template-columns: minmax(140px, 1fr) repeat(2, minmax(160px, 1fr));
-  align-items: center;
-  min-height: 44px;
-  padding: 0 16px;
-  border-bottom: 1px solid var(--st-border);
-}
-
-.st-gv-tr:last-child {
-  border-bottom: 0;
-}
-
-.st-gv-tr[data-head] {
-  min-height: 36px;
-  background: var(--st-card);
-  font-size: 0.75rem;
-  line-height: 1.125rem;
-  font-weight: 500;
-  color: var(--st-muted);
-}
-
-.st-gv-tr[data-head] > span {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.st-gv-td-name {
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--st-strong);
-}
-
-.st-gv-td-color {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.8125rem;
-  font-variant-numeric: tabular-nums;
-  color: var(--st-text);
-}
-
-:is(.st-gv-card, .st-gv-back, .st-gv-node, .st-gv-input, .st-gv-menu button, .st-gv-popover-close):focus-visible {
+:is(.st-gv-row, .st-gv-card, .st-gv-back, .st-gv-node, .st-gv-input, .st-gv-menu button, .st-gv-popover-close):focus-visible {
   outline: 1.5px solid var(--st-accent);
   outline-offset: -1.5px;
 }
@@ -3013,8 +3122,12 @@ input.st-gv-input {
     color: var(--st-strong);
   }
 
-  .st-gv-card:hover {
-    border-color: var(--st-border-strong);
+  .st-gv-row:hover {
+    background: var(--st-hover);
+  }
+
+  button.st-gv-card:hover {
+    background: var(--st-card);
   }
 
   .st-gv-node:hover,
@@ -3043,9 +3156,8 @@ input.st-gv-input {
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   height: var(--st-bar);
-  padding: 0 16px;
+  padding: 0 12px;
   background: var(--st-bg);
-  border-bottom: 1px solid var(--st-border);
   animation: st-from-top 420ms var(--ease-drawer) both;
 }
 
@@ -3061,41 +3173,60 @@ input.st-gv-input {
   to { translate: 0 -100%; }
 }
 
-.st-devices {
-  position: relative;
+/* The device buttons and the width, joined into one filled control. */
+.st-device {
   grid-column: 2;
   display: flex;
-  gap: 2px;
-  padding: 2px;
-  border-radius: 8px;
+}
+
+.st-device .st-segment {
+  grid-template-columns: repeat(var(--count), 28px);
+  border-color: transparent;
+  border-radius: 6px 0 0 6px;
   background: var(--st-hover);
 }
 
-.st-devices .st-pill {
-  top: 2px;
-  left: 2px;
-  width: 34px;
-  height: 28px;
-  translate: calc(var(--tab, 0) * 36px) 0;
+@media (hover: hover) and (pointer: fine) {
+  .st-device .st-segment > button:not([data-on]):hover {
+    background: var(--st-border);
+  }
 }
 
-.st-devices button {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 28px;
-  border-radius: 6px;
+.st-width {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 66px;
+  padding: 0 9px;
+  border: 1px solid transparent;
+  border-radius: 0 6px 6px 0;
+  background: var(--st-hover);
+  font-size: 0.75rem;
   color: var(--st-muted);
+  cursor: text;
+  transition: background-color 150ms ease;
 }
 
-.st-devices button[aria-checked="true"] {
+.st-width input {
+  width: 100%;
+  min-width: 0;
+  background: none;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
   color: var(--st-strong);
+  outline: none;
 }
 
-.st-devices button:active {
-  scale: 0.94;
+.st-width:focus-within {
+  border-color: var(--st-accent);
+  background: var(--st-bg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .st-width:not(:focus-within):hover {
+    background: var(--st-border);
+  }
 }
 
 .st-bar-end {
@@ -3109,8 +3240,9 @@ input.st-gv-input {
 .st-primary {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  height: 32px;
+  height: 36px;
   padding: 0 12px;
   border-radius: 6px;
   background:
@@ -3131,6 +3263,36 @@ input.st-gv-input {
 
 .st-primary[data-busy] {
   opacity: 0.7;
+}
+
+/* Open site and Publish share a width; publishing takes all of it. */
+.st-publish-group {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  width: 136px;
+}
+
+.st-publish-group .st-tool {
+  width: 36px;
+  height: 36px;
+  animation: st-open-site 200ms var(--ease-out) both;
+}
+
+@keyframes st-open-site {
+  from {
+    opacity: 0;
+    scale: 0.95;
+  }
+}
+
+.st-publish-group .st-primary {
+  width: 94px;
+  transition: width 280ms var(--ease-drawer);
+}
+
+.st-publish-group[data-busy] .st-primary {
+  width: 136px;
 }
 
 .st-secondary {
@@ -3354,7 +3516,7 @@ input.st-gv-input {
   left: calc(var(--st-panel) + (100% - var(--st-panel)) / 2);
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 4px;
   padding: 5px;
   translate: -50% 0;
   border: 1px solid var(--st-border);
@@ -3385,10 +3547,10 @@ input.st-gv-input {
 .st-history button {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
   border-radius: 6px;
-  color: var(--st-text);
+  color: var(--st-muted);
 }
 
 .st-history button:disabled {
@@ -3410,7 +3572,6 @@ input.st-gv-input {
 .st-divider {
   width: 1px;
   height: 20px;
-  margin: 0 4px;
   background: var(--st-border);
 }
 
@@ -3517,14 +3678,14 @@ html[data-intro] .st-node > .st-item::before {
 .sp-surface { fill: var(--st-bg); }
 .sp-page { fill: var(--color-paper); stroke: var(--st-border); stroke-width: 1; }
 .sp-border { fill: none; stroke: var(--st-border); stroke-width: 1; }
-.sp-outline { fill: none; stroke: var(--st-border); stroke-width: 1; }
 .sp-ink { fill: var(--color-ink-3); opacity: 0.7; }
 .sp-faint { fill: var(--st-border-strong); }
 .sp-well { fill: var(--st-hover); }
-.sp-emboss { fill: var(--st-bg); stroke: var(--st-border-strong); stroke-width: 0.75; }
+.sp-thumb { fill: var(--st-thumb); }
+.sp-strong { fill: var(--st-strong); }
+.sp-close { fill: none; stroke: var(--st-faint); stroke-width: 1; stroke-linecap: round; }
 .sp-accent { fill: var(--st-brand); }
-.sp-section { fill: var(--st-section); }
-.sp-row-on { fill: var(--st-card); stroke: var(--st-border); stroke-width: 1; }
+.sp-row-on { fill: var(--st-hover); }
 .sp-sel { fill: none; stroke: var(--st-section); stroke-width: 1.5; }
 .sp-tool { fill: var(--st-bg); stroke: var(--st-border-strong); stroke-width: 0.75; }
 
@@ -3575,8 +3736,12 @@ html[data-intro] .st-node > .st-item::before {
 
 /* ── Build on ikas ────────────────────────────────────────────────────── */
 
+.st-build {
+  padding-bottom: 12px;
+}
+
 .st-build-intro {
-  padding: 0 8px 12px;
+  padding: 4px 12px 12px;
   font-size: 0.8125rem;
   line-height: 1.25rem;
   color: var(--st-muted);
@@ -3586,8 +3751,8 @@ html[data-intro] .st-node > .st-item::before {
 .st-links {
   display: grid;
   gap: 2px;
-  margin: 0 0 12px;
-  padding: 0;
+  margin: 0 0 8px;
+  padding: 0 4px;
   list-style: none;
 }
 
@@ -3764,6 +3929,10 @@ html[data-intro] .st-node > .st-item::before {
 
 /* No keyboard: no key. The line itself opens Studio. */
 @media (hover: none) {
+  .st-menu kbd {
+    display: none;
+  }
+
   .studio-try-keys {
     display: none;
   }
@@ -3797,10 +3966,27 @@ html[data-intro] .st-node > .st-item::before {
     display: none;
   }
 
-  .st-side-publish {
-    display: flex;
-    justify-content: flex-end;
-    padding-top: 12px;
+  /* Publish comes down from the bar, the places stand side by side. */
+  .st-context-publish {
+    display: block;
+    margin-left: 4px;
+  }
+
+  .st-context .st-tool {
+    width: 36px;
+    height: 36px;
+  }
+
+  .st-nav {
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    border-top: 1px solid var(--st-hover);
+  }
+
+  .st-nav-row {
+    justify-content: center;
+    height: 36px;
+    padding: 0 8px;
   }
 }
 

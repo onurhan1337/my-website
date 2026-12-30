@@ -3,6 +3,8 @@
 import { ArrowRight, Check } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
+import { Icon } from "./icons";
+
 /*
   Publishing, after ikas Studio's: a card under the button walks through the
   steps (a dot, then a ring, then a tick), and morphs in place into the
@@ -65,6 +67,24 @@ export function PublishButton({
       {running && <span className="st-spinner" aria-hidden="true" />}
       {running ? "Publishing" : "Publish"}
     </button>
+  );
+}
+
+/*
+  Publish and, beside it, the site as a visitor gets it, in a new tab. The
+  two share one width: while publishing there is nothing to open yet, so
+  Publish flows out over the whole of it and back.
+*/
+export function PublishGroup({ dirty, running, onClick }: { dirty: boolean; running: boolean; onClick: () => void }) {
+  return (
+    <div className="st-publish-group" data-busy={running ? "" : undefined}>
+      {!running && (
+        <a className="st-tool st-open-site" href="/" target="_blank" rel="noopener" data-tip="Open site" aria-label="Open site in a new tab">
+          <Icon name="external" />
+        </a>
+      )}
+      <PublishButton dirty={dirty} running={running} onClick={onClick} />
+    </div>
   );
 }
 

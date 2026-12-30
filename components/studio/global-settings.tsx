@@ -7,16 +7,18 @@ import { EMAIL, elsewhere } from "@/lib/home";
 
 import { Icon, type IconName } from "./icons";
 import { FONTS, type Font, type Layout, type Scheme } from "./model";
+import { Segment } from "./segment";
+import { useEscape } from "./use-escape";
 
 /*
-  Global Values, as ikas Studio draws it in content mode, piece by piece:
+  Global Settings, as ikas Studio draws it in content mode, piece by piece:
 
-  - Home: a card per global setting with a preview of what it holds.
+  - Home: a row per setting, with what it holds at its right.
   - Text Styles: the theme's styles as cards ("Default" tag, font, size),
     then the store's own Global Font.
   - Color: the theme's palette as 34px rows (swatch, name, hex).
-  - Color Schemes: not a list in the panel but a page over the canvas, a
-    table of colors by scheme.
+  - Color Schemes: a card per scheme with a small preview; a card opens the
+    scheme's own colors, still inside the panel.
   - Theme Settings: a tree of groups and settings; a group that comes from
     the theme carries a lock, and a setting opens in a popover.
 
@@ -27,13 +29,16 @@ import { FONTS, type Font, type Layout, type Scheme } from "./model";
 
 const THEME = "Onurhan Demir";
 
-type View = "home" | "text" | "color" | "settings";
+type SchemeKey = "light" | "dark";
+type View = "home" | "text" | "color" | "schemes" | SchemeKey | "settings";
 
-const TITLES = {
-  home: "Global Values",
+const TITLES: Record<View, string> = {
+  home: "Global Settings",
   text: "Text Styles",
   color: "Color",
   schemes: "Color Schemes",
+  light: "Light",
+  dark: "Dark",
   settings: "Theme Settings",
 };
 
@@ -58,9 +63,9 @@ const COLORS = [
 ];
 
 /*
-  The scheme table shows both schemes side by side whatever the panel is in,
-  so it carries their values itself; they are the site's tokens as
-  globals.css defines them for light and for dark.
+  Both schemes are shown whatever the panel itself is in, so they carry
+  their values here; they are the site's tokens as globals.css defines them
+  for light and for dark.
 */
 const SCHEME_ROLES = [
   { name: "Background", light: "#FFFFFF", dark: "#101011" },
@@ -70,6 +75,11 @@ const SCHEME_ROLES = [
   { name: "Muted", light: "#A1A1A6", dark: "#6E6E73" },
   { name: "Border", light: "#E8E8ED", dark: "#252528" },
 ];
+
+const SCHEME_LOOKS = {
+  light: { "--bg": "#ffffff", "--edge": "#e8e8ed", "--head": "#1d1d1f", "--text": "#6e6e73" },
+  dark: { "--bg": "#101011", "--edge": "#252528", "--head": "#ededf0", "--text": "#a1a1a6" },
+} as Record<SchemeKey, React.CSSProperties>;
 
 const SCHEMES: { key: Scheme; label: string }[] = [
   { key: "auto", label: "Auto" },
@@ -105,91 +115,51 @@ function usePalette(scheme: Scheme): Record<string, string> {
   return values;
 }
 
-/** Escape closes the layer on top (a page, a popover), not Studio under it. */
-function useEscape(active: boolean, onEscape: () => void) {
-  const latest = useRef(onEscape);
-  useEffect(() => {
-    latest.current = onEscape;
-  });
-  useEffect(() => {
-    if (!active) return;
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key !== "Escape") return;
-      event.stopPropagation();
-      latest.current();
-    }
-    window.addEventListener("keydown", onKeyDown, true);
-    return () => window.removeEventListener("keydown", onKeyDown, true);
-  }, [active]);
-}
-
-interface GlobalValuesProps {
+interface GlobalSettingsProps {
   layout: Layout;
   onFont: (font: Font) => void;
   onScheme: (scheme: Scheme) => void;
 }
 
-export function GlobalValues({ layout, onFont, onScheme }: GlobalValuesProps) {
+export function GlobalSettings({ layout, onFont, onScheme }: GlobalSettingsProps) {
   const [view, setView] = useState<View>("home");
-  const [schemes, setSchemes] = useState(false);
   const palette = usePalette(layout.scheme);
   const font = FONTS.find((item) => item.key === layout.font) ?? FONTS[0];
-  const home = () => setView("home");
+
+  if (view === "home") {
+    return (
+      <div className="st-gv">
+        <p className="st-heading">{TITLES.home}</p>
+        <div className="st-pad st-gv-rows">
+          <Row icon="type" title={TITLES.text} onClick={() => setView("text")}>
+            <span className="st-gv-aa" style={{ fontFamily: font.family }}>
+              Aa
+            </span>
+            {font.label}
+          </Row>
+          <Row icon="drop" title={TITLES.color} onClick={() => setView("color")}>
+            <span className="st-gv-strip" aria-label={`${COLORS.length} colors`} role="img">
+              {COLORS.map(({ token }) => (
+                <i key={token} style={{ background: `var(${token})` }} />
+              ))}
+            </span>
+          </Row>
+          <Row icon="colors" title={TITLES.schemes} onClick={() => setView("schemes")}>
+            {Object.keys(SCHEME_LOOKS).length}
+          </Row>
+          <Row icon="layout" title={TITLES.settings} onClick={() => setView("settings")}>
+            1
+          </Row>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="st-gv">
-      <Header title={TITLES[view]} onBack={view === "home" ? undefined : home} />
+      <Header title={TITLES[view]} onBack={() => setView(view === "light" || view === "dark" ? "schemes" : "home")} />
 
-      <div className="st-gv-body" data-flush={view === "text" || view === "color" ? "" : undefined} key={view}>
-        {view === "home" && (
-          <div className="st-gv-cards">
-            <Card icon="type" title={TITLES.text} onClick={() => setView("text")}>
-              <span className="st-gv-text">
-                <span className="st-gv-aa" style={{ fontFamily: font.family }}>
-                  Aa
-                </span>
-                <span className="st-gv-foot">
-                  {font.label}
-                  <br />
-                  {TEXT_STYLES.length} styles
-                </span>
-              </span>
-            </Card>
-
-            <Card icon="drop" title={TITLES.color} onClick={() => setView("color")}>
-              <span className="st-gv-strip" aria-hidden="true">
-                {COLORS.map(({ token }) => (
-                  <i key={token} style={{ background: `var(${token})` }} />
-                ))}
-              </span>
-              <span className="st-gv-foot">{COLORS.length} colors</span>
-            </Card>
-
-            <Card icon="colors" title={TITLES.schemes} onClick={() => setSchemes(true)}>
-              <span className="st-gv-tiles">
-                {(["light", "dark"] as const).map((key) => (
-                  <span key={key} className="st-gv-tile">
-                    <span className="st-gv-swatch" data-scheme={key} aria-hidden="true">
-                      <span className="st-gv-swatch-aa">Aa</span>
-                      <i />
-                    </span>
-                    <span className="st-gv-foot">
-                      {key === "light" ? "Light" : "Dark"}
-                      {layout.scheme === key && " · Default"}
-                    </span>
-                  </span>
-                ))}
-              </span>
-            </Card>
-
-            <Card icon="layout" title={TITLES.settings} onClick={() => setView("settings")}>
-              <span className="st-gv-chips">
-                <span className="st-gv-chip">Contact</span>
-              </span>
-            </Card>
-          </div>
-        )}
-
+      <div className="st-gv-body" key={view}>
         {view === "text" && <TextStyles fontKey={layout.font} onFont={onFont} />}
 
         {view === "color" && (
@@ -207,30 +177,41 @@ export function GlobalValues({ layout, onFont, onScheme }: GlobalValuesProps) {
           </>
         )}
 
+        {view === "schemes" && <ColorSchemes scheme={layout.scheme} onScheme={onScheme} onOpen={setView} />}
+
+        {(view === "light" || view === "dark") && (
+          <div className="st-pad st-cards">
+            <div className="st-gv-scheme-stage">
+              <SchemeLook scheme={view} />
+            </div>
+            {SCHEME_ROLES.map((role) => (
+              <div key={role.name} className="st-gv-card">
+                <span className="st-gv-color-swatch" data-large="" style={{ "--swatch": role[view] } as React.CSSProperties} />
+                <span className="st-gv-color-name">{role.name}</span>
+                <span className="st-gv-color-hex">{role[view]}</span>
+              </div>
+            ))}
+          </div>
+        )}
+
         {view === "settings" && <ThemeSettings />}
       </div>
-
-      {schemes && (
-        <SchemesPage scheme={layout.scheme} onScheme={onScheme} onClose={() => setSchemes(false)} />
-      )}
     </div>
   );
 }
 
-function Header({ title, onBack }: { title: string; onBack?: () => void }) {
+function Header({ title, onBack }: { title: string; onBack: () => void }) {
   return (
     <header className="st-gv-head">
-      {onBack && (
-        <button type="button" className="st-gv-back" aria-label="Back" onClick={onBack}>
-          <Icon name="arrowLeft" size={14} />
-        </button>
-      )}
+      <button type="button" className="st-gv-back" aria-label="Back" onClick={onBack}>
+        <Icon name="arrowLeft" size={14} />
+      </button>
       {title}
     </header>
   );
 }
 
-function Card({
+function Row({
   icon,
   title,
   onClick,
@@ -242,15 +223,11 @@ function Card({
   children: React.ReactNode;
 }) {
   return (
-    <button type="button" className="st-gv-card" onClick={onClick}>
-      <span className="st-gv-card-head">
-        <span className="st-gv-icon">
-          <Icon name={icon} size={14} />
-        </span>
-        <span className="st-gv-card-title">{title}</span>
-        <Icon name="chevronRight" className="st-gv-arrow" />
-      </span>
-      {children}
+    <button type="button" className="st-gv-row" onClick={onClick}>
+      <Icon name={icon} size={14} className="st-gv-row-icon" />
+      <span className="st-gv-row-title">{title}</span>
+      <span className="st-gv-row-value">{children}</span>
+      <Icon name="chevronRight" className="st-gv-row-arrow" />
     </button>
   );
 }
@@ -355,7 +332,7 @@ function ThemeSettings() {
   const [selected, setSelected] = useState<{ index: number; top: number } | null>(null);
 
   return (
-    <div className="st-gv-tree">
+    <div className="st-pad">
       <div
         className="st-gv-node"
         data-group=""
@@ -473,68 +450,55 @@ function SettingPopover({
   );
 }
 
+/** A scheme in miniature: a heading, some text and its two buttons. */
+function SchemeLook({ scheme }: { scheme: SchemeKey }) {
+  return (
+    <span className="st-gv-look" style={SCHEME_LOOKS[scheme]} aria-hidden="true">
+      <span>
+        <b>Aa</b>
+        <em>aa</em>
+      </span>
+      <span>
+        <i />
+        <i />
+      </span>
+    </span>
+  );
+}
+
 /*
-  Color Schemes opens as a page over the canvas, the way the product does:
-  the source on top, then a table, one row per color, one column per
-  scheme. The page's own scheme is picked at the top right.
+  The theme's schemes as cards, then the store's own choice: which of them
+  the page wears. Auto leaves it to the reader's system.
 */
-function SchemesPage({
+function ColorSchemes({
   scheme,
   onScheme,
-  onClose,
+  onOpen,
 }: {
   scheme: Scheme;
   onScheme: (scheme: Scheme) => void;
-  onClose: () => void;
+  onOpen: (scheme: SchemeKey) => void;
 }) {
-  useEscape(true, onClose);
-  const host = typeof document === "undefined" ? null : document.querySelector(".st-chrome");
-  if (!host) return null;
-
-  return createPortal(
-    <div className="st-gv-page" role="dialog" aria-label={TITLES.schemes}>
-      <div className="st-gv-page-head">
-        <button type="button" className="st-gv-back" aria-label="Back" onClick={onClose}>
-          <Icon name="arrowLeft" size={14} />
-        </button>
-        <span className="st-gv-page-source">
-          {THEME}
-          <span className="st-gv-tag">Theme</span>
-        </span>
-        <div className="st-segment st-gv-page-scheme" role="radiogroup" aria-label="Page scheme">
-          {SCHEMES.map(({ key, label }) => (
-            <button key={key} type="button" role="radio" aria-checked={scheme === key} onClick={() => onScheme(key)}>
-              {label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className="st-gv-table" role="table" aria-label={TITLES.schemes}>
-        <div className="st-gv-tr" role="row" data-head="">
-          <span role="columnheader">Color Name</span>
-          {(["light", "dark"] as const).map((key) => (
-            <span key={key} role="columnheader">
-              {key === "light" ? "Light" : "Dark"}
+  return (
+    <>
+      <SourceLabel />
+      <div className="st-gv-schemes">
+        {(["light", "dark"] as const).map((key) => (
+          <button key={key} type="button" className="st-gv-card" onClick={() => onOpen(key)}>
+            <SchemeLook scheme={key} />
+            <span className="st-gv-card-text">
+              {TITLES[key]}
               {scheme === key && <span className="st-gv-tag">Default</span>}
             </span>
-          ))}
-        </div>
-        {SCHEME_ROLES.map((role) => (
-          <div key={role.name} className="st-gv-tr" role="row">
-            <span role="cell" className="st-gv-td-name">
-              {role.name}
-            </span>
-            {(["light", "dark"] as const).map((key) => (
-              <span key={key} role="cell" className="st-gv-td-color">
-                <span className="st-gv-color-swatch" style={{ "--swatch": role[key] } as React.CSSProperties} />
-                {role[key]}
-              </span>
-            ))}
-          </div>
+          </button>
         ))}
       </div>
-    </div>,
-    host
+
+      <SourceLabel local />
+      <div className="st-gv-field">
+        <span className="st-gv-field-title">Page Scheme</span>
+        <Segment label="Page Scheme" options={SCHEMES} value={scheme} onChange={onScheme} radio />
+      </div>
+    </>
   );
 }

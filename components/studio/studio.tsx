@@ -1,13 +1,13 @@
 "use client";
 
-import { Blocks, Layers as LayersIcon, Monitor, Redo2, RotateCw, Smartphone, SwatchBook, Undo2, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
-import { IkasMark } from "@/components/ikas-mark";
-
+import { AddSection } from "./add-section";
 import { BuildOnIkas } from "./build";
-import { GlobalValues } from "./global-values";
+import { ContextRow } from "./context-row";
+import { GlobalSettings } from "./global-settings";
+import { Icon } from "./icons";
 import { Layers } from "./layers";
 import {
   apply,
@@ -17,26 +17,30 @@ import {
   readPublished,
   same,
   writePublished,
-  type Device,
   type Layout,
   type SectionKey,
 } from "./model";
-import { PublishButton, PublishCard, usePublish } from "./publish";
+import { Navigation, type Place } from "./navigation";
+import { PublishButton, PublishCard, PublishGroup, usePublish } from "./publish";
 import { SectionToolbar } from "./section-toolbar";
+import { Segment } from "./segment";
+import { PHONE, PHONE_LAYOUT, usePreviewWidth, WidthBox } from "./width";
 
 /*
   Studio
   ──────
   ikas Studio is the editor merchants use to shape their stores. This is a
-  pocket version of it, pointed at my own home page and built from
-  how the real one works: a rail with Layers and Global Values, a section
-  tree you drag to reorder, an orange outline and a small toolbar on the
-  selected section, a device toggle, undo and redo, and Publish.
+  pocket version of it, pointed at my own home page and built from how the
+  real one works, as redesigned in December 2026: one panel, with the page
+  on top, the sections and the ones to add in the middle, and the editor's
+  other places by name at the foot. On the canvas an orange outline and a
+  small toolbar on the selected section; in the bar the preview's width and
+  Publish, the only raised control; undo and redo below.
 
   Ways in: the Studio line under ikas, typing "ikas" anywhere, or /#studio.
 */
 
-type Tab = "layers" | "values" | "build";
+type Tab = "sections" | "add" | Place;
 
 interface History {
   past: Layout[];
@@ -69,14 +73,16 @@ function isTyping(target: EventTarget | null) {
 export function Studio({ outline }: { outline: Record<SectionKey, string[]> }) {
   const [open, setOpen] = useState(false);
   const [closing, setClosing] = useState(false);
-  const [tab, setTab] = useState<Tab>("layers");
-  const [device, setDevice] = useState<Device>("desktop");
+  const [tab, setTab] = useState<Tab>("sections");
+  // null: as wide as the page is on its own.
+  const [width, setWidth] = useState<number | null>(null);
   const [published, setPublished] = useState<Layout>(DEFAULT_LAYOUT);
   const [history, setHistory] = useState<History>({ past: [], present: DEFAULT_LAYOUT, future: [] });
   const [selected, setSelected] = useState<SectionKey | null>(null);
   const [replaying, setReplaying] = useState(false);
   const { toast, show: showToast } = useToast();
 
+  const measured = usePreviewWidth(open);
   const layout = history.present;
   const dirty = !same(layout, published);
 
@@ -122,8 +128,8 @@ export function Studio({ outline }: { outline: Record<SectionKey, string[]> }) {
     setPublished(current);
     setHistory({ past: [], present: current, future: [] });
     setSelected(null);
-    setTab("layers");
-    setDevice("desktop");
+    setTab("sections");
+    setWidth(null);
     setClosing(false);
     setOpen(true);
   }, []);
@@ -148,7 +154,7 @@ export function Studio({ outline }: { outline: Record<SectionKey, string[]> }) {
     }
     const root = document.documentElement;
     delete root.dataset.studio;
-    delete root.dataset.device;
+    root.style.removeProperty("--st-width");
     setClosing(true);
   }, [showToast]);
 
@@ -180,8 +186,10 @@ export function Studio({ outline }: { outline: Record<SectionKey, string[]> }) {
 
   useEffect(() => {
     if (!open || closing) return;
-    document.documentElement.dataset.device = device;
-  }, [open, closing, device]);
+    const { style } = document.documentElement;
+    if (width === null) style.removeProperty("--st-width");
+    else style.setProperty("--st-width", `${width}px`);
+  }, [open, closing, width]);
 
   // Opening: each section lights up once, top to bottom, with its row in the tree.
   useEffect(() => {
@@ -299,12 +307,6 @@ export function Studio({ outline }: { outline: Record<SectionKey, string[]> }) {
 
   if (!open && !toast) return null;
 
-  const tabs: { key: Tab; label: string; Icon: typeof LayersIcon }[] = [
-    { key: "layers", label: "Layers", Icon: LayersIcon },
-    { key: "values", label: "Global Values", Icon: SwatchBook },
-    { key: "build", label: "Build on ikas", Icon: Blocks },
-  ];
-
   return createPortal(
     <>
       {open && (
@@ -317,78 +319,78 @@ export function Studio({ outline }: { outline: Record<SectionKey, string[]> }) {
           }}
         >
           <aside className="st-panel" aria-label="Studio">
-            <nav className="st-rail" aria-label="Studio tabs">
-              <span className="st-logo" aria-hidden="true">
-                <IkasMark size={16} />
-              </span>
-              <div className="st-rail-tabs" style={{ "--tab": tabs.findIndex((item) => item.key === tab) } as React.CSSProperties}>
-                <span className="st-pill" aria-hidden="true" />
-                {tabs.map(({ key, label, Icon }) => (
-                  <button
-                    key={key}
-                    type="button"
-                    data-tip={label}
-                    data-tip-side="right"
-                    aria-label={label}
-                    aria-pressed={tab === key}
-                    onClick={() => setTab(key)}
-                  >
-                    <Icon size={16} strokeWidth={1.75} />
-                  </button>
-                ))}
+            <ContextRow pristine={same(layout, DEFAULT_LAYOUT)} onReset={() => commit(DEFAULT_LAYOUT)} onClose={close}>
+              <div className="st-context-publish">
+                <PublishButton dirty={dirty} running={publish.running} onClick={publish.start} />
               </div>
-              <button
-                type="button"
-                className="st-rail-close"
-                data-tip="Close Studio · Esc"
-                data-tip-side="right"
-                aria-label="Close Studio"
-                onClick={close}
-              >
-                <X size={16} strokeWidth={1.75} />
-              </button>
-            </nav>
+            </ContextRow>
+
+            <div className="st-tabs">
+              <Segment
+                label="Sections"
+                options={[
+                  { key: "sections", label: "Sections" },
+                  { key: "add", label: "Add section", icon: "plusSquare" },
+                ]}
+                value={tab === "sections" || tab === "add" ? tab : null}
+                onChange={setTab}
+              />
+            </div>
 
             <div className="st-side" key={tab}>
-              {tab === "build" ? (
-                <BuildOnIkas />
-              ) : tab === "layers" ? (
-                <Layers
+              {tab === "sections" && (
+                <>
+                  <Layers
+                    layout={layout}
+                    outline={outline}
+                    selected={selected}
+                    onSelect={setSelected}
+                    onMove={(key, to) => commit({ ...layout, order: move(layout.order, key, to) })}
+                    onToggle={toggle}
+                  />
+                  <p className="st-note">A pocket version of ikas Studio. What you publish stays in this browser.</p>
+                </>
+              )}
+              {tab === "add" && (
+                <AddSection
                   layout={layout}
-                  outline={outline}
-                  selected={selected}
-                  onSelect={setSelected}
-                  onMove={(key, to) => commit({ ...layout, order: move(layout.order, key, to) })}
-                  onToggle={toggle}
+                  onAdd={(key) => {
+                    toggle(key);
+                    setSelected(key);
+                    setTab("sections");
+                  }}
                 />
-              ) : (
-                <GlobalValues
+              )}
+              {tab === "values" && (
+                <GlobalSettings
                   layout={layout}
                   onFont={(font) => commit({ ...layout, font })}
                   onScheme={(scheme) => commit({ ...layout, scheme })}
                 />
               )}
-              <p className="st-note">
-                A pocket version of ikas Studio. What you publish stays in this browser.
-              </p>
-              <div className="st-side-publish">
-                <PublishButton dirty={dirty} running={publish.running} onClick={publish.start} />
-              </div>
+              {tab === "build" && <BuildOnIkas />}
             </div>
+
+            <Navigation current={tab} onOpen={setTab} />
           </aside>
 
           <header className="st-bar">
-            <div className="st-devices" role="radiogroup" aria-label="Device" style={{ "--tab": device === "desktop" ? 0 : 1 } as React.CSSProperties}>
-              <span className="st-pill" aria-hidden="true" />
-              <button type="button" role="radio" aria-checked={device === "desktop"} data-tip="Desktop" aria-label="Desktop" onClick={() => setDevice("desktop")}>
-                <Monitor size={16} strokeWidth={1.75} />
-              </button>
-              <button type="button" role="radio" aria-checked={device === "mobile"} data-tip="Mobile · 380" aria-label="Mobile" onClick={() => setDevice("mobile")}>
-                <Smartphone size={16} strokeWidth={1.75} />
-              </button>
+            <div className="st-device">
+              <Segment
+                label="Device"
+                options={[
+                  { key: "desktop", label: "Desktop", icon: "monitor" },
+                  { key: "mobile", label: "Mobile", icon: "phone", tip: `Mobile · ${PHONE}` },
+                ]}
+                value={width !== null && width < PHONE_LAYOUT ? "mobile" : "desktop"}
+                onChange={(device) => setWidth(device === "mobile" ? PHONE : null)}
+                compact
+                radio
+              />
+              <WidthBox width={measured} onChange={setWidth} />
             </div>
             <div className="st-bar-end">
-              <PublishButton dirty={dirty} running={publish.running} onClick={publish.start} />
+              <PublishGroup dirty={dirty} running={publish.running} onClick={publish.start} />
               <PublishCard
                 phase={publish.phase}
                 onClose={publish.dismiss}
@@ -402,14 +404,14 @@ export function Studio({ outline }: { outline: Record<SectionKey, string[]> }) {
 
           <div className="st-history" role="toolbar" aria-label="History">
             <button type="button" data-tip="Undo ⌘Z" data-tip-side="top" aria-label="Undo" disabled={!history.past.length} onClick={undo}>
-              <Undo2 size={16} strokeWidth={1.75} />
+              <Icon name="undo" size={18} />
             </button>
             <button type="button" data-tip="Redo ⌘⇧Z" data-tip-side="top" aria-label="Redo" disabled={!history.future.length} onClick={redo}>
-              <Redo2 size={16} strokeWidth={1.75} />
+              <Icon name="redo" size={18} />
             </button>
             <span className="st-divider" aria-hidden="true" />
             <button type="button" data-tip="Refresh preview" data-tip-side="top" aria-label="Refresh preview" data-spinning={replaying ? "" : undefined} onClick={replay}>
-              <RotateCw size={16} strokeWidth={1.75} />
+              <Icon name="refresh" size={18} />
             </button>
           </div>
         </div>
