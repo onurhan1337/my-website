@@ -24,6 +24,7 @@ import { Navigation, type Place } from "./navigation";
 import { PublishButton, PublishCard, PublishGroup, usePublish } from "./publish";
 import { SectionToolbar } from "./section-toolbar";
 import { Segment } from "./segment";
+import { Tips } from "./tips";
 import { PHONE, PHONE_LAYOUT, usePreviewWidth, WidthBox } from "./width";
 
 /*
@@ -35,7 +36,8 @@ import { PHONE, PHONE_LAYOUT, usePreviewWidth, WidthBox } from "./width";
   on top, the sections and the ones to add in the middle, and the editor's
   other places by name at the foot. On the canvas an orange outline and a
   small toolbar on the selected section; in the bar the preview's width and
-  Publish, the only raised control; undo and redo below.
+  Publish, the only raised control; undo and redo below. P leaves only the
+  page.
 
   Ways in: the Studio line under ikas, typing "ikas" anywhere, or /#studio.
 */
@@ -80,6 +82,10 @@ export function Studio({ outline }: { outline: Record<SectionKey, string[]> }) {
   const [history, setHistory] = useState<History>({ past: [], present: DEFAULT_LAYOUT, future: [] });
   const [selected, setSelected] = useState<SectionKey | null>(null);
   const [replaying, setReplaying] = useState(false);
+  // Preview: the page alone, without the panel and the outlines.
+  const [previewing, setPreviewing] = useState(false);
+  // Add section, opened from a section on the canvas: what it adds goes after that one.
+  const [addAfter, setAddAfter] = useState<SectionKey | null>(null);
   const { toast, show: showToast } = useToast();
 
   const measured = usePreviewWidth(open);
@@ -130,6 +136,8 @@ export function Studio({ outline }: { outline: Record<SectionKey, string[]> }) {
     setSelected(null);
     setTab("sections");
     setWidth(null);
+    setPreviewing(false);
+    setAddAfter(null);
     setClosing(false);
     setOpen(true);
   }, []);
@@ -191,6 +199,12 @@ export function Studio({ outline }: { outline: Record<SectionKey, string[]> }) {
     else style.setProperty("--st-width", `${width}px`);
   }, [open, closing, width]);
 
+  useEffect(() => {
+    if (!open || closing) return;
+    document.documentElement.toggleAttribute("data-preview", previewing);
+    return () => document.documentElement.removeAttribute("data-preview");
+  }, [open, closing, previewing]);
+
   // Opening: each section lights up once, top to bottom, with its row in the tree.
   useEffect(() => {
     if (!open) return;
@@ -214,9 +228,12 @@ export function Studio({ outline }: { outline: Record<SectionKey, string[]> }) {
     if (!open || closing) return;
     function onClick(event: MouseEvent) {
       const target = event.target as Element;
-      if (target.closest(".st-chrome, .st-toolbar")) return;
+      if (target.closest(".st-chrome, .st-toolbar, .st-add-after")) return;
       const section = target.closest("[data-section]");
-      if (section) {
+      if (previewing) {
+        // Only looked at: a click neither selects nor leaves with the draft.
+        if (target.closest(".site")) event.preventDefault();
+      } else if (section) {
         event.preventDefault();
         setSelected(section.getAttribute("data-section") as SectionKey);
       } else if (target.closest(".site")) {
@@ -226,7 +243,7 @@ export function Studio({ outline }: { outline: Record<SectionKey, string[]> }) {
     }
     document.addEventListener("click", onClick, true);
     return () => document.removeEventListener("click", onClick, true);
-  }, [open, closing]);
+  }, [open, closing, previewing]);
 
   // Mirror the selection onto the page and bring it into view.
   useEffect(() => {
@@ -263,8 +280,14 @@ export function Studio({ outline }: { outline: Record<SectionKey, string[]> }) {
     function onKeyDown(event: KeyboardEvent) {
       if (isTyping(event.target) || publish.running) return;
       const mod = event.metaKey || event.ctrlKey;
+      // P, as in the real editor. There's no bar to come back from on a narrow screen.
+      if (event.key.toLowerCase() === "p" && !mod && !event.altKey && !event.repeat) {
+        if (window.matchMedia("(min-width: 960px)").matches) setPreviewing(!previewing);
+        return;
+      }
       if (event.key === "Escape") {
-        if (publish.phase === "done") publish.dismiss();
+        if (previewing) setPreviewing(false);
+        else if (publish.phase === "done") publish.dismiss();
         else if (selected) setSelected(null);
         else close();
         return;
@@ -275,7 +298,7 @@ export function Studio({ outline }: { outline: Record<SectionKey, string[]> }) {
         else undo();
         return;
       }
-      if (!selected) return;
+      if (!selected || previewing) return;
       if (event.altKey && (event.key === "ArrowUp" || event.key === "ArrowDown")) {
         event.preventDefault();
         nudge(selected, event.key === "ArrowUp" ? -1 : 1);
@@ -287,7 +310,7 @@ export function Studio({ outline }: { outline: Record<SectionKey, string[]> }) {
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, closing, selected, publish, undo, redo, nudge, toggle, close]);
+  }, [open, closing, selected, publish, undo, redo, nudge, toggle, close, previewing]);
 
   // "Refresh preview" plays the first-visit entrance again.
   function replay() {
@@ -318,7 +341,7 @@ export function Studio({ outline }: { outline: Record<SectionKey, string[]> }) {
             if (closing && event.target === event.currentTarget) finish();
           }}
         >
-          <aside className="st-panel" aria-label="Studio">
+          <aside className="st-panel" aria-label="Studio" inert={previewing}>
             <ContextRow pristine={same(layout, DEFAULT_LAYOUT)} onReset={() => commit(DEFAULT_LAYOUT)} onClose={close}>
               <div className="st-context-publish">
                 <PublishButton dirty={dirty} running={publish.running} onClick={publish.start} />
@@ -333,7 +356,10 @@ export function Studio({ outline }: { outline: Record<SectionKey, string[]> }) {
                   { key: "add", label: "Add section", icon: "plusSquare" },
                 ]}
                 value={tab === "sections" || tab === "add" ? tab : null}
-                onChange={setTab}
+                onChange={(next) => {
+                  setAddAfter(null);
+                  setTab(next);
+                }}
               />
             </div>
 
@@ -354,8 +380,15 @@ export function Studio({ outline }: { outline: Record<SectionKey, string[]> }) {
               {tab === "add" && (
                 <AddSection
                   layout={layout}
+                  after={addAfter}
                   onAdd={(key) => {
-                    toggle(key);
+                    const at = addAfter ? layout.order.filter((item) => item !== key).indexOf(addAfter) + 1 : -1;
+                    commit({
+                      ...layout,
+                      order: at > 0 ? move(layout.order, key, at) : layout.order,
+                      hidden: layout.hidden.filter((item) => item !== key),
+                    });
+                    setAddAfter(null);
                     setSelected(key);
                     setTab("sections");
                   }}
@@ -375,6 +408,12 @@ export function Studio({ outline }: { outline: Record<SectionKey, string[]> }) {
           </aside>
 
           <header className="st-bar">
+            {previewing && (
+              <button type="button" className="st-back" onClick={() => setPreviewing(false)}>
+                <Icon name="arrowLeft" />
+                Back
+              </button>
+            )}
             <div className="st-device">
               <Segment
                 label="Device"
@@ -388,8 +427,13 @@ export function Studio({ outline }: { outline: Record<SectionKey, string[]> }) {
                 radio
               />
               <WidthBox width={measured} onChange={setWidth} />
+              {!previewing && (
+                <button type="button" className="st-tool st-play" data-tip="Preview · P" aria-label="Preview" onClick={() => setPreviewing(true)}>
+                  <Icon name="play" />
+                </button>
+              )}
             </div>
-            <div className="st-bar-end">
+            <div className="st-bar-end" hidden={previewing}>
               <PublishGroup dirty={dirty} running={publish.running} onClick={publish.start} />
               <PublishCard
                 phase={publish.phase}
@@ -402,7 +446,7 @@ export function Studio({ outline }: { outline: Record<SectionKey, string[]> }) {
             </div>
           </header>
 
-          <div className="st-history" role="toolbar" aria-label="History">
+          <div className="st-history" role="toolbar" aria-label="History" inert={previewing}>
             <button type="button" data-tip="Undo ⌘Z" data-tip-side="top" aria-label="Undo" disabled={!history.past.length} onClick={undo}>
               <Icon name="undo" size={18} />
             </button>
@@ -417,7 +461,7 @@ export function Studio({ outline }: { outline: Record<SectionKey, string[]> }) {
         </div>
       )}
 
-      {open && !closing && selected && (
+      {open && !closing && !previewing && selected && (
         <SectionToolbar
           section={selected}
           first={layout.order.indexOf(selected) === 0}
@@ -428,8 +472,18 @@ export function Studio({ outline }: { outline: Record<SectionKey, string[]> }) {
             toggle(selected);
             setSelected(null);
           }}
+          onAdd={
+            layout.hidden.length
+              ? () => {
+                  setAddAfter(selected);
+                  setTab("add");
+                }
+              : undefined
+          }
         />
       )}
+
+      {open && !closing && <Tips />}
 
       {toast && (
         <div className="toast" role="status" data-leaving={toast.leaving ? "" : undefined}>

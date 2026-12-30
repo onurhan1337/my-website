@@ -1798,7 +1798,7 @@ html[data-studio] [data-section] {
   transition: outline-color 150ms ease;
 }
 
-html[data-studio] [data-section] :is(a, button):not(.st-toolbar button) {
+html[data-studio] [data-section] :is(a, button):not(.st-toolbar button, .st-add-after) {
   pointer-events: none;
 }
 
@@ -1874,6 +1874,66 @@ html[data-studio] [data-section][data-selected] {
   background: var(--st-hover);
 }
 
+/* Add section, on the middle of the outline's lower edge. */
+.st-add-after {
+  position: absolute;
+  bottom: calc(-0.625rem - 1px);
+  left: 50%;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  translate: -50% 50%;
+  border-radius: 6px;
+  background: var(--st-section);
+  color: #ffffff;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+  white-space: nowrap;
+  animation: st-toolbar-in 150ms var(--ease-out) 300ms both;
+}
+
+.st-add-after:focus-visible {
+  outline: 2px solid var(--st-strong);
+  outline-offset: 2px;
+}
+
+/*
+  Preview: the panel and the history step out, the bar takes the whole
+  width and the page the middle of it, on the same curve they came in on.
+*/
+.st-panel,
+.st-history {
+  transition: translate 420ms var(--ease-drawer), opacity 200ms ease;
+}
+
+html[data-preview] .st-panel {
+  translate: -100% 0;
+}
+
+html[data-preview] .st-history {
+  opacity: 0;
+  translate: -50% 8px;
+}
+
+html[data-preview] .st-bar {
+  left: 0;
+}
+
+html[data-studio][data-preview] [data-section] {
+  outline-color: transparent;
+}
+
+@media (min-width: 960px) {
+  html[data-studio][data-preview] .site {
+    max-width: min(var(--st-width, 640px), 100vw - 3rem);
+    translate: 0 calc(var(--st-bar) + 1.5rem);
+  }
+}
+
 /* ── Chrome ──────────────────────────────────────────────────────────── */
 
 .st-chrome {
@@ -1917,7 +1977,7 @@ html[data-studio] [data-section][data-selected] {
   width: var(--st-panel);
   background: var(--st-bg);
   border-right: 1px solid var(--st-hover);
-  animation: st-from-left 420ms var(--ease-drawer) both;
+  animation: st-from-left 420ms var(--ease-drawer) backwards;
 }
 
 .st-chrome[data-closing] .st-panel {
@@ -2297,7 +2357,7 @@ html[data-studio] [data-section][data-selected] {
   color: var(--st-strong);
 }
 
-:is(.st-logo, .st-tool, .st-segment > button, .st-nav-row, .st-card, .st-menu button):focus-visible {
+:is(.st-logo, .st-tool, .st-back, .st-segment > button, .st-nav-row, .st-card, .st-menu button):focus-visible {
   outline: 1.5px solid var(--st-accent);
   outline-offset: -1.5px;
 }
@@ -3158,6 +3218,7 @@ input.st-gv-input {
   height: var(--st-bar);
   padding: 0 12px;
   background: var(--st-bg);
+  transition: left 420ms var(--ease-drawer);
   animation: st-from-top 420ms var(--ease-drawer) both;
 }
 
@@ -3175,8 +3236,42 @@ input.st-gv-input {
 
 /* The device buttons and the width, joined into one filled control. */
 .st-device {
+  position: relative;
   grid-column: 2;
   display: flex;
+}
+
+/* Beside the group without weighing on it: the width stays over the page's middle. */
+.st-play {
+  position: absolute;
+  left: calc(100% + 8px);
+  width: 36px;
+  height: 36px;
+  color: var(--st-strong);
+}
+
+.st-back {
+  display: flex;
+  grid-column: 1;
+  align-items: center;
+  justify-self: start;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px 0 10px;
+  border-radius: 6px;
+  background: var(--st-hover);
+  color: var(--st-strong);
+  animation: st-appear 200ms ease 120ms both;
+}
+
+.st-back svg {
+  color: var(--st-muted);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .st-back:hover {
+    background: var(--st-border);
+  }
 }
 
 .st-device .st-segment {
@@ -3233,6 +3328,10 @@ input.st-gv-input {
   position: relative;
   grid-column: 3;
   justify-self: end;
+}
+
+.st-bar-end[hidden] {
+  display: none;
 }
 
 /* ── Buttons ─────────────────────────────────────────────────────────── */
@@ -3523,7 +3622,7 @@ input.st-gv-input {
   border-radius: 10px;
   background: var(--st-bg);
   box-shadow: var(--st-shadow-xl);
-  animation: st-rise 420ms var(--ease-drawer) 80ms both;
+  animation: st-rise 420ms var(--ease-drawer) 80ms backwards;
 }
 
 .st-chrome[data-closing] .st-history {
@@ -3577,50 +3676,61 @@ input.st-gv-input {
 
 /* ── Tooltips ────────────────────────────────────────────────────────── */
 
-[data-tip] {
-  position: relative;
-}
-
-[data-tip]::after {
-  content: attr(data-tip);
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 50%;
+/* One bubble for all of them, over everything; tips.tsx places it. */
+.st-tip {
+  position: fixed;
   z-index: 90;
-  padding: 3px 7px;
-  border-radius: 6px;
+  max-width: 266px;
+  padding: 6px 12px;
+  border-radius: 4px;
   background: var(--st-tooltip);
   color: #ffffff;
   font-size: 0.75rem;
   line-height: 1.125rem;
   font-weight: 500;
-  white-space: nowrap;
+  text-align: center;
+  text-wrap: pretty;
   pointer-events: none;
-  opacity: 0;
-  scale: 0.97;
-  translate: -50% 0;
-  transform-origin: 50% 0;
-  transition: opacity 125ms var(--ease-out), scale 125ms var(--ease-out);
+  transform-origin: var(--arrow) 0;
+  animation: st-tip-in 125ms var(--ease-out) both;
 }
 
-[data-tip][data-tip-side="top"]::after {
+.st-tip::before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: var(--arrow);
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  border-radius: 2px;
+  background: inherit;
+  rotate: 45deg;
+}
+
+.st-tip[data-side="top"] {
+  transform-origin: var(--arrow) 100%;
+}
+
+.st-tip[data-side="top"]::before {
   top: auto;
-  bottom: calc(100% + 6px);
-  transform-origin: 50% 100%;
+  bottom: -4px;
 }
 
-[data-tip][data-tip-side="right"]::after {
-  top: 50%;
-  left: calc(100% + 8px);
-  translate: 0 -50%;
-  transform-origin: 0 50%;
+.st-tip[data-side="right"] {
+  transform-origin: 0 var(--arrow);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  [data-tip]:hover::after {
-    opacity: 1;
-    scale: 1;
-    transition-delay: 100ms;
+.st-tip[data-side="right"]::before {
+  top: var(--arrow);
+  left: -4px;
+  margin: -5px 0 0;
+}
+
+@keyframes st-tip-in {
+  from {
+    opacity: 0;
+    scale: 0.97;
   }
 }
 

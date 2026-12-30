@@ -97,7 +97,7 @@ export function ContextRow({ pristine, onReset, onClose, children }: ContextRowP
         )}
       </div>
       {children}
-      <button type="button" className="st-tool" data-tip="Close Studio · Esc" data-tip-side="right" aria-label="Close Studio" onClick={onClose}>
+      <button type="button" className="st-tool" data-tip="Close Studio · Esc" aria-label="Close Studio" onClick={onClose}>
         <Icon name="close" />
       </button>
     </div>

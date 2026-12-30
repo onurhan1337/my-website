@@ -161,6 +161,7 @@ export function Layers({ layout, outline, selected, onSelect, onMove, onToggle }
                     type="button"
                     className="st-action"
                     data-tip={hidden ? "Show" : "Hide"}
+                    data-tip-side="right"
                     aria-label={hidden ? `Show ${SECTIONS[key]}` : `Hide ${SECTIONS[key]}`}
                     onClick={() => onToggle(key)}
                   >
