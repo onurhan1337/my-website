@@ -1,0 +1,945 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Show your work: a skill for your coding agent</title>
+<meta name="description" content="Your agent turns an investigation into one page the whole team can read: the answer first, the evidence for it, and what was not tried.">
+<meta property="og:title" content="Show your work">
+<meta property="og:description" content="Your agent turns an investigation into one page the whole team can read: the answer first, the evidence for it, and what was not tried.">
+<meta property="og:image" content="https://skills.onurhan.dev/show-your-work/img/og.jpg">
+<meta property="og:url" content="https://skills.onurhan.dev/show-your-work/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://skills.onurhan.dev/show-your-work/">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='13' height='16' x='1.5' rx='2.5' fill='%231d2615'/%3E%3Crect width='7' height='3' x='4.5' y='3' rx='1' fill='%23bccb96'/%3E%3Cpath d='M4.5 9h7M4.5 12h4.5' stroke='%23bccb96' stroke-width='1.2'/%3E%3C/svg%3E">
+<link rel="preload" href="/fonts/newsreader-latin.7171d5fb.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-sans-latin.e35fad09.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: "Newsreader"; font-weight: 400; font-display: swap; src: url("/fonts/newsreader-latin.7171d5fb.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Instrument Sans"; font-weight: 400 500; font-display: swap; src: url("/fonts/instrument-sans-latin-ext.e2385a01.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Instrument Sans"; font-weight: 400 500; font-display: swap; src: url("/fonts/instrument-sans-latin.e35fad09.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+:root { --ink: #1d2615; --soft: #5d6650; --field: #f2f5ec; --ease: cubic-bezier(.23, 1, .32, 1); --serif: Newsreader, Georgia, serif; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+* { box-sizing: border-box; margin: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body { background: #fff; color: var(--ink); font: 400 16px/1.55 "Instrument Sans", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+img { display: block; width: 100%; height: auto; }
+a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; text-decoration-color: #b3bd9f; }
+a:hover { text-decoration-color: currentColor; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
+.wrap { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+h1, h2 { font-family: var(--serif); font-weight: 400; letter-spacing: -.012em; text-wrap: balance; }
+h1 { font-size: clamp(36px, 4.6vw, 52px); line-height: 1.05; }
+h2 { font-size: 32px; line-height: 1.14; }
+p { text-wrap: pretty; }
+.soft { color: var(--soft); }
+
+header { display: flex; justify-content: space-between; align-items: center; height: 64px; font-size: 15px; }
+header b { font-weight: 500; }
+header i { margin: 0 5px; font-style: normal; }
+
+.cmd { position: relative; overflow: hidden; display: flex; align-items: center; gap: 8px; margin-top: 18px; padding: 5px 5px 5px 14px; border-radius: 10px; background: var(--field); max-width: 500px; }
+.cmd code { flex: 1; min-width: 0; font: 13px/1.5 var(--mono); }
+.cmd span { white-space: nowrap; }
+.cmd button { flex: none; min-width: 72px; height: 34px; border: 0; border-radius: 7px; background: var(--ink); color: #fff; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; transition: transform .16s var(--ease), background-color .15s; }
+.cmd button:hover { background: #3a4a2b; }
+.cmd button:active { transform: scale(.97); }
+/* Copied: the button grows until it fills the field. */
+.done { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: var(--ink); color: #fff; font-size: 14px; font-weight: 500; pointer-events: none; visibility: hidden;
+  clip-path: inset(5px 5px 5px calc(100% - 77px) round 7px); transition: clip-path .26s var(--ease), visibility 0s .26s; }
+.done span { display: flex; align-items: center; gap: 8px; opacity: 0; transform: translateY(6px); white-space: nowrap; transition: opacity .12s, transform .26s var(--ease); }
+.done path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .12s; }
+.copied .done { visibility: visible; clip-path: inset(0 round 10px); transition: clip-path .42s var(--ease), visibility 0s; }
+.copied .done span { opacity: 1; transform: none; transition: opacity .2s .1s, transform .36s .1s var(--ease); }
+.copied .done path { stroke-dashoffset: 0; transition: stroke-dashoffset .3s .2s ease-out; }
+@media (prefers-reduced-motion: reduce) { .done, .done span, .done path, .copied .done, .copied .done span, .copied .done path, .thumb { transition: none; } .swap { animation: none; } }
+
+/* The wall. In the chat, the answer is written straight on it and runs off the edge. Then somebody paints over it and hangs up the report. */
+.wall { position: relative; isolation: isolate; overflow: hidden; background: #adb592 url(img/wall.webp) 50% 0 / cover; }
+.wall header a { text-decoration-color: rgba(29, 38, 21, .4); }
+.wall header i { color: rgba(29, 38, 21, .45); }
+.wall .cmd { background: #fff; }
+.lead { display: grid; grid-template-columns: 1.1fr 1fr; align-items: end; gap: 24px 56px; padding: 56px 0 40px; }
+.lead > * { min-width: 0; }
+.lead p { max-width: 46ch; }
+.as { position: absolute; opacity: 0; pointer-events: none; }
+.bar { position: relative; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; min-height: 48px; }
+.seg { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 99px; background: rgba(29, 38, 21, .14); }
+.seg label { position: relative; display: grid; place-items: center; height: 40px; padding: 0 22px; border-radius: 99px; font-weight: 500; white-space: nowrap; cursor: pointer; }
+.seg i { position: absolute; inset: 4px 50% 4px 4px; border-radius: 99px; background: #fff; box-shadow: 0 1px 3px rgba(40, 50, 25, .3); transition: transform .32s var(--ease); }
+#as-work:checked ~ .bar .seg i { transform: translateX(100%); }
+#as-chat:focus-visible ~ .bar label[for="as-chat"], #as-work:focus-visible ~ .bar label[for="as-work"] { outline: 2px solid var(--ink); outline-offset: 3px; }
+.cap { font-size: 15px; }
+#as-chat:checked ~ .bar .is-work, #as-work:checked ~ .bar .is-chat { display: none; }
+.spot { position: relative; margin-top: 20px; padding-bottom: 56px; }
+/* Where the report can go from here */
+.goes { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 40px; margin: 0; padding: 26px 0 0; list-style: none; font-size: 15px; line-height: 1.5; }
+.goes b { display: block; font-weight: 500; }
+.sheet { position: relative; z-index: 2; border-radius: 16px; overflow: hidden; background: #fff; box-shadow: 0 1px 3px rgba(40, 50, 25, .24), 0 34px 60px -26px rgba(40, 50, 25, .62); }
+.sheet iframe { display: block; width: 100%; height: 580px; border: 0; }
+.chat { position: absolute; z-index: 0; inset: 0; overflow: hidden; font: 13.5px/1.56 var(--mono); overflow-wrap: break-word; }
+.chat > * + * { margin-top: .75em; }
+.chat p, .chat li { text-wrap: wrap; }
+.chat ul, .chat ol { padding-left: 2.4em; }
+.chat h3 { font: inherit; font-weight: 700; }
+.chat .q { width: fit-content; max-width: 88%; margin: 0 0 18px auto; padding: 11px 18px; border-radius: 18px 18px 5px 18px; background: rgba(255, 255, 255, .6); font: 400 16px/1.45 "Instrument Sans", system-ui, sans-serif; }
+#as-chat:checked ~ .spot :is(.sheet, .goes), #as-work:checked ~ .spot .chat { visibility: hidden; }
+.wall.wet .chat { visibility: visible !important; }
+.coat { position: absolute; inset: 0; z-index: 1; background: inherit; pointer-events: none; }
+.wall .lead, .wall header { position: relative; z-index: 3; }
+
+section { min-width: 0; }
+.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 12px 56px; }
+.top .soft { max-width: 46ch; }
+.body code, .say code { font: .88em/1.5 var(--mono); overflow-wrap: anywhere; }
+
+/* The way an order goes, with the findings hanging on it like tags. The one you pick is laid open beside it. */
+.open { padding-top: 96px; }
+.path { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr); gap: 0 56px; margin-top: 40px; }
+.way { padding: 0; list-style: none; }
+.way li { position: relative; padding: 0 0 18px 48px; }
+.way li:last-child { padding-bottom: 0; }
+.way li > i { position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 14px; font-style: normal; font-weight: 500; }
+.way li:not(:last-child)::after { content: ""; position: absolute; top: 37px; bottom: 7px; left: 15px; width: 1px; background: #b3bd9f; }
+.way p { padding-top: 2px; font: 400 19px/1.35 var(--serif); letter-spacing: -.004em; }
+.way div { display: flex; flex-wrap: wrap; gap: 0 8px; }
+.tag { position: relative; margin-top: 13px; padding: 6px 12px 7px 27px; border-radius: 8px; background: var(--field); font-size: 14px; font-weight: 500; line-height: 1.35; cursor: pointer; transition: background-color .2s, color .2s, box-shadow .2s; }
+/* the string it hangs on, and the dot that says how bad it is */
+.tag::after { content: ""; position: absolute; left: 14.5px; bottom: 100%; width: 1px; height: 10px; background: #b3bd9f; }
+.tag::before { content: ""; position: absolute; left: 11px; top: 11.5px; width: 8px; height: 8px; border-radius: 50%; background: #9aa389; }
+.tag.high::before, .lv.high::before { background: #d33a3b; } .tag.medium::before, .lv.medium::before { background: #e8a317; }
+@media (hover: hover) and (pointer: fine) { .tag:hover { background: #e4ead8; } }
+.laid { display: grid; scroll-margin-top: 16px; }
+.finding { grid-area: 1 / 1; display: flex; flex-direction: column; visibility: hidden; padding: 26px 32px 28px; border-radius: 18px; background: #fff; box-shadow: 0 0 0 1px rgba(29, 38, 21, .12), 0 24px 48px -34px rgba(40, 50, 25, .5); scroll-margin: 16px; }
+.finding h3 { margin-top: 8px; font: 400 27px/1.2 var(--serif); letter-spacing: -.01em; text-wrap: balance; }
+.lv { display: flex; align-items: center; gap: 8px; font-size: 14.5px; font-weight: 500; }
+.lv::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #9aa389; }
+.finding dl { display: grid; gap: 15px; margin: 18px 0 20px; }
+.finding dt { margin-bottom: 2px; font-size: 14.5px; color: var(--soft); }
+.finding dd { margin: 0; line-height: 1.5; overflow-wrap: break-word; text-wrap: pretty; }
+.finding code { font: 14px/1.5 var(--mono); overflow-wrap: anywhere; }
+.finding > a { align-self: flex-start; margin-top: auto; font-size: 15px; }
+#f-without-https-staging-shows-no-products:checked ~ .path [for="f-without-https-staging-shows-no-products"], #f-sold-out-looks-like-a-broken-shop:checked ~ .path [for="f-sold-out-looks-like-a-broken-shop"], #f-a-refused-card-blocks-the-next-try:checked ~ .path [for="f-a-refused-card-blocks-the-next-try"], #f-more-is-sold-than-we-have:checked ~ .path [for="f-more-is-sold-than-we-have"], #f-a-long-order-list-slows-checkout:checked ~ .path [for="f-a-long-order-list-slows-checkout"], #f-anyone-can-read-every-order:checked ~ .path [for="f-anyone-can-read-every-order"], #f-not-charged-but-the-money-is-gone:checked ~ .path [for="f-not-charged-but-the-money-is-gone"], #f-one-purchase-charged-twice:checked ~ .path [for="f-one-purchase-charged-twice"], #f-things-added-after-an-error-go-missing:checked ~ .path [for="f-things-added-after-an-error-go-missing"] { background: var(--ink); color: #fff; box-shadow: 0 10px 18px -10px rgba(40, 50, 25, .7); }
+#f-without-https-staging-shows-no-products:focus-visible ~ .path [for="f-without-https-staging-shows-no-products"], #f-sold-out-looks-like-a-broken-shop:focus-visible ~ .path [for="f-sold-out-looks-like-a-broken-shop"], #f-a-refused-card-blocks-the-next-try:focus-visible ~ .path [for="f-a-refused-card-blocks-the-next-try"], #f-more-is-sold-than-we-have:focus-visible ~ .path [for="f-more-is-sold-than-we-have"], #f-a-long-order-list-slows-checkout:focus-visible ~ .path [for="f-a-long-order-list-slows-checkout"], #f-anyone-can-read-every-order:focus-visible ~ .path [for="f-anyone-can-read-every-order"], #f-not-charged-but-the-money-is-gone:focus-visible ~ .path [for="f-not-charged-but-the-money-is-gone"], #f-one-purchase-charged-twice:focus-visible ~ .path [for="f-one-purchase-charged-twice"], #f-things-added-after-an-error-go-missing:focus-visible ~ .path [for="f-things-added-after-an-error-go-missing"] { outline: 2px solid var(--ink); outline-offset: 3px; }
+#f-without-https-staging-shows-no-products:checked ~ .path #o-without-https-staging-shows-no-products, #f-sold-out-looks-like-a-broken-shop:checked ~ .path #o-sold-out-looks-like-a-broken-shop, #f-a-refused-card-blocks-the-next-try:checked ~ .path #o-a-refused-card-blocks-the-next-try, #f-more-is-sold-than-we-have:checked ~ .path #o-more-is-sold-than-we-have, #f-a-long-order-list-slows-checkout:checked ~ .path #o-a-long-order-list-slows-checkout, #f-anyone-can-read-every-order:checked ~ .path #o-anyone-can-read-every-order, #f-not-charged-but-the-money-is-gone:checked ~ .path #o-not-charged-but-the-money-is-gone, #f-one-purchase-charged-twice:checked ~ .path #o-one-purchase-charged-twice, #f-things-added-after-an-error-go-missing:checked ~ .path #o-things-added-after-an-error-go-missing { visibility: visible; }
+
+/* Four ways to know about a glass of tea */
+.sure { padding-top: 96px; }
+.ways { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin: 36px 0 0; padding: 0; list-style: none; }
+.pic { position: relative; display: grid; place-items: center; aspect-ratio: 1.12; border-radius: 14px; overflow: hidden; }
+.pic img { height: 100%; object-fit: cover; }
+.pic.mine2 { background: #cfd6bf; }
+.win { width: 70%; border-radius: 9px; overflow: hidden; background: #fff; box-shadow: 0 1px 2px rgba(40, 50, 25, .25), 0 18px 28px -16px rgba(40, 50, 25, .6); }
+.win b { display: flex; align-items: center; gap: 4px; height: 22px; padding: 0 9px; font: 10.5px/1 var(--mono); color: var(--soft); }
+.win b::before { content: ""; width: 7px; height: 7px; margin-right: 4px; border-radius: 50%; background: #cfd6bf; }
+.win img { aspect-ratio: 1.14; }
+.pic.code { padding: 0 20px; background: #1f2817; color: #dfe7cf; }
+.pic.code code { font: 13px/1.75 var(--mono); white-space: pre; }
+.pic.code i { font-style: normal; color: #a9be7c; }
+.ways > li > b { display: block; margin-top: 16px; font: 400 21px/1.25 var(--serif); letter-spacing: -.008em; }
+.ways p { margin-top: 5px; font-size: 15px; }
+.not { margin-top: 28px; padding-top: 20px; border-top: 1px solid rgba(29, 38, 21, .14); }
+
+/* The check: its own words, on the dark */
+.check { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: 32px 56px; align-items: center; margin-top: 96px; padding: 44px 48px; border-radius: 20px; background: #1f2817; color: #eef3e2; }
+.check p { margin-top: 14px; color: #c3cdb0; }
+.term { overflow-x: auto; padding: 22px 24px; border-radius: 12px; background: #151c0f; font: 13px/1.75 var(--mono); color: #aab694; }
+.term code { font: inherit; display: block; }
+.term span { display: block; white-space: pre-wrap; overflow-wrap: anywhere; }
+.term .cmdl { color: #eef3e2; }
+.term .cut { opacity: .55; }
+.term .hit { margin: 0 -12px; padding: 5px 12px; border-radius: 8px; background: #39461f; color: #f4f8e8; }
+
+/* A chart is text: seven kinds, one at a time, with the lines that made it */
+.text { padding-top: 96px; }
+.kinds { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 32px -12px 0; }
+.kinds label { display: flex; flex-direction: column; gap: 12px; padding: 14px 12px 12px; border-radius: 12px; color: #69725b; font-size: 15px; font-weight: 500; line-height: 1.3; cursor: pointer; transition: color .2s, background-color .2s; }
+.kinds label:hover { color: var(--ink); }
+.kinds svg { width: 32px; height: 22px; }
+.exs { display: grid; margin-top: 18px; }
+.ex { grid-area: 1 / 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 18px; visibility: hidden; }
+.lines { display: flex; flex-direction: column; border-radius: 14px; background: var(--field); font: 13px/1.8 var(--mono); }
+.lines label { padding: 20px 22px 0; color: var(--soft); }
+.lines textarea { flex: 1; display: block; width: 100%; padding: 0 22px 20px; border: 0; border-radius: 0 0 14px 14px; background: none; color: inherit; font: inherit; resize: none; white-space: pre-wrap; overflow-wrap: anywhere; field-sizing: content; }
+.lines textarea:focus-visible { outline: 0; }
+.lines:focus-within { box-shadow: 0 0 0 2px var(--ink); }
+#k-bars:checked ~ .kinds [for="k-bars"], #k-pairs:checked ~ .kinds [for="k-pairs"], #k-split:checked ~ .kinds [for="k-split"], #k-timeline:checked ~ .kinds [for="k-timeline"], #k-dots:checked ~ .kinds [for="k-dots"], #k-squares:checked ~ .kinds [for="k-squares"], #k-tiles:checked ~ .kinds [for="k-tiles"] { background: var(--field); color: var(--ink); }
+#k-bars:focus-visible ~ .kinds [for="k-bars"], #k-pairs:focus-visible ~ .kinds [for="k-pairs"], #k-split:focus-visible ~ .kinds [for="k-split"], #k-timeline:focus-visible ~ .kinds [for="k-timeline"], #k-dots:focus-visible ~ .kinds [for="k-dots"], #k-squares:focus-visible ~ .kinds [for="k-squares"], #k-tiles:focus-visible ~ .kinds [for="k-tiles"] { outline: 2px solid var(--ink); outline-offset: 2px; }
+#k-bars:checked ~ .exs #x-bars, #k-pairs:checked ~ .exs #x-pairs, #k-split:checked ~ .exs #x-split, #k-timeline:checked ~ .exs #x-timeline, #k-dots:checked ~ .exs #x-dots, #k-squares:checked ~ .exs #x-squares, #k-tiles:checked ~ .exs #x-tiles { visibility: visible; }
+/* From the skill's own page, so a chart here looks like a chart there */
+.drawn { --ink:#24262b; --ink2:#5f626a; --line:#e8e9ec; --well:#f6f6f8; --accent:#257de0; --light:#84b9f3; --dark:#1b64be; --quiet:#b3b6bd; --empty:#e1e3e7; --high:#d33a3b; --medium:#e8a317; --page:#fff; --pick:#eff0f3; --edge:#d6d8dd; --soft:#dbe9fb; --under:#b9bcc4; --on-light:#0b0b0b; --on-dark:#fff; --tip:#24262b; color: var(--ink); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+.drawn summary { list-style:none }
+.drawn summary::-webkit-details-marker { display:none }
+.drawn .scroll { overflow-x:auto; margin:0 0 24px }
+.drawn table { border-collapse:collapse; width:100%; font-size:15px; line-height:1.5 }
+.drawn th, .drawn td { text-align:left; vertical-align:top; padding:10px 16px 10px 0; border-bottom:1px solid var(--line) }
+.drawn th:last-child, .drawn td:last-child { padding-right:0 }
+.drawn th { font-weight:500; font-size:14px; color:var(--ink2) }
+.drawn td { font-variant-numeric:tabular-nums }
+.drawn .more { margin:0 0 24px }
+.drawn .more>summary { display:inline-flex; align-items:center; gap:10px; cursor:pointer; color:var(--ink2); font-size:14.5px; padding:6px 8px 6px 3px; border-radius:7px }
+.drawn .more[open]>summary { margin-bottom:10px }
+.drawn figure { margin:0 0 26px }
+.drawn .picture img { display:block; max-width:100%; height:auto; border:1px solid var(--line); border-radius:10px }
+.drawn .picture figcaption { color:var(--ink2); font-size:14px; margin-top:8px }
+.drawn .missing { color:var(--high) }
+.drawn .chart { border:1px solid var(--line); border-radius:12px; padding:20px 22px }
+.drawn .chart figcaption { margin-bottom:18px; line-height:1.4 }
+.drawn .chart figcaption b { display:block }
+.drawn .chart figcaption span { color:var(--ink2); font-size:14px }
+.drawn .chart .more { margin:14px 0 -8px }
+.drawn .chart .scroll { margin-bottom:8px }
+.drawn .bars { display:grid; gap:13px; font-size:14.5px; position:relative }
+.drawn .row, .drawn .limit { display:grid; grid-template-columns:150px minmax(0,1fr); gap:16px; align-items:center }
+.drawn .row>span:first-child { color:var(--ink2); line-height:1.35 }
+.drawn .track { display:flex; align-items:center; gap:9px; min-height:17px; position:relative }
+.drawn .track>i { flex:none; height:12px; width:max(2px,calc((100% - 74px)*var(--w))); background:var(--accent); border-radius:0 4px 4px 0 }
+.drawn .track>.quiet { background:var(--quiet) }
+.drawn .track b { font-variant-numeric:tabular-nums; white-space:nowrap; position:relative; z-index:1; background:var(--page); padding:0 4px; margin:0 -4px }
+.drawn .pair .track { min-height:16px }
+.drawn .pair .track>i { height:9px }
+.drawn .pair .track b { line-height:16px }
+.drawn .pair .quiet+b { font-weight:450; color:var(--ink2) }
+.drawn .track>.stack { display:flex; gap:2px; height:20px; background:none }
+.drawn .stack u { text-decoration:none; font-style:normal; font-size:12.5px; line-height:20px; padding-left:7px; overflow:hidden; min-width:0 }
+.drawn .stack .light { background:var(--light); color:var(--on-light) }
+.drawn .stack .dark { background:var(--dark); color:var(--on-dark); border-radius:0 4px 4px 0 }
+.drawn .has-limit { padding-bottom:28px }
+.drawn .limit { position:absolute; inset:0; align-items:stretch; pointer-events:none }
+.drawn .limit .track { display:block }
+.drawn .limit .track>i { position:absolute; top:-5px; bottom:24px; height:auto; width:0; left:calc((100% - 74px)*var(--at)); background:none; border-left:1.5px dashed var(--ink2); border-radius:0 }
+.drawn .limit em { position:absolute; bottom:0; font-style:normal; font-size:13.5px; line-height:1.3; color:var(--ink2) }
+.drawn .limit .before { left:0; right:calc(100% - (100% - 74px)*var(--at)); text-align:right }
+.drawn .limit .after { left:calc((100% - 74px)*var(--at)); right:0 }
+.drawn .legend { display:flex; flex-wrap:wrap; gap:4px 18px; color:var(--ink2); font-size:14px; margin-bottom:15px }
+.drawn .legend span { display:inline-flex; align-items:center; gap:7px }
+.drawn .legend i, .drawn .squares li i { flex:none; width:10px; height:10px; border-radius:3px }
+.drawn .accent { background:var(--accent) }
+.drawn .light { background:var(--light) }
+.drawn .dark { background:var(--dark) }
+.drawn .quiet { background:var(--quiet) }
+.drawn .empty { background:var(--empty) }
+.drawn .outline { border:1.5px dashed var(--ink2) }
+.drawn .dots { display:grid; grid-template-columns:repeat(auto-fill,12px); gap:7px; max-width:380px; margin-bottom:16px }
+.drawn .dots i { height:12px; border-radius:9px; background:var(--empty) }
+.drawn .dots .on { background:var(--accent) }
+.drawn .dots+.legend { margin-bottom:0 }
+.drawn .squares { display:flex; align-items:flex-end; gap:28px; flex-wrap:wrap }
+.drawn .squares>div { position:relative; width:176px; height:176px; flex:none }
+.drawn .squares>div i { position:absolute; left:0; bottom:0; width:calc(100%*var(--s)); height:calc(100%*var(--s)) }
+.drawn .squares ul { list-style:none; padding:0; margin:0; font-size:14.5px; color:var(--ink2) }
+.drawn .squares li { display:flex; align-items:center; gap:10px }
+.drawn .squares li:last-child { margin:0 }
+.drawn .squares li b { color:var(--ink) }
+.drawn .tiles { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin:24px 0 28px }
+.drawn .tiles.of3 { grid-template-columns:repeat(3,minmax(0,1fr)) }
+@media (max-width:620px) {
+.drawn .tiles.of3 { grid-template-columns:minmax(0,1fr) }
+.drawn .tile { padding:14px 15px }
+}
+.drawn .tile { border:1px solid var(--line); border-radius:12px; padding:16px 18px; display:flex; flex-direction:column; min-width:0 }
+.drawn .tile>span:first-child, .drawn .tile small { color:var(--ink2); font-size:14px; line-height:1.45 }
+.drawn .tile strong { font-size:29px; line-height:1.25; letter-spacing:-.02em; margin:3px 0 10px }
+.drawn .meter { height:8px; border-radius:8px; background:var(--soft); overflow:hidden; margin-bottom:10px }
+.drawn .meter i { display:block; height:100%; background:var(--accent); border-radius:8px }
+.drawn .timeline p { display:flex; justify-content:space-between; gap:16px; margin:0 0 8px; font-size:14.5px; line-height:1.35 }
+.drawn .timeline p b:last-child { text-align:right }
+.drawn .timeline ul { list-style:none; margin:0; padding:0; font-size:14px; line-height:1.35; color:var(--ink2) }
+.drawn .timeline li { position:relative; margin:0; padding:0 0 8px }
+.drawn .timeline li::after { content:""; position:absolute; left:calc(100%*var(--at)); top:3px; bottom:-24px; border-left:1.5px dashed var(--ink); z-index:1 }
+.drawn .timeline li span { display:block }
+.drawn .timeline .after span { margin-left:calc(100%*var(--at) + 8px) }
+.drawn .timeline .before span { margin-right:calc(100% - 100%*var(--at) + 8px); text-align:right }
+.drawn .timeline>div { display:flex; gap:2px }
+.drawn .timeline>div>div { min-width:0 }
+.drawn .timeline i { display:block; height:24px; margin-bottom:8px }
+.drawn .timeline>div>div:first-child i { border-radius:4px 0 0 4px }
+.drawn .timeline>div>div:last-child i { border-radius:0 4px 4px 0 }
+.drawn .timeline span { display:block; padding-right:8px; font-size:14px; line-height:1.35; color:var(--ink2) }
+.drawn .timeline div b { font-size:14.5px }
+.drawn .has-limit:has(.limit em:empty) { padding-bottom:0 }
+.drawn .pointed:is(.track)>i:first-child, .drawn .pointed:not(.track,.dots i) { filter:brightness(1.1); box-shadow:0 0 0 2px var(--page),0 0 0 4px rgb(37 125 224/.35) }
+.drawn .dots .pointed { box-shadow:0 0 0 2px var(--page),0 0 0 3.5px rgb(37 125 224/.45) }
+.drawn b, .drawn strong { font-weight: 620; }
+.drawn summary::-webkit-details-marker { display: none; }
+.drawn .more>summary::before { content:""; flex:none; width:6px; height:6px; border:solid #858890; border-width:0 1.5px 1.5px 0; transform:rotate(-45deg) }
+.drawn .more[open]>summary::before { transform:rotate(45deg) }
+.tip { font-family:system-ui,-apple-system,"Segoe UI",sans-serif; position:fixed; z-index:9; left:0; top:0; max-width:260px; padding:8px 12px; border-radius:10px; background:#24262b; color:#d5d7dc; font-size:13.5px; line-height:1.4; white-space:pre-line; pointer-events:none; opacity:0; transition:opacity .12s ease-out; box-shadow:0 6px 20px rgb(20 22 28/.18) }
+.tip.on { opacity:1 }
+.tip b { display:block; color:#fff; font-size:15px; font-variant-numeric:tabular-nums }
+.drawn figure.chart { height: 100%; margin: 0; } .drawn .tiles { margin: 0; }
+.drawn :is(.track > i, .limit i, .squares i, .meter i, u) { transition: width .4s var(--ease), height .4s var(--ease), left .4s var(--ease), flex .4s var(--ease); }
+
+.tools { padding: 96px 0; }
+.agents { display: grid; grid-template-columns: 1fr 1.35fr; gap: 56px; align-items: stretch; }
+.mine { display: flex; flex-direction: column; justify-content: space-between; gap: 28px; }
+.mine .soft { margin-top: 12px; max-width: 34ch; }
+.pick { position: relative; display: grid; margin: 0 -14px; }
+.pick button { position: relative; display: flex; align-items: center; gap: 14px; height: 50px; padding: 0 14px; border: 0; border-radius: 10px; background: none; color: #69725b; font: inherit; font-weight: 500; text-align: left; cursor: pointer; transition: color .2s; }
+.pick button:hover, .pick button[aria-selected="true"] { color: var(--ink); }
+.pick svg { flex: none; width: 22px; height: 22px; }
+.pick small { margin-left: auto; font-size: 14px; font-weight: 400; color: var(--soft); }
+.thumb { position: absolute; top: 0; left: 0; width: var(--w, 100%); height: var(--h, 50px); border-radius: 10px; background: var(--field); transform: translate(var(--tx, 0), var(--ty, 0)); transition: transform .32s var(--ease); }
+/* The window hangs over a close-up of the wall from the top of the page. */
+.easel { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: 56px 44px; border-radius: 18px; overflow: hidden; background: #adb592; }
+.easel > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 100% 100%; transform: scale(1.9); transform-origin: 96% 34%; }
+.start { position: relative; width: 100%; padding: 22px 24px 24px; border-radius: 14px; background: #fff; box-shadow: 0 1px 3px rgba(40, 50, 25, .16), 0 26px 50px -18px rgba(40, 50, 25, .5); }
+.app { display: flex; align-items: center; gap: 11px; font-weight: 500; }
+.app svg { width: 24px; height: 24px; }
+.start > p { margin-top: 24px; font-size: 15px; }
+.start .cmd { max-width: none; margin-top: 8px; }
+.start code b { font-weight: 400; color: #58701f; }
+.start > .soft { margin-top: 18px; font-size: 14px; }
+.start > .soft code { font: 13px/1.5 var(--mono); }
+.swap { animation: swap .34s var(--ease); }
+@keyframes swap { from { opacity: 0; transform: translateY(5px); } }
+
+.end { margin: 0 12px 12px; border-radius: 20px; background: #1f2817; color: #eef3e2; }
+.end > div { display: flex; flex-direction: column; justify-content: space-between; min-height: 440px; padding: 52px 48px 28px; }
+.end h2 { font-size: clamp(32px, 3.8vw, 44px); line-height: 1.08; max-width: 13ch; }
+.end .cmd { background: #fff; color: var(--ink); }
+.end footer { color: rgba(238, 243, 226, .74); }
+footer { display: flex; flex-wrap: wrap; gap: 6px 24px; font-size: 14px; }
+footer span { margin-right: auto; }
+.end a { text-decoration-color: rgba(238, 243, 226, .4); }
+.end a:focus-visible { outline-color: #eef3e2; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+@media (prefers-reduced-motion: reduce) { .seg i, .tip, .drawn :is(i, u) { transition: none !important; } }
+@media (max-width: 1000px) { .kinds { grid-template-columns: repeat(4, minmax(0, 1fr)); } .path { gap: 0 32px; } .ways { gap: 16px; } .ways > li > b { font-size: 18.5px; } .pic.code { padding: 0 10px; } .pic.code code { font-size: 10.5px; } .win b { height: 18px; } .check { grid-template-columns: minmax(0, 1fr); padding: 44px 36px; } }
+@media (max-width: 760px) {
+  .wrap { padding: 0 18px; }
+  .lead, .agents { grid-template-columns: minmax(0, 1fr); }
+  h2 { font-size: 28px; }
+  .lead { gap: 18px; padding: 24px 0 26px; }
+  .bar { flex-direction: column; align-items: stretch; }
+  .seg label { padding: 0 8px; }
+  .cap { min-height: 46px; text-align: center; text-wrap: balance; font-size: 14.5px; }
+  .spot { margin-top: 14px; padding-bottom: 40px; } .goes { grid-template-columns: minmax(0, 1fr); padding-top: 22px; }
+  .sheet { margin: 0 -6px; } .sheet iframe { height: 540px; }
+  .chat { font-size: 12.5px; } .chat .q { font-size: 15px; margin-bottom: 14px; }
+  .open { padding-top: 80px; } .sure, .text { padding-top: 96px; } .check { margin: 96px -8px 0; padding: 32px 20px; }
+  .path { grid-template-columns: minmax(0, 1fr); gap: 28px; margin-top: 28px; } .way li { padding-left: 44px; }
+  .finding { display: none; visibility: visible; padding: 22px 20px 24px; } .finding h3 { font-size: 24px; }
+  #f-without-https-staging-shows-no-products:checked ~ .path #o-without-https-staging-shows-no-products, #f-sold-out-looks-like-a-broken-shop:checked ~ .path #o-sold-out-looks-like-a-broken-shop, #f-a-refused-card-blocks-the-next-try:checked ~ .path #o-a-refused-card-blocks-the-next-try, #f-more-is-sold-than-we-have:checked ~ .path #o-more-is-sold-than-we-have, #f-a-long-order-list-slows-checkout:checked ~ .path #o-a-long-order-list-slows-checkout, #f-anyone-can-read-every-order:checked ~ .path #o-anyone-can-read-every-order, #f-not-charged-but-the-money-is-gone:checked ~ .path #o-not-charged-but-the-money-is-gone, #f-one-purchase-charged-twice:checked ~ .path #o-one-purchase-charged-twice, #f-things-added-after-an-error-go-missing:checked ~ .path #o-things-added-after-an-error-go-missing { display: flex; }
+  .ways { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 14px; margin-top: 26px; } .ways > li > b { font-size: 18.5px; margin-top: 12px; } .ways p { font-size: 14.5px; } .pic.code { padding: 0 12px; } .pic.code code { font-size: 10.5px; }
+  .term { margin: 0 -8px; padding: 16px; font-size: 12px; } .term .cut { opacity: .55; }
+.term .hit { margin: 0 -8px; padding: 5px 8px; }
+  .kinds { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 22px -10px 0; } .kinds label { flex-direction: row; align-items: center; padding: 11px 10px; } .kinds svg { flex: none; width: 26px; height: 18px; }
+  .ex { display: none; grid-template-columns: minmax(0, 1fr); gap: 12px; } .ex .drawn { order: -1; } .lines label { padding: 14px 16px 0; } .lines textarea { padding: 0 16px 14px; }
+  #k-bars:checked ~ .exs #x-bars, #k-pairs:checked ~ .exs #x-pairs, #k-split:checked ~ .exs #x-split, #k-timeline:checked ~ .exs #x-timeline, #k-dots:checked ~ .exs #x-dots, #k-squares:checked ~ .exs #x-squares, #k-tiles:checked ~ .exs #x-tiles { display: grid; }
+  .drawn .row, .drawn .limit { grid-template-columns:104px minmax(0,1fr) }
+  .tools { padding: 96px 0 88px; } .agents { gap: 28px; }
+  .pick { grid-template-columns: 1fr 1fr; margin: 0 -10px; } .pick button { gap: 10px; padding: 0 10px; font-size: 15px; } .pick small { display: none; }
+  .easel { padding: 28px 14px; } .start { padding: 18px 16px; }
+  .end { margin: 0 8px 8px; }
+  .end > div { padding: 36px 22px 22px; min-height: 400px; } footer span { width: 100%; }
+}
+header a, footer a { display: inline-block; padding: 6px 0; margin: -6px 0; }
+/* Below the tablet width the button goes under the command, so the command is never cut. */
+@media (max-width: 900px) { .agents { grid-template-columns: minmax(0, 1fr); gap: 32px; } .cmd { flex-wrap: wrap; padding: 6px; } .cmd code { flex: 1 0 100%; padding: 5px 8px 2px; } .cmd button { flex: 1; } .done { clip-path: inset(calc(100% - 40px) 6px 6px 6px round 7px); } .copied .done { clip-path: inset(0 round 10px); } }
+@media (max-width: 480px) { .cmd code { font-size: 12.5px; } }
+@media (max-width: 360px) { .cmd code { font-size: 11px; } .start .cmd span { white-space: normal; overflow-wrap: anywhere; } .seg label { font-size: 15px; } }
+</style>
+</head>
+<body>
+<div class="wall" id="wall">
+<div class="wrap">
+  <header><span><a href="../">Skills</a> <i aria-hidden="true">/</i> <b>Show your work</b></span><a href="https://github.com/onurhan1337/skills/tree/main/skills/show-your-work">GitHub</a></header>
+  <section class="lead">
+    <h1>Your team deserves a better report.</h1>
+    <div>
+      <p>A skill for your coding agent. After an investigation it writes one page the whole team can read, instead of an answer that scrolls away.</p>
+      <div class="cmd"><code>npx skills add <span>onurhan1337/skills@show-your-work</span></code><button type="button" data-copy>Copy</button><div class="done" aria-hidden="true"><span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M3 8.5l3.2 3.2L13 4.8"/></svg>Copied</span></div></div>
+    </div>
+  </section>
+  <section aria-label="The same findings, two ways">
+    <input class="as" type="radio" name="as" id="as-chat" autocomplete="off"><input class="as" type="radio" name="as" id="as-work" autocomplete="off" checked>
+    <div class="bar">
+      <div class="seg"><i aria-hidden="true"></i><label for="as-chat">In the chat</label><label for="as-work">Show your work</label></div>
+      <p class="cap is-chat">An illustration: the same nine findings as a chat answer.</p>
+      <p class="cap is-work">A real report on a made-up shop. Click around, or <a href="demo/">open it alone</a>.</p>
+    </div>
+    <div class="spot" id="spot">
+      <div class="chat" id="chat">
+<p class="q">Next week a TV programme will mention us. Find out what happens at checkout when the connection is bad or many people buy at once, and write it up so the whole team can read it.</p>
+<p>I've completed a comprehensive analysis of the checkout flow under degraded network conditions and concurrent load. Overall the implementation is reasonably robust, but I identified 9 issues of varying severity (4 High, 4 Medium, 1 Low) that you may want to address before the broadcast. Let me walk you through everything I found.</p>
+<h3>### F1: Non-idempotent order creation (High)</h3>
+<p>`POST /api/orders` isn't idempotent on `main`, so a client retry after the 8000 ms `AbortController` timeout (see F2) creates a duplicate order and a duplicate charge. Chrome also transparently re-sends the POST when a reused keep-alive connection is reset before a response arrives, so in scenario S4 a single submit resulted in 2-3 `createOrder()` invocations. On `staging` this is mitigated by the `pending` map (`server.mjs:24`, `:39`), except across page reloads and server restarts, since the key is only held in memory (see also F5 and F6).</p>
+<h3>### F2: Misleading error state on timeout (High)</h3>
+<p>The `catch` block at `public/shop.js:53-54` is shared by all failure modes (abort, network error, non-2xx), so the UI renders "You have not been charged" even when `payWithBank()` has already resolved and the order has been persisted. Reproduced 15/15 for response latency above `TIMEOUT_MS`. This is also a contributing factor to F1 and F7.</p>
+<h3>### F3: TOCTOU race between stock check and decrement (High)</h3>
+<p>Stock is validated at `server.mjs:48` but only decremented at `:55`, after `await payWithBank()` at `:52` has yielded to the event loop. With n=10 concurrent requests for `honey` (stock 3) all 10 return 201 and stock ends at -7; for `oil` it's 40/40 with stock 25 (ends at -15). The window is roughly equal to bank latency (~1200 ms), so the impact should scale with it. Reserving stock before the await would likely resolve this (10 → 3 in a patched copy).</p>
+<h3>### F4: Unauthenticated access to `GET /api/orders` (High)</h3>
+<p>`server.mjs:70` returns the full `orders` array including `email`, `items`, `total` and `createdAt` without any authentication. Strictly speaking this is out of scope, but I noticed it while verifying F1, so I'm flagging it here for completeness.</p>
+<h3>### F5: Idempotency key is never released on failure (Medium, `staging` only)</h3>
+<p>The key is registered at `:41`, before validation, but its promise is only resolved at `:60`, so the early returns at `:42`, `:47`, `:48` and `:53` leave it pending indefinitely. Any subsequent submit with the same key awaits a promise that never settles and hits the client timeout. This is a regression vs. `main`. Related to F1 and F7.</p>
+<h3>### F6: Key and basket can diverge (Medium, `staging` only)</h3>
+<p>`createOrder()` compares only `key`, not `items`, and the key is only rotated on success (`public/shop.js:49`), so a basket modified after a timeout (F2) is acknowledged with the previous order's id. The added items are silently dropped.</p>
+<h3>### F7: Server error reason is discarded (Medium)</h3>
+<p>The 409 and 402 responses carry a descriptive `error` field, but `public/shop.js:47` rethrows it into the shared `catch` (see F2), so users can't distinguish sold-out items from a declined card. In combination with F5, subsequent attempts on `staging` also incur the full 8000 ms.</p>
+<h3>### F8: `crypto.randomUUID` is undefined in insecure contexts (Medium, `staging` only)</h3>
+<p>`public/shop.js:5` throws a `TypeError` as soon as the script loads over plain HTTP, so `load()` is never invoked and no products render. This doesn't reproduce on `localhost`, which browsers treat as a secure context.</p>
+<h3>### F9: O(n) synchronous write per order (Low)</h3>
+<p>`write("orders.json", orders)` at `:58` serialises the entire array on every order and blocks the event loop. With 10,000 existing orders and 1000 concurrent requests, max latency was in the 6-9 s range, which may exceed `TIMEOUT_MS` (F2).</p>
+<h3>### Recommendations</h3>
+<p>I'd suggest addressing F5 and F3 first, then F2/F7, then F4, and verifying F8 before promoting `staging`. F1 should then be largely resolved, apart from the reload and restart cases. Note that I did not test against production, the real payment provider, Safari or Firefox. Let me know if you'd like me to open a PR for any of these!</p>
+      </div>
+      <div class="sheet" id="sheet"><iframe src="demo/" title="The report: what happens at checkout when Bakkal, a made-up shop, is on TV"></iframe></div>
+      <ul class="goes" id="goes"><li><b>One file</b>Open it, send it or print it.</li><li><b>A shared document</b>If you ask for it: the same pages as tabs in a Claude artifact, Notion or a wiki.</li><li><b>Plain text for another agent</b>“Copy for an agent” copies all of it. No link, no login.</li></ul>
+    </div>
+  </section>
+</div>
+</div>
+<main>
+<div class="wrap">
+  <section class="open">
+    <div class="top"><h2>It shows where things go wrong</h2><p class="soft">The way an order goes at Bakkal, from the report above. Each finding hangs on the step where it happens. Open one.</p></div>
+    <div role="group" aria-label="Findings, by the step where they happen">
+      <input class="as" type="radio" name="tag" id="f-without-https-staging-shows-no-products" autocomplete="off"><input class="as" type="radio" name="tag" id="f-sold-out-looks-like-a-broken-shop" autocomplete="off"><input class="as" type="radio" name="tag" id="f-a-refused-card-blocks-the-next-try" autocomplete="off"><input class="as" type="radio" name="tag" id="f-more-is-sold-than-we-have" autocomplete="off" checked><input class="as" type="radio" name="tag" id="f-a-long-order-list-slows-checkout" autocomplete="off"><input class="as" type="radio" name="tag" id="f-anyone-can-read-every-order" autocomplete="off"><input class="as" type="radio" name="tag" id="f-not-charged-but-the-money-is-gone" autocomplete="off"><input class="as" type="radio" name="tag" id="f-one-purchase-charged-twice" autocomplete="off"><input class="as" type="radio" name="tag" id="f-things-added-after-an-error-go-missing" autocomplete="off">
+      <div class="path">
+      <ol class="way"><li><i aria-hidden="true">1</i><p>The customer opens the shop and sees the products.</p><div><label class="tag medium" for="f-without-https-staging-shows-no-products">Without https, staging shows no products<span class="sr">, Medium</span></label></div></li><li><i aria-hidden="true">2</i><p>They fill the basket, type email and card, and press Pay.</p></li><li><i aria-hidden="true">3</i><p>The shop looks whether there is enough in stock.</p><div><label class="tag medium" for="f-sold-out-looks-like-a-broken-shop">Sold out looks like a broken shop<span class="sr">, Medium</span></label></div></li><li><i aria-hidden="true">4</i><p>The bank takes the money. Here that takes 1.2 seconds.</p><div><label class="tag medium" for="f-a-refused-card-blocks-the-next-try">A refused card blocks the next try<span class="sr">, Medium</span></label></div></li><li><i aria-hidden="true">5</i><p>The shop counts the stock down and saves the order.</p><div><label class="tag high" for="f-more-is-sold-than-we-have">More is sold than we have<span class="sr">, High</span></label><label class="tag low" for="f-a-long-order-list-slows-checkout">A long order list slows checkout<span class="sr">, Low</span></label><label class="tag high" for="f-anyone-can-read-every-order">Anyone can read every order<span class="sr">, High</span></label></div></li><li><i aria-hidden="true">6</i><p>The answer travels back to the phone.</p><div><label class="tag high" for="f-not-charged-but-the-money-is-gone">“Not charged”, but the money is gone<span class="sr">, High</span></label></div></li><li><i aria-hidden="true">7</i><p>If no answer came, the customer tries again.</p><div><label class="tag high" for="f-one-purchase-charged-twice">One purchase, charged twice<span class="sr">, High</span></label><label class="tag medium" for="f-things-added-after-an-error-go-missing">Things added after an error go missing<span class="sr">, Medium</span></label></div></li></ol>
+      <div class="laid" id="laid">
+        <article class="finding" id="o-without-https-staging-shows-no-products">
+          <p class="lv medium">Medium</p>
+          <h3>Without https, staging shows no products</h3>
+          <dl><div><dt>What happens?</dt><dd>Opened over plain http, the new version shows the headline and nothing else. Nobody can buy.</dd></div><div><dt>How do you know?</dt><dd>A copy of staging, opened under a made-up web address without https. The browser's error: <code>crypto.randomUUID is not a function</code>. The staging shop itself never shows this, because browsers trust <code>localhost</code> like https.</dd></div><div><dt>What do we do?</dt><dd>Open the live shop with <code>http://</code> in front. If it does not switch to <code>https://</code> by itself, make it do so before the new version goes live.</dd></div><div><dt>When is it fixed?</dt><dd>The <code>http://</code> address leads to the <code>https://</code> one, and the products are there.</dd></div></dl>
+          <a href="demo/#without-https-staging-shows-no-products">The rest, with the lines in the code</a>
+        </article>
+        <article class="finding" id="o-sold-out-looks-like-a-broken-shop">
+          <p class="lv medium">Medium</p>
+          <h3>Sold out looks like a broken shop</h3>
+          <dl><div><dt>What happens?</dt><dd>Something in the basket is sold out. The page says “Something went wrong. Please try again.” Trying again never helps, and nothing can be taken out of the basket. Only a reload empties it.</dd></div><div><dt>How do you know?</dt><dd>Seen on copies of both. On staging I asked the server directly: it does give the reason, and the page throws it away.</dd></div><div><dt>What do we do?</dt><dd>Show the server's own words. Mark sold-out products, and let people take things out of the basket.</dd></div><div><dt>When is it fixed?</dt><dd>The customer reads which product is sold out and can buy the rest.</dd></div></dl>
+          <a href="demo/#sold-out-looks-like-a-broken-shop">The rest, with the lines in the code</a>
+        </article>
+        <article class="finding" id="o-a-refused-card-blocks-the-next-try">
+          <p class="lv medium">Medium</p>
+          <h3>A refused card blocks the next try</h3>
+          <dl><div><dt>What happens?</dt><dd>The bank refuses a card. The customer types another one, waits 8 seconds, and reads “Something went wrong”. It stays like that until they reload the page.</dd></div><div><dt>How do you know?</dt><dd>Seen on staging, in every run. A copy did the same after “sold out”. After a reload, the good card worked.</dd></div><div><dt>What do we do?</dt><dd>Forget the key when a try ended without an order. I tried this in a copy: the second card went through.</dd></div><div><dt>When is it fixed?</dt><dd>After a refused card, a good card gives an order without a reload.</dd></div></dl>
+          <a href="demo/#a-refused-card-blocks-the-next-try">The rest, with the lines in the code</a>
+        </article>
+        <article class="finding" id="o-more-is-sold-than-we-have">
+          <p class="lv high">High</p>
+          <h3>More is sold than we have</h3>
+          <dl><div><dt>What happens?</dt><dd>Ten people buy honey in the same second. There are three jars. All ten are charged and get an order number, and seven of them will get no honey.</dd></div><div><dt>How do you know?</dt><dd>On staging, once with honey and once with olive oil: 40 bottles sold, 25 in stock. Then honey on copies of both versions, three times each, always 10 sold.</dd></div><div><dt>What do we do?</dt><dd>Take the jar off the shelf before asking the bank, and put it back if the card is refused. I tried this in a copy: 3 sold and 7 told no, and for the oil 25 sold and 15 told no.</dd></div><div><dt>When is it fixed?</dt><dd>Ten buyers at once for three jars give three orders, and the stock ends at 0.</dd></div></dl>
+          <a href="demo/#more-is-sold-than-we-have">The rest, with the lines in the code</a>
+        </article>
+        <article class="finding" id="o-a-long-order-list-slows-checkout">
+          <p class="lv low">Low</p>
+          <h3>A long order list slows checkout</h3>
+          <dl><div><dt>What happens?</dt><dd>With 10,000 old orders in the shop and 1,000 purchases in the same second, the last customers wait up to 9 seconds. The page gives up after 8.</dd></div><div><dt>How do you know?</dt><dd>Copies on my computer, where buyers and shop share one machine. Four tries with 1,000 buyers and the long list: 6 to 9 seconds. With 2,000 buyers it was up to 22.</dd></div><div><dt>What do we do?</dt><dd>Count the live orders. If there are fewer than a few thousand, leave this until after the programme. Then add each order to the end of the file instead of writing the whole list again.</dd></div><div><dt>When is it fixed?</dt><dd>1,000 purchases at once with 10,000 old orders are all answered within 3 seconds.</dd></div></dl>
+          <a href="demo/#a-long-order-list-slows-checkout">The rest, with the lines in the code</a>
+        </article>
+        <article class="finding" id="o-anyone-can-read-every-order">
+          <p class="lv high">High</p>
+          <h3>Anyone can read every order</h3>
+          <dl><div><dt>What happens?</dt><dd>Whoever opens the address <code>/api/orders</code> sees all orders: email, what was bought, the total and when. No login. Card numbers are not in it.</dd></div><div><dt>How do you know?</dt><dd>Seen on staging, with my own test orders, and on a copy of the live version. I did not open it on the live shop.</dd></div><div><dt>What do we do?</dt><dd>Close it, or ask for a login. The shop's page does not use it. Ask first whether whoever packs the orders does.</dd></div><div><dt>When is it fixed?</dt><dd>Opening the address without logging in shows no orders.</dd></div></dl>
+          <a href="demo/#anyone-can-read-every-order">The rest, with the lines in the code</a>
+        </article>
+        <article class="finding" id="o-not-charged-but-the-money-is-gone">
+          <p class="lv high">High</p>
+          <h3>“Not charged”, but the money is gone</h3>
+          <dl><div><dt>What happens?</dt><dd>The bank has taken the money and the order is in the shop. The page says: “You have not been charged. Please try again.”</dd></div><div><dt>How do you know?</dt><dd>On staging, all 15 times that the answer came later than 8 seconds. When the line broke before the order left the phone, the same text was true.</dd></div><div><dt>What do we do?</dt><dd>When no answer came, say so: “We did not hear back. Your order may have gone through.” Then let the page ask the server what became of the order, and show its number. Say “not charged” only when the server said it.</dd></div><div><dt>When is it fixed?</dt><dd>After a late answer the page shows the order number, or says it does not know yet.</dd></div></dl>
+          <a href="demo/#not-charged-but-the-money-is-gone">The rest, with the lines in the code</a>
+        </article>
+        <article class="finding" id="o-one-purchase-charged-twice">
+          <p class="lv high">High</p>
+          <h3>One purchase, charged twice</h3>
+          <dl><div><dt>What happens?</dt><dd>The answer gets lost on the way back. The customer reads “You have not been charged”, presses Pay again, and is charged again. If the connection breaks, it can even happen with a single press.</dd></div><div><dt>How do you know?</dt><dd>Tried in Chrome, on a line I could slow down and cut. Every case was run two or three times, with the same counts. The live version ran on my computer. Staging is the real one, except for the slow bank and the restart, which ran on a copy.</dd></div><div><dt>What do we do?</dt><dd>Put staging's fix live. Then let the browser remember the key through a reload, and save it on disk with the order.</dd></div><div><dt>When is it fixed?</dt><dd>Each case in the chart gives one order and one charge.</dd></div></dl>
+          <a href="demo/#one-purchase-charged-twice">The rest, with the lines in the code</a>
+        </article>
+        <article class="finding" id="o-things-added-after-an-error-go-missing">
+          <p class="lv medium">Medium</p>
+          <h3>Things added after an error go missing</h3>
+          <dl><div><dt>What happens?</dt><dd>The customer pays for mint and hears nothing back. They add tea and pay again. The page says “Thank you”, but the tea is in no order. It was not charged either.</dd></div><div><dt>How do you know?</dt><dd>Seen on staging, three times.</dd></div><div><dt>What do we do?</dt><dd>Once the page asks what became of the first order, this goes away: the customer sees that the mint is paid and buys the tea on its own. Until then, let the server refuse a known key with a different basket.</dd></div><div><dt>When is it fixed?</dt><dd>What the customer saw in the basket is what the order holds.</dd></div></dl>
+          <a href="demo/#things-added-after-an-error-go-missing">The rest, with the lines in the code</a>
+        </article>
+      </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sure">
+    <div class="top"><h2>How sure is it?</h2><p class="soft">There are four ways to know about a glass of tea. The report says which one it used, every time.</p></div>
+    <ol class="ways">
+      <li><div class="pic"><img src="img/tea.webp" width="520" height="520" loading="lazy" alt="A photo of a glass of tea on a marble table"></div><b>Seen in the real place</b><p class="soft">“On staging, all 15 times that the answer came later than 8 seconds.”</p></li>
+      <li><div class="pic mine2"><div class="win"><b>localhost</b><img src="img/tea.webp" width="520" height="520" loading="lazy" alt="The same glass of tea in a small window on a computer"></div></div><b>Seen on my machine</b><p class="soft">“Copies on my computer, where buyers and shop share one machine.”</p></li>
+      <li><div class="pic"><img src="img/tea-oil.webp" width="520" height="520" loading="lazy" alt="An oil painting of the glass of tea"></div><b>Seen in an imitation</b><p class="soft">“The bank is a stand-in in all three. It waits 1.2 seconds and moves no money.”</p></li>
+      <li><div class="pic code" role="img" aria-label="A line of code that describes the tea"><code>{
+  <i>id</i>: "tea",
+  <i>name</i>: "Black tea
+        from Rize",
+  <i>price</i>: 240,
+}</code></div><b>Only read in the code</b><p class="soft">“Not tried. In the code the server uses its own price.”</p></li>
+    </ol>
+    <p class="not">And when it does not know, it says so: “How long the real bank takes on a busy evening, I do not know.”</p>
+  </section>
+
+  <section class="check">
+    <div>
+      <h2>It checks which code really ran</h2>
+      <p>Bakkal was tested on staging. Check its report against main, the code on disk, and it asks which one ran, names the change nobody read, and stops at a line that is not there.</p>
+      <p>Against staging, all 42 references are in place.</p>
+    </div>
+    <div class="term" tabindex="0" role="region" aria-label="What the checker printed, cut to the lines that matter"><code>
+<span class="cmdl">$ node check.mjs report.md --quiet --repo shop@origin/main</span>
+<span class="cut">…</span>
+<span class="hit">shop: 2 of the 3 files the report names differ on origin/staging (shop.js, server.mjs). Which branch runs where you tested?</span>
+<span>shop: 1 commit on origin/staging that you did not read touch the same folders. Latest: 6215c54 Checkout: a second try with the same basket does not charge again</span>
+<span>&nbsp;</span>
+<span>Must fix</span>
+<span>&nbsp; line 465: `:27-59` points past the end of public/shop.js (58 lines)</span>
+<span>&nbsp;</span>
+<span>42 file references, 16 pages, 1 to fix, 7 to look at.</span></code></div>
+  </section>
+
+  <section class="text">
+    <div class="top"><h2>A chart is a few lines of text</h2><p class="soft">An agent reads the numbers. People see them drawn, and can point at any part to ask what it is. <span id="change" hidden>Change a number to draw it again.</span> The first is from the report, the others are examples.</p></div>
+    <div role="group" aria-label="Seven kinds of chart">
+      <input class="as" type="radio" name="kind" id="k-bars" autocomplete="off" checked><input class="as" type="radio" name="kind" id="k-pairs" autocomplete="off"><input class="as" type="radio" name="kind" id="k-split" autocomplete="off"><input class="as" type="radio" name="kind" id="k-timeline" autocomplete="off"><input class="as" type="radio" name="kind" id="k-dots" autocomplete="off"><input class="as" type="radio" name="kind" id="k-squares" autocomplete="off"><input class="as" type="radio" name="kind" id="k-tiles" autocomplete="off">
+      <div class="kinds"><label for="k-bars"><svg viewBox="0 0 32 22" fill="currentColor" aria-hidden="true"><g opacity="0.38"><rect x="0" y="2" width="11" height="4" rx="1"/><rect x="0" y="9" width="20" height="4" rx="1"/></g><rect x="0" y="16" width="32" height="4" rx="1"/></svg>Side by side</label><label for="k-pairs"><svg viewBox="0 0 32 22" fill="currentColor" aria-hidden="true"><g opacity="0.38"><rect x="0" y="1" width="10" height="3.4" rx="1"/><rect x="0" y="13" width="6" height="3.4" rx="1"/></g><rect x="0" y="5.6" width="30" height="3.4" rx="1"/><rect x="0" y="17.6" width="15" height="3.4" rx="1"/></svg>Before and after</label><label for="k-split"><svg viewBox="0 0 32 22" fill="currentColor" aria-hidden="true"><g opacity="0.38"><rect x="0" y="3" width="8" height="6" rx="1"/><rect x="0" y="13" width="13" height="6" rx="1"/></g><rect x="9.5" y="3" width="12" height="6" rx="1"/><rect x="14.5" y="13" width="17.5" height="6" rx="1"/></svg>Two parts of a whole</label><label for="k-timeline"><svg viewBox="0 0 32 22" fill="currentColor" aria-hidden="true"><rect x="0" y="3" width="1.6" height="16" rx="0.6"/><rect x="30.4" y="3" width="1.6" height="16" rx="0.6"/><rect x="3.4" y="7" width="17" height="8" rx="1"/><g opacity="0.38"><rect x="22" y="7" width="6.6" height="8" rx="1"/></g></svg>Between two moments</label><label for="k-dots"><svg viewBox="0 0 32 22" fill="currentColor" aria-hidden="true"><circle cx="2.4" cy="4.4" r="2.2"/><circle cx="9" cy="4.4" r="2.2"/><circle cx="15.6" cy="4.4" r="2.2"/><circle cx="22.199999999999996" cy="4.4" r="2.2"/><circle cx="28.799999999999997" cy="4.4" r="2.2" opacity=".3"/><circle cx="2.4" cy="11" r="2.2" opacity=".3"/><circle cx="9" cy="11" r="2.2" opacity=".3"/><circle cx="15.6" cy="11" r="2.2" opacity=".3"/><circle cx="22.199999999999996" cy="11" r="2.2" opacity=".3"/><circle cx="28.799999999999997" cy="11" r="2.2" opacity=".3"/><circle cx="2.4" cy="17.6" r="2.2" opacity=".3"/><circle cx="9" cy="17.6" r="2.2" opacity=".3"/><circle cx="15.6" cy="17.6" r="2.2" opacity=".3"/><circle cx="22.199999999999996" cy="17.6" r="2.2" opacity=".3"/><circle cx="28.799999999999997" cy="17.6" r="2.2" opacity=".3"/></svg>So many of so many</label><label for="k-squares"><svg viewBox="0 0 32 22" fill="currentColor" aria-hidden="true"><g opacity="0.26"><rect x="0" y="1" width="20" height="20" rx="1.5"/></g><g opacity="0.45"><rect x="0" y="9.5" width="11.5" height="11.5" rx="1"/></g><rect x="0" y="16.5" width="4.5" height="4.5" rx="0.8"/></svg>Too far apart for bars</label><label for="k-tiles"><svg viewBox="0 0 32 22" fill="currentColor" aria-hidden="true"><g opacity="0.26"><rect x="0" y="2" width="14.5" height="18" rx="3"/><rect x="17.5" y="2" width="14.5" height="18" rx="3"/></g><rect x="3" y="6.5" width="6" height="3.2" rx="1"/><rect x="20.5" y="6.5" width="8" height="3.2" rx="1"/><rect x="20.5" y="14" width="8" height="2" rx="1"/></svg>Key figures</label></div>
+      <div class="exs">
+        <div class="ex" id="x-bars" data-kind="bars">
+          <div class="lines"><label for="t-bars">```chart bars</label><textarea id="t-bars" rows="6" spellcheck="false" autocapitalize="off" autocomplete="off" readonly>title: The closer together people buy, the more jars we sell that we do not have
+note: Jars of honey sold to ten buyers
+limit: 3 | 3 jars in stock
+All ten at once | 10 | *
+One every 0.3 seconds | 6
+One every 1.5 seconds | 3</textarea></div>
+          <div class="drawn"><figure class="chart"><figcaption><b>The closer together people buy, the more jars we sell that we do not have</b><span>Jars of honey sold to ten buyers</span></figcaption><div class="bars has-limit"><div class="row"><span>All ten at once</span><span class="track" title="All ten at once
+10"><i class="" style="--w:1.0000"></i><b>10</b></span></div><div class="row"><span>One every 0.3 seconds</span><span class="track" title="One every 0.3 seconds
+6"><i class="quiet" style="--w:0.6000"></i><b>6</b></span></div><div class="row"><span>One every 1.5 seconds</span><span class="track" title="One every 1.5 seconds
+3"><i class="quiet" style="--w:0.3000"></i><b>3</b></span></div><div class="limit"><span></span><span class="track"><i style="--at:0.3000"></i><em class="after" style="--at:0.3000">3 jars in stock</em></span></div></div><details class="more"><summary>Show the numbers</summary><div class="scroll" tabindex="0"><table><thead><tr><th scope="col"></th><th scope="col"></th></tr></thead><tbody><tr><td>All ten at once</td><td>10</td></tr><tr><td>One every 0.3 seconds</td><td>6</td></tr><tr><td>One every 1.5 seconds</td><td>3</td></tr></tbody></table></div></details></figure></div>
+        </div>
+        <div class="ex" id="x-pairs" data-kind="pairs">
+          <div class="lines"><label for="t-pairs">```chart pairs</label><textarea id="t-pairs" rows="5" spellcheck="false" autocapitalize="off" autocomplete="off" readonly>title: The chat bubble costs most on the slowest phones
+note: Until the page can be tapped, in seconds
+series: Without | With the bubble
+Old phone | 3.1 | 9.4
+New phone | 0.8 | 1.7</textarea></div>
+          <div class="drawn"><figure class="chart"><figcaption><b>The chat bubble costs most on the slowest phones</b><span>Until the page can be tapped, in seconds</span></figcaption><div class="legend"><span><i class="quiet"></i>Without</span><span><i class="accent"></i>With the bubble</span></div><div class="bars"><div class="row pair"><span>Old phone</span><span><span class="track" title="Old phone, Without
+3.1"><i class="quiet" style="--w:0.3298"></i><b>3.1</b></span><span class="track" title="Old phone, With the bubble
+9.4 (×3)"><i class="" style="--w:1.0000"></i><b>9.4</b></span></span></div><div class="row pair"><span>New phone</span><span><span class="track" title="New phone, Without
+0.8"><i class="quiet" style="--w:0.0851"></i><b>0.8</b></span><span class="track" title="New phone, With the bubble
+1.7 (×2.1)"><i class="" style="--w:0.1809"></i><b>1.7</b></span></span></div></div><details class="more"><summary>Show the numbers</summary><div class="scroll" tabindex="0"><table><thead><tr><th scope="col"></th><th scope="col">Without</th><th scope="col">With the bubble</th></tr></thead><tbody><tr><td>Old phone</td><td>3.1</td><td>9.4</td></tr><tr><td>New phone</td><td>0.8</td><td>1.7</td></tr></tbody></table></div></details></figure></div>
+        </div>
+        <div class="ex" id="x-split" data-kind="split">
+          <div class="lines"><label for="t-split">```chart split</label><textarea id="t-split" rows="5" spellcheck="false" autocapitalize="off" autocomplete="off" readonly>title: Most of the wait is the bank, not us
+note: Seconds
+series: Our server | The bank
+Card | 1 | 4
+Bank transfer | 2 | 11 | 14</textarea></div>
+          <div class="drawn"><figure class="chart"><figcaption><b>Most of the wait is the bank, not us</b><span>Seconds</span></figcaption><div class="legend"><span><i class="light"></i>Our server</span><span><i class="dark"></i>The bank</span></div><div class="bars"><div class="row"><span>Card</span><span class="track"><i class="stack" style="--w:0.3571"><u class="light" style="flex:1" title="Card, Our server
+1 (20%)">1</u><u class="dark" style="flex:4" title="Card, The bank
+4 (80%)">4</u></i><b>5</b></span></div><div class="row"><span>Bank transfer</span><span class="track"><i class="stack" style="--w:1.0000"><u class="light" style="flex:2" title="Bank transfer, Our server
+2 (14%)">2</u><u class="dark" style="flex:11" title="Bank transfer, The bank
+11 (79%)">11</u></i><b>14</b></span></div></div><details class="more"><summary>Show the numbers</summary><div class="scroll" tabindex="0"><table><thead><tr><th scope="col"></th><th scope="col">Our server</th><th scope="col">The bank</th></tr></thead><tbody><tr><td>Card</td><td>1</td><td>4</td></tr><tr><td>Bank transfer</td><td>2</td><td>11</td></tr></tbody></table></div></details></figure></div>
+        </div>
+        <div class="ex" id="x-timeline" data-kind="timeline">
+          <div class="lines"><label for="t-timeline">```chart timeline</label><textarea id="t-timeline" rows="7" spellcheck="false" autocapitalize="off" autocomplete="off" readonly>title: For twelve seconds the order is paid for and nowhere to be seen
+note: One order on a slow evening
+from: Card charged
+to: Order in the shop
+mark: 4 s | Someone else buys the last one
+Waiting for the bank to confirm | 9 s
+Writing the order | 3 s</textarea></div>
+          <div class="drawn"><figure class="chart"><figcaption><b>For twelve seconds the order is paid for and nowhere to be seen</b><span>One order on a slow evening</span></figcaption><div class="timeline"><p><b>Card charged</b><b>Order in the shop</b></p><ul><li class="after" style="--at:0.3333"><span>Someone else buys the last one <b>4 s</b></span></li></ul><div><div style="flex:0.7500"><i class="light" title="Waiting for the bank to confirm
+9 s (75%)"></i><span>Waiting for the bank to confirm</span><b>9 s</b></div><div style="flex:0.2500"><i class="dark" title="Writing the order
+3 s (25%)"></i><span>Writing the order</span><b>3 s</b></div></div></div><details class="more"><summary>Show the numbers</summary><div class="scroll" tabindex="0"><table><thead><tr><th scope="col"></th><th scope="col"></th></tr></thead><tbody><tr><td>Waiting for the bank to confirm</td><td>9 s</td></tr><tr><td>Writing the order</td><td>3 s</td></tr></tbody></table></div></details></figure></div>
+        </div>
+        <div class="ex" id="x-dots" data-kind="dots">
+          <div class="lines"><label for="t-dots">```chart dots</label><textarea id="t-dots" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off" readonly>title: 11 of 40 paid orders looked failed
+series: Said it failed | Said it went through
+11 | 40</textarea></div>
+          <div class="drawn"><figure class="chart"><figcaption><b>11 of 40 paid orders looked failed</b></figcaption><div class="dots" role="img" aria-label="11 / 40"><i class="on" title="Said it failed
+11 / 40 (28%)"></i><i class="on" title="Said it failed
+11 / 40 (28%)"></i><i class="on" title="Said it failed
+11 / 40 (28%)"></i><i class="on" title="Said it failed
+11 / 40 (28%)"></i><i class="on" title="Said it failed
+11 / 40 (28%)"></i><i class="on" title="Said it failed
+11 / 40 (28%)"></i><i class="on" title="Said it failed
+11 / 40 (28%)"></i><i class="on" title="Said it failed
+11 / 40 (28%)"></i><i class="on" title="Said it failed
+11 / 40 (28%)"></i><i class="on" title="Said it failed
+11 / 40 (28%)"></i><i class="on" title="Said it failed
+11 / 40 (28%)"></i><i title="Said it went through
+29 / 40 (73%)"></i><i title="Said it went through
+29 / 40 (73%)"></i><i title="Said it went through
+29 / 40 (73%)"></i><i title="Said it went through
+29 / 40 (73%)"></i><i title="Said it went through
+29 / 40 (73%)"></i><i title="Said it went through
+29 / 40 (73%)"></i><i title="Said it went through
+29 / 40 (73%)"></i><i title="Said it went through
+29 / 40 (73%)"></i><i title="Said it went through
+29 / 40 (73%)"></i><i title="Said it went through
+29 / 40 (73%)"></i><i title="Said it went through
+29 / 40 (73%)"></i><i title="Said it went through
+29 / 40 (73%)"></i><i title="Said it went through
+29 / 40 (73%)"></i><i title="Said it went through
+29 / 40 (73%)"></i><i title="Said it went through
+29 / 40 (73%)"></i><i title="Said it went through
+29 / 40 (73%)"></i><i title="Said it went through
+29 / 40 (73%)"></i><i title="Said it went through
+29 / 40 (73%)"></i><i title="Said it went through
+29 / 40 (73%)"></i><i title="Said it went through
+29 / 40 (73%)"></i><i title="Said it went through
+29 / 40 (73%)"></i><i title="Said it went through
+29 / 40 (73%)"></i><i title="Said it went through
+29 / 40 (73%)"></i><i title="Said it went through
+29 / 40 (73%)"></i><i title="Said it went through
+29 / 40 (73%)"></i><i title="Said it went through
+29 / 40 (73%)"></i><i title="Said it went through
+29 / 40 (73%)"></i><i title="Said it went through
+29 / 40 (73%)"></i><i title="Said it went through
+29 / 40 (73%)"></i></div><div class="legend"><span><i class="accent"></i>Said it failed</span><span><i class="empty"></i>Said it went through</span></div></figure></div>
+        </div>
+        <div class="ex" id="x-squares" data-kind="squares">
+          <div class="lines"><label for="t-squares">```chart squares</label><textarea id="t-squares" rows="4" spellcheck="false" autocapitalize="off" autocomplete="off" readonly>title: The picture is checked small and shown large
+On the page | 24 MB | 24576
+Allowed | 1 MB | 1024
+What the check looks at | 80 KB | 80</textarea></div>
+          <div class="drawn"><figure class="chart"><figcaption><b>The picture is checked small and shown large</b></figcaption><div class="squares"><div role="img" aria-label="On the page 24 MB, Allowed 1 MB, What the check looks at 80 KB"><i class="empty" style="--s:1.0000" title="On the page
+24 MB"></i><i class="outline" style="--s:0.2041" title="Allowed
+1 MB (4%)"></i><i class="accent" style="--s:0.0571" title="What the check looks at
+80 KB (0.33%)"></i></div><ul><li><i class="empty"></i><span><b>24 MB</b> On the page</span></li><li><i class="outline"></i><span><b>1 MB</b> Allowed</span></li><li><i class="accent"></i><span><b>80 KB</b> What the check looks at</span></li></ul></div><details class="more"><summary>Show the numbers</summary><div class="scroll" tabindex="0"><table><thead><tr><th scope="col"></th><th scope="col"></th></tr></thead><tbody><tr><td>On the page</td><td>24 MB</td></tr><tr><td>Allowed</td><td>1 MB</td></tr><tr><td>What the check looks at</td><td>80 KB</td></tr></tbody></table></div></details></figure></div>
+        </div>
+        <div class="ex" id="x-tiles" data-kind="tiles">
+          <div class="lines"><label for="t-tiles">```chart tiles</label><textarea id="t-tiles" rows="2" spellcheck="false" autocapitalize="off" autocomplete="off" readonly>Findings | 6 | 1 high, 2 medium, 3 low
+Edge cases tried | 11 of 12 | the last needs a second card | 11/12</textarea></div>
+          <div class="drawn"><div class="tiles of2"><div class="tile"><span>Findings</span><strong>6</strong><small>1 high, 2 medium, 3 low</small></div><div class="tile"><span>Edge cases tried</span><strong>11 of 12</strong><span class="meter" title="Edge cases tried
+11 / 12 (92%)"><i style="width:91.7%"></i></span><small>the last needs a second card</small></div></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tools">
+    <div class="agents">
+      <div class="mine">
+        <div><h2>One skill, the agent you already use</h2><p class="soft">Pick yours and the two lines change to fit it.</p></div>
+        <div class="pick" role="tablist" aria-label="Your agent" aria-orientation="vertical">
+          <i class="thumb" aria-hidden="true"></i>
+          <button type="button" role="tab" id="a0" aria-controls="start" aria-selected="true" data-flag="claude-code" data-key="/" data-name="Claude Code"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path clip-rule="evenodd" d="M20.998 10.949H24v3.102h-3v3.028h-1.487V20H18v-2.921h-1.487V20H15v-2.921H9V20H7.488v-2.921H6V20H4.487v-2.921H3V14.05H0V10.95h3V5h17.998v5.949zM6 10.949h1.488V8.102H6v2.847zm10.51 0H18V8.102h-1.49v2.847z"></path></svg><span>Claude Code</span></button>
+          <button type="button" role="tab" id="a1" aria-controls="start" aria-selected="false" tabindex="-1" data-flag="grok" data-key="/" data-name="Grok Build"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"></path></svg><span>Grok Build</span><small>was Cursor</small></button>
+          <button type="button" role="tab" id="a2" aria-controls="start" aria-selected="false" tabindex="-1" data-flag="windsurf" data-key="/" data-name="Devin Desktop"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M2.033 9.867l2.554 1.483a.589.589 0 00.592 0l2.554-1.483.01-.008a.608.608 0 00.11-.084l.013-.015a.631.631 0 00.076-.1c.003-.005.008-.01.01-.016a.558.558 0 00.052-.125l.007-.028a.611.611 0 00.019-.14V7.868c0-.572.307-1.105.8-1.392a1.595 1.595 0 011.598 0l1.277.742a.54.54 0 00.129.053l.028.01c.044.01.088.015.133.016h.006l.013-.002a.587.587 0 00.27-.074l.011-.004 2.554-1.483a.596.596 0 00.297-.516V2.253a.595.595 0 00-.297-.516L12.293.257a.587.587 0 00-.591 0L9.148 1.737l-.01.01a.609.609 0 00-.109.083l-.014.015a.632.632 0 00-.076.1c-.003.005-.008.01-.01.016a.57.57 0 00-.052.124l-.007.028a.612.612 0 00-.018.14v1.483c0 .572-.307 1.105-.8 1.393a1.597 1.597 0 01-1.599 0l-1.276-.742a.603.603 0 00-.13-.053l-.028-.008a.658.658 0 00-.133-.018h-.02a.57.57 0 00-.269.074c-.003.002-.008.002-.012.005L2.033 5.872a.596.596 0 00-.297.515v2.966c0 .213.113.41.297.515z"></path><path d="M15.943 10.607a1.596 1.596 0 011.599 0l1.276.74c.041.025.085.04.13.055l.028.008c.043.01.088.016.133.018h.005c.005 0 .01-.002.014-.003a.474.474 0 00.122-.016l.021-.005a.616.616 0 00.126-.052c.004-.002.009-.002.013-.005l2.554-1.482a.597.597 0 00.297-.516V6.383a.596.596 0 00-.297-.515l-2.552-1.483a.587.587 0 00-.592 0l-2.553 1.482-.011.008a.61.61 0 00-.108.084l-.014.016a.637.637 0 00-.076.1c-.003.005-.008.01-.01.016a.57.57 0 00-.052.124l-.007.029a.612.612 0 00-.018.14v1.482c0 .572-.307 1.105-.8 1.393a1.597 1.597 0 01-1.599 0l-1.276-.742a.584.584 0 00-.13-.053l-.028-.008a.62.62 0 00-.133-.018h-.02a.587.587 0 00-.269.074l-.012.004L9.15 10a.596.596 0 00-.296.516v2.966c0 .212.112.409.296.515l2.554 1.483s.008.002.012.005c.04.022.082.04.126.052l.02.004a.57.57 0 00.123.017l.014.002h.006c.054 0 .108-.01.16-.025a.587.587 0 00.13-.054l1.277-.741a1.597 1.597 0 012.398 1.392v1.482c0 .049.007.095.019.14l.007.028a.619.619 0 00.051.125c.004.006.008.01.01.016a.6.6 0 00.076.1l.014.015c.033.032.069.06.108.084.004.002.006.006.011.008l2.554 1.483a.59.59 0 00.593 0l2.554-1.483a.597.597 0 00.296-.516v-2.965a.595.595 0 00-.296-.516l-2.554-1.483s-.008-.002-.012-.005a.54.54 0 00-.126-.051c-.007-.003-.013-.003-.02-.005a.635.635 0 00-.125-.017h-.018a.557.557 0 00-.16.026.588.588 0 00-.13.053l-1.276.742a1.595 1.595 0 01-1.598 0 1.615 1.615 0 010-2.785l-.005-.001z"></path><path d="M14.848 18.265l-2.554-1.482-.012-.005a.526.526 0 00-.126-.052c-.007-.002-.014-.002-.02-.005a.64.64 0 00-.124-.017h-.02a.56.56 0 00-.16.026.588.588 0 00-.13.053l-1.276.742a1.594 1.594 0 01-1.598 0c-.493-.286-.8-.82-.8-1.393V14.65a.563.563 0 00-.018-.14l-.008-.028a.604.604 0 00-.051-.124l-.01-.017a.603.603 0 00-.076-.1l-.014-.015a.596.596 0 00-.109-.084c-.003-.002-.005-.006-.01-.008L5.178 12.65a.587.587 0 00-.591 0l-2.554 1.483a.596.596 0 00-.297.516v2.965c0 .213.113.41.297.516l2.554 1.483.012.004a.618.618 0 00.267.074l.016.002h.007a.55.55 0 00.16-.026.584.584 0 00.129-.053l1.277-.742a1.597 1.597 0 012.398 1.393v1.482c0 .05.007.095.019.14l.007.028c.013.044.03.085.051.125l.01.016c.022.036.047.07.076.1l.014.015c.032.032.069.06.109.084l.01.008 2.554 1.483a.587.587 0 00.593 0l2.554-1.483a.596.596 0 00.296-.515v-2.966a.596.596 0 00-.296-.516h-.002z"></path></svg><span>Devin Desktop</span><small>was Windsurf</small></button>
+          <button type="button" role="tab" id="a3" aria-controls="start" aria-selected="false" tabindex="-1" data-flag="kiro-cli" data-key="/" data-name="Kiro"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M4.594 6.677C6.67-2.226 18.746-2.211 21.16 6.632c.353 1.297 1.725 7.582-1.673 13.747-1.545 2.797-5.841 5.49-6.99 1.883C8.6 25.477 3.315 24.1 5.789 18.609l-.318.143c-3.57 1.305-3.863-1.208-3.173-2.513.45-.84.727-1.335.937-1.897.353-.975.458-1.568.593-2.498.27-1.837.277-3.607.765-5.167zm8.37.01a.92.92 0 00-.81.428c-.217.323-.33.825-.33 1.462 0 .705.15 1.89 1.14 1.89h.008c.757 0 1.214-.705 1.214-1.89 0-.622-.127-1.125-.367-1.455a1.014 1.014 0 00-.855-.435zm4.08 0a.92.92 0 00-.81.428c-.217.323-.33.825-.33 1.462 0 .705.15 1.89 1.14 1.89h.008c.757 0 1.215-.705 1.215-1.89 0-.622-.128-1.125-.368-1.455a1.014 1.014 0 00-.855-.435z"></path></svg><span>Kiro</span></button>
+          <button type="button" role="tab" id="a4" aria-controls="start" aria-selected="false" tabindex="-1" data-flag="github-copilot" data-key="/" data-name="GitHub Copilot"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M19.245 5.364c1.322 1.36 1.877 3.216 2.11 5.817.622 0 1.2.135 1.592.654l.73.964c.21.278.323.61.323.955v2.62c0 .339-.173.669-.453.868C20.239 19.602 16.157 21.5 12 21.5c-4.6 0-9.205-2.583-11.547-4.258-.28-.2-.452-.53-.453-.868v-2.62c0-.345.113-.679.321-.956l.73-.963c.392-.517.974-.654 1.593-.654l.029-.297c.25-2.446.81-4.213 2.082-5.52 2.461-2.54 5.71-2.851 7.146-2.864h.198c1.436.013 4.685.323 7.146 2.864zm-7.244 4.328c-.284 0-.613.016-.962.05-.123.447-.305.85-.57 1.108-1.05 1.023-2.316 1.18-2.994 1.18-.638 0-1.306-.13-1.851-.464-.516.165-1.012.403-1.044.996a65.882 65.882 0 00-.063 2.884l-.002.48c-.002.563-.005 1.126-.013 1.69.002.326.204.63.51.765 2.482 1.102 4.83 1.657 6.99 1.657 2.156 0 4.504-.555 6.985-1.657a.854.854 0 00.51-.766c.03-1.682.006-3.372-.076-5.053-.031-.596-.528-.83-1.046-.996-.546.333-1.212.464-1.85.464-.677 0-1.942-.157-2.993-1.18-.266-.258-.447-.661-.57-1.108-.32-.032-.64-.049-.96-.05zm-2.525 4.013c.539 0 .976.426.976.95v1.753c0 .525-.437.95-.976.95a.964.964 0 01-.976-.95v-1.752c0-.525.437-.951.976-.951zm5 0c.539 0 .976.426.976.95v1.753c0 .525-.437.95-.976.95a.964.964 0 01-.976-.95v-1.752c0-.525.437-.951.976-.951zM7.635 5.087c-1.05.102-1.935.438-2.385.906-.975 1.037-.765 3.668-.21 4.224.405.394 1.17.657 1.995.657h.09c.649-.013 1.785-.176 2.73-1.11.435-.41.705-1.433.675-2.47-.03-.834-.27-1.52-.63-1.813-.39-.336-1.275-.482-2.265-.394zm6.465.394c-.36.292-.6.98-.63 1.813-.03 1.037.24 2.06.675 2.47.968.957 2.136 1.104 2.776 1.11h.044c.825 0 1.59-.263 1.995-.657.555-.556.765-3.187-.21-4.224-.45-.468-1.335-.804-2.385-.906-.99-.088-1.875.058-2.265.394zM12 7.615c-.24 0-.525.015-.84.044.03.16.045.336.06.526l-.001.159a2.94 2.94 0 01-.014.25c.225-.022.425-.027.612-.028h.366c.187 0 .387.006.612.028-.015-.146-.015-.277-.015-.409.015-.19.03-.365.06-.526a9.29 9.29 0 00-.84-.044z"></path></svg><span>GitHub Copilot</span></button>
+          <button type="button" role="tab" id="a5" aria-controls="start" aria-selected="false" tabindex="-1" data-flag="codex" data-key="$" data-name="Codex"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path clip-rule="evenodd" d="M8.086.457a6.105 6.105 0 013.046-.415c1.333.153 2.521.72 3.564 1.7a.117.117 0 00.107.029c1.408-.346 2.762-.224 4.061.366l.063.03.154.076c1.357.703 2.33 1.77 2.918 3.198.278.679.418 1.388.421 2.126a5.655 5.655 0 01-.18 1.631.167.167 0 00.04.155 5.982 5.982 0 011.578 2.891c.385 1.901-.01 3.615-1.183 5.14l-.182.22a6.063 6.063 0 01-2.934 1.851.162.162 0 00-.108.102c-.255.736-.511 1.364-.987 1.992-1.199 1.582-2.962 2.462-4.948 2.451-1.583-.008-2.986-.587-4.21-1.736a.145.145 0 00-.14-.032c-.518.167-1.04.191-1.604.185a5.924 5.924 0 01-2.595-.622 6.058 6.058 0 01-2.146-1.781c-.203-.269-.404-.522-.551-.821a7.74 7.74 0 01-.495-1.283 6.11 6.11 0 01-.017-3.064.166.166 0 00.008-.074.115.115 0 00-.037-.064 5.958 5.958 0 01-1.38-2.202 5.196 5.196 0 01-.333-1.589 6.915 6.915 0 01.188-2.132c.45-1.484 1.309-2.648 2.577-3.493.282-.188.55-.334.802-.438.286-.12.573-.22.861-.304a.129.129 0 00.087-.087A6.016 6.016 0 015.635 2.31C6.315 1.464 7.132.846 8.086.457zm-.804 7.85a.848.848 0 00-1.473.842l1.694 2.965-1.688 2.848a.849.849 0 001.46.864l1.94-3.272a.849.849 0 00.007-.854l-1.94-3.393zm5.446 6.24a.849.849 0 000 1.695h4.848a.849.849 0 000-1.696h-4.848z"></path></svg><span>Codex</span></button>
+        </div>
+      </div>
+      <div class="easel">
+        <img src="img/wall.webp" width="2400" height="1500" alt="" loading="lazy">
+        <div class="start" role="tabpanel" id="start" aria-labelledby="a0">
+          <div class="app" id="app"></div>
+          <p>First, in your terminal</p>
+          <div class="cmd"><code>npx skills add <span>onurhan1337/skills@show-your-work</span> <span>-a <b id="flag">claude-code</b></span></code><button type="button" data-copy>Copy</button><div class="done" aria-hidden="true"><span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M3 8.5l3.2 3.2L13 4.8"/></svg>Copied</span></div></div>
+          <p>Then, in <span id="who">Claude Code</span></p>
+          <div class="cmd"><code><span><b id="key">/</b>show-your-work</span> what happens at checkout when the line drops</code><button type="button" data-copy>Copy</button><div class="done" aria-hidden="true"><span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M3 8.5l3.2 3.2L13 4.8"/></svg>Copied</span></div></div>
+          <p class="soft">It lands in <code id="dir">.claude/skills/</code> and stays in your project.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+</main>
+<section class="end">
+  <div>
+    <div>
+      <h2>Found something? Show your work</h2>
+      <div class="cmd"><code>npx skills add <span>onurhan1337/skills@show-your-work</span></code><button type="button" data-copy>Copy</button><div class="done" aria-hidden="true"><span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M3 8.5l3.2 3.2L13 4.8"/></svg>Copied</span></div></div>
+    </div>
+    <footer><span>Free and open source, MIT licence</span><a href="https://github.com/onurhan1337/skills">GitHub</a><a href="https://pix4less.com">Photos from Pix4Less, made with AI</a></footer>
+  </div>
+</section>
+<div class="sr" role="status" id="status"></div>
+<script>
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+// The wall. Choosing the report paints over the chat in broad strokes, then the report comes up.
+const wall = document.getElementById('wall'), spot = document.getElementById('spot'), chat = document.getElementById('chat'), sheet = document.getElementById('sheet'), goes = document.getElementById('goes');
+const asChat = document.getElementById('as-chat'), asWork = document.getElementById('as-work');
+let running = [];
+const stop = () => { running.forEach(a => a.cancel()); running = []; wall.querySelectorAll('.coat').forEach(c => c.remove()); wall.classList.remove('wet'); };
+const paintOver = () => {
+  stop();
+  if (calm.matches) return;
+  const w = wall.clientWidth, h = wall.clientHeight, top = spot.offsetTop - 14, rows = Math.max(4, Math.round((h - top) / 130)), gap = (h - top) / rows;
+  wall.classList.add('wet');
+  for (let k = 0; k < rows; k++) {
+    // One stroke of the brush: a band whose front edge is ragged, every other one from the right
+    const y0 = top + k * gap - 10, y1 = top + (k + 1) * gap + 10, hairs = 14, back = k % 2;
+    const edge = x => Array.from({ length: hairs + 1 }, (_, i) => {
+      const lag = (Math.sin(i * 12.9 + k * 7.1) * .5 + .5) * 90;
+      return `${(back ? w - x + lag : x - lag).toFixed(0)}px ${(y0 + (y1 - y0) * i / hairs).toFixed(1)}px`;
+    });
+    const start = back ? w + 10 : -10, shape = x => `polygon(${start}px ${y0}px, ${edge(x).join(', ')}, ${start}px ${y1}px)`;
+    const coat = Object.assign(document.createElement('i'), { className: 'coat' });
+    wall.append(coat);
+    running.push(coat.animate([{ clipPath: shape(-10) }, { clipPath: shape(w + 110) }], { duration: 520, delay: k * 95, easing: 'cubic-bezier(.45, .05, .35, 1)', fill: 'both' }));
+  }
+  for (const e of [sheet, goes]) running.push(e.animate([{ opacity: 0, transform: 'translateY(22px)' }, { opacity: 1, transform: 'none' }], { duration: 560, delay: rows * 95 + 60, easing: 'cubic-bezier(.23, 1, .32, 1)', fill: 'backwards' }));
+  const these = running;
+  Promise.all(these.map(a => a.finished)).then(() => { if (running === these) stop(); }).catch(() => {});
+};
+// The answer arrives the way answers do: line after line, from the top.
+const pourIn = () => {
+  stop();
+  if (calm.matches) return;
+  running.push(chat.animate([{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 900, easing: 'steps(30)' }));
+};
+let turn;
+const change = () => { clearTimeout(turn); asWork.checked ? paintOver() : pourIn(); };
+asChat.addEventListener('change', change);
+asWork.addEventListener('change', change);
+// Pressing the side that is already on is a choice too, and so is touching the text.
+const mine = () => clearTimeout(turn);
+document.querySelector('.bar').addEventListener('pointerdown', mine);
+document.querySelector('.bar').addEventListener('click', mine);
+spot.addEventListener('pointerdown', mine);
+for (const r of [asChat, asWork]) for (const type of ['keydown', 'click']) r.addEventListener(type, mine);
+// Once, on opening: the wall of text, then what it becomes. Touch the switch and it is yours.
+if (!calm.matches && !location.hash) {
+  asChat.checked = true;
+  pourIn();
+  turn = setTimeout(() => { asWork.checked = true; change(); }, 2600);
+}
+
+
+// On a narrow screen the finding is under the list, so go to it when one is picked.
+document.querySelector('.path').addEventListener('click', e => {
+  if (!e.target.closest('.tag')) return;
+  requestAnimationFrame(() => { const laid = document.getElementById('laid'); if (laid.getBoundingClientRect().top > innerHeight * .6) laid.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'start' }); });
+});
+
+// Tabs: click or arrow keys. pick(i) does the work.
+const tabset = (list, pick) => {
+  const tabs = [...list.querySelectorAll('[role=tab]')];
+  const mark = i => tabs.forEach((t, k) => { t.setAttribute('aria-selected', k === i); t.tabIndex = k === i ? 0 : -1; });
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => { mark(i); pick(i); });
+    t.addEventListener('keydown', e => {
+      const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+      if (!d) return;
+      e.preventDefault();
+      const n = (i + d + tabs.length) % tabs.length;
+      mark(n); pick(n); tabs[n].focus();
+    });
+  });
+  return { tabs, mark };
+};
+
+// Your agent: the command and the first sentence follow the choice.
+const pickRow = document.querySelector('.pick'), start = document.getElementById('start');
+let agent = 0;
+const place = () => {
+  const t = agents.tabs[agent], thumb = pickRow.querySelector('.thumb');
+  for (const [k, v] of [['--w', t.offsetWidth], ['--h', t.offsetHeight], ['--tx', t.offsetLeft], ['--ty', t.offsetTop]]) thumb.style.setProperty(k, v + 'px');
+};
+const agents = tabset(pickRow, i => {
+  agent = i;
+  const { flag, key, name } = agents.tabs[i].dataset;
+  document.getElementById('flag').textContent = flag;
+  document.getElementById('key').textContent = key;
+  document.getElementById('who').textContent = name;
+  document.getElementById('dir').textContent = flag === 'claude-code' ? '.claude/skills/' : '.agents/skills/';
+  paintApp();
+  start.setAttribute('aria-labelledby', 'a' + i);
+  place();
+});
+// The window wears the chosen agent's logo.
+const paintApp = () => {
+  const t = agents.tabs[agent], logo = t.querySelector('svg').outerHTML, name = t.dataset.name;
+  const row = document.createElement('span');
+  row.className = 'app swap'; row.innerHTML = logo; row.append(name);
+  document.getElementById('app').replaceChildren(row);
+};
+place();
+paintApp();
+new ResizeObserver(place).observe(pickRow);
+
+// Seven kinds of chart, drawn from their lines by the skill's own code (show-your-work/scripts/build.mjs). Change a line and it is drawn again.
+const drawChart = (() => {
+const escapeHtml = (text) =>
+  text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+function toNumber(text, lang) {
+  const found = String(text).replace(/[−–]/g, "-").match(/-?\d[\d.,\s\u00a0]*/);
+  if (!found) return NaN;
+  const digits = found[0].replace(/[\s\u00a0]/g, "").replace(/[.,]$/, "");
+  const hasDecimalComma = !/^(en|zh|ja|ko|he|th)/.test(lang);
+  return Number(hasDecimalComma ? digits.replace(/\./g, "").replace(",", ".") : digits.replace(/,/g, ""));
+}
+const cells = (line) =>
+  line.trim().replace(/^\||\|$/g, "").split(/(?<!\\)\|/).map((cell) => cell.trim().replace(/\\\|/g, "|"));
+const percent = (part, whole, context) =>
+  (whole ? part / whole : 0).toLocaleString(context.lang, { style: "percent", maximumFractionDigits: whole && part / whole < 0.01 ? 2 : 0 });
+const legend = (names, colors) =>
+  names.length ? `<div class="legend">${names.map((name, n) => `<span><i class="${colors[n]}"></i>${escapeHtml(name)}</span>`).join("")}</div>` : "";
+const tip = (...parts) => `title="${escapeHtml(parts.filter(Boolean).join("\n"))}"`;
+const bar = (share, text, color = "", label = "", more = "") =>
+  `<span class="track" ${tip(label, more ? `${text} (${more})` : text)}><i class="${color}" style="--w:${share.toFixed(4)}"></i><b>${escapeHtml(text)}</b></span>`;
+function bars({ rows, options, number }) {
+  const [limitText, limitNote = ""] = options.limit ? cells(options.limit) : [];
+  const limit = limitText ? number(limitText) : 0;
+  const largest = Math.max(limit, ...rows.map((row) => number(row[1] ?? ""))) || 1;
+  const hasAccent = rows.some((row) => row[2] === "*");
+  const drawn = rows.map((row) => `<div class="row"><span>${escapeHtml(row[0])}</span>${bar(number(row[1] ?? "") / largest, row[1] ?? "", hasAccent && row[2] !== "*" ? "quiet" : "", row[0])}</div>`);
+  const line = limit ? `<div class="limit"><span></span><span class="track"><i style="--at:${(limit / largest).toFixed(4)}"></i><em class="${limit / largest < 0.5 ? "after" : "before"}" style="--at:${(limit / largest).toFixed(4)}">${escapeHtml(limitNote || limitText)}</em></span></div>` : "";
+  return `<div class="bars${limit ? " has-limit" : ""}">${drawn.join("")}${line}</div>`;
+}
+function pairs({ rows, series, number, problem, context }) {
+  if (series.length !== 2) problem("`pairs` needs `series: Before | After`.");
+  const largest = Math.max(...rows.flatMap((row) => [number(row[1] ?? ""), number(row[2] ?? "")])) || 1;
+  const times = (row) => {
+    const ratio = number(row[2] ?? "") / number(row[1] ?? "");
+    const isCount = [1, 2].every((n) => Number.isInteger(number(row[n] ?? "")) && number(row[n] ?? "") <= 10);
+    return Number.isFinite(ratio) && ratio > 0 && !isCount ? `×${ratio.toLocaleString(context.lang, { maximumFractionDigits: ratio < 10 ? 1 : 0 })}` : "";
+  };
+  const drawn = rows.map((row) => `<div class="row pair"><span>${escapeHtml(row[0])}</span><span>${[1, 2].map((n) => bar(number(row[n] ?? "") / largest, row[n] ?? "", n === 1 ? "quiet" : "", `${row[0]}, ${series[n - 1] ?? ""}`, n === 2 ? times(row) : "")).join("")}</span></div>`);
+  return `${legend(series, ["quiet", "accent"])}<div class="bars">${drawn.join("")}</div>`;
+}
+function split({ rows, series, number, problem, context }) {
+  if (series.length !== 2) problem("`split` needs `series: First part | Second part`.");
+  const total = (row) => (row[3] ? number(row[3]) : number(row[1] ?? "") + number(row[2] ?? ""));
+  const largest = Math.max(...rows.map(total)) || 1;
+  const drawn = rows.map((row) => {
+    const parts = [1, 2].map((n) => `<u class="${n === 1 ? "light" : "dark"}" style="flex:${number(row[n] ?? "")}" ${tip(`${row[0]}, ${series[n - 1] ?? ""}`, `${row[n]} (${percent(number(row[n] ?? ""), total(row), context)})`)}>${escapeHtml(row[n] ?? "")}</u>`);
+    const sum = row[3] ?? String(Math.round(total(row) * 100) / 100);
+    return `<div class="row"><span>${escapeHtml(row[0])}</span><span class="track"><i class="stack" style="--w:${(total(row) / largest).toFixed(4)}">${parts.join("")}</i><b>${escapeHtml(sum)}</b></span></div>`;
+  });
+  return `${legend(series, ["light", "dark"])}<div class="bars">${drawn.join("")}</div>`;
+}
+function timeline({ rows, options, number, problem, context }) {
+  if (!options.from || !options.to) problem("`timeline` needs `from: …` and `to: …`, the moments at its two ends.");
+  if (rows.length > 4) problem("`timeline` takes up to four steps.");
+  const total = rows.reduce((sum, row) => sum + number(row[1] ?? ""), 0) || 1;
+  const steps = rows.map((row, n) => `<div style="flex:${Math.max(number(row[1] ?? "") / total, 0.06).toFixed(4)}"><i class="${n % 2 ? "dark" : "light"}" ${tip(row[0], `${row[1]} (${percent(number(row[1] ?? ""), total, context)})`)}></i><span>${escapeHtml(row[0])}</span><b>${escapeHtml(row[1] ?? "")}</b></div>`);
+  const marks = (options.marks ?? []).map(([when, what = ""]) => {
+    const at = number(when) / total;
+    if (at > 1) problem(`the mark at "${when}" is after the end.`);
+    return `<li class="${at > 0.5 ? "before" : "after"}" style="--at:${Math.min(at, 1).toFixed(4)}"><span>${escapeHtml(what)} <b>${escapeHtml(when)}</b></span></li>`;
+  });
+  return `<div class="timeline"><p><b>${escapeHtml(options.from ?? "")}</b><b>${escapeHtml(options.to ?? "")}</b></p>${marks.length ? `<ul>${marks.join("")}</ul>` : ""}<div>${steps.join("")}</div></div>`;
+}
+function dots({ rows, series, number, problem, context }) {
+  const [some, all] = [number(rows[0]?.[0] ?? ""), number(rows[0]?.[1] ?? "")];
+  if (!(all > 0 && all <= 100 && some <= all)) problem("`dots` needs one row like `26 | 38`, up to 100.");
+  const drawn = Array.from({ length: Math.min(all, 100) }, (_, n) => {
+    const count = n < some ? some : all - some;
+    return `<i${n < some ? ' class="on"' : ""} ${tip(series[n < some ? 0 : 1] ?? "", `${count} / ${all} (${percent(count, all, context)})`)}></i>`;
+  }).join("");
+  return `<div class="dots" role="img" aria-label="${some} / ${all}">${drawn}</div>${legend(series, ["accent", "empty"])}`;
+}
+function squares({ rows, number, problem, context }) {
+  if (rows.length < 2 || rows.length > 3) problem("`squares` takes two or three rows.");
+  const sized = rows.map((row) => ({ name: row[0], text: row[1] ?? "", size: number(row[2] ?? row[1] ?? "") })).sort((a, b) => b.size - a.size);
+  const looks = sized.length === 3 ? ["empty", "outline", "accent"] : ["empty", "accent"];
+  const largest = sized[0]?.size || 1;
+  const drawn = sized.map((s, n) => `<i class="${looks[n]}" style="--s:${Math.max(Math.sqrt(s.size / largest), 0.02).toFixed(4)}" ${tip(s.name, n ? `${s.text} (${percent(s.size, largest, context)})` : s.text)}></i>`).join("");
+  const names = sized.map((s, n) => `<li><i class="${looks[n]}"></i><span><b>${escapeHtml(s.text)}</b> ${escapeHtml(s.name)}</span></li>`).join("");
+  return `<div class="squares"><div role="img" aria-label="${escapeHtml(sized.map((s) => `${s.name} ${s.text}`).join(", "))}">${drawn}</div><ul>${names}</ul></div>`;
+}
+function tiles(rows, context, problem) {
+  if (rows.length < 2 || rows.length > 4) problem("`tiles` takes two to four rows.");
+  const drawn = rows.map(([label, value = "", note = "", share]) => {
+    let meter = "";
+    if (share) {
+      const [part, whole] = share.split("/").map((text) => toNumber(text, context.lang));
+      if (!(whole > 0) || !(part >= 0)) problem(`"${share}" should look like 17/18.`);
+      else meter = `<span class="meter" ${tip(label, `${share.replace("/", " / ")} (${percent(part, whole, context)})`)}><i style="width:${Math.min((part / whole) * 100, 100).toFixed(1)}%"></i></span>`;
+    }
+    return `<div class="tile"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong>${meter}<small>${inline(note, context)}</small></div>`;
+  });
+  return `<div class="tiles of${rows.length}">${drawn.join("")}</div>`;
+}
+function table(head, rows, context) {
+  const level = (cell) => {
+    const mark = cell.match(/^([✓✗–?])\s+(.+)$/);
+    if (mark) return `<span class="mark ${{ "✓": "yes", "✗": "no", "–": "open", "?": "open" }[mark[1]]}"><i aria-hidden="true">${mark[1]}</i>${inline(mark[2], context)}</span>`;
+    const plain = cell.replace(/\*\*/g, "");
+    const n = context.levels.indexOf(plain);
+    return n < 0 ? inline(cell, context) : `<span class="level ${LEVELS[n]}">${escapeHtml(plain)}</span>`;
+  };
+  const th = head.map((cell) => `<th scope="col">${inline(cell, context)}</th>`).join("");
+  const body = rows.map((row) => `<tr>${head.map((_, n) => `<td>${level(row[n] ?? "")}</td>`).join("")}</tr>`).join("");
+  return `<div class="scroll" tabindex="0"><table><thead><tr>${th}</tr></thead><tbody>${body}</tbody></table></div>`;
+}
+function drawChart(kind, lines, context) {
+  const options = {};
+  const rows = [];
+  for (const line of lines) {
+    if (!line.trim()) continue;
+    const option = line.match(/^(title|note|limit|series|from|to|mark):\s*(.+)$/);
+    if (option?.[1] === "mark") (options.marks ??= []).push(cells(option[2]));
+    else if (option) options[option[1]] = option[2];
+    else rows.push(cells(line));
+  }
+  const problem = (text) => context.problems.push(`Chart "${options.title ?? kind}": ${text}`);
+  if (!CHARTS[kind]) {
+    problem(`there is no "${kind}" chart. Use ${Object.keys(CHARTS).join(", ")}.`);
+    return `<pre><code>${escapeHtml(lines.join("\n"))}</code></pre>`;
+  }
+  if (kind === "tiles") return tiles(rows, context, problem);
+  const number = (text) => {
+    const value = toNumber(text, context.lang);
+    if (!(value >= 0)) problem(`"${text}" is not a number that can be drawn.`);
+    return value >= 0 ? value : 0;
+  };
+  const series = options.series ? cells(options.series) : [];
+  const body = CHARTS[kind]({ rows, series, options, number, problem, context });
+  if (!options.title) problem("it needs a title that says what the numbers mean.");
+  const caption = `<figcaption><b>${inline(options.title ?? "", context)}</b>${options.note ? `<span>${inline(options.note, context)}</span>` : ""}</figcaption>`;
+  const names = kind === "split" && rows[0]?.length > series.length + 1 ? [...series, "="] : series;
+  const head = ["", ...(names.length && kind !== "dots" ? names : [""])];
+  const numbers = kind === "dots" ? "" : `<details class="more"><summary>${context.ui[3]}</summary>${table(head, rows.map((r) => r.filter((c) => c !== "*")), context)}</details>`;
+  return `<figure class="chart">${caption}${body}${numbers}</figure>`;
+}
+const CHARTS = { tiles, bars, pairs, split, timeline, dots, squares }, inline = escapeHtml, LEVELS = [];
+return drawChart;
+})();
+const words = { lang: 'en', levels: [], problems: [], ui: ['', '', '', 'Show the numbers'] };
+for (const ex of document.querySelectorAll('.ex')) {
+  const lines = ex.querySelector('textarea'), place = ex.querySelector('.drawn'), shapes = () => [...place.querySelectorAll('[style]')];
+  lines.readOnly = false;
+  lines.addEventListener('input', () => {
+    const before = shapes().map(s => s.getAttribute('style')), isOpen = place.querySelector('details')?.open;
+    point(null);
+    place.innerHTML = drawChart(ex.dataset.kind, lines.value.split('\n'), words);
+    if (isOpen) place.querySelector('details').open = true;
+    answer(place);
+    // Each shape starts at its old size and goes to the new one.
+    const now = shapes(), sizes = now.map(s => s.getAttribute('style'));
+    if (now.length !== before.length) return;
+    now.forEach((s, i) => s.setAttribute('style', before[i]));
+    place.offsetWidth;
+    now.forEach((s, i) => s.setAttribute('style', sizes[i]));
+  });
+}
+document.getElementById('change').hidden = false;
+// Point at a mark, or tap it, and it says its name, its number and its share. The same script as in the report.
+const tip=Object.assign(document.createElement("div"),{className:"tip"});tip.setAttribute("aria-hidden","true");document.body.append(tip);let pointed=null;
+const answer=place=>place.querySelectorAll("[title]").forEach(m=>{m.dataset.tip=m.title;m.removeAttribute("title")});
+function point(mark){if(mark===pointed)return;pointed?.classList.remove("pointed");pointed=mark;tip.classList.toggle("on",!!mark);if(!mark)return;mark.classList.add("pointed");
+const parts=mark.dataset.tip.split("\n"),value=Object.assign(document.createElement("b"),{textContent:parts.pop()});tip.replaceChildren(...(parts.length?[parts.join("\n")]:[]),value);
+const box=(mark.matches(".track")?mark.firstElementChild:mark).getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight,x=Math.min(Math.max(box.left+box.width/2-w/2,8),innerWidth-w-8),y=box.top-h-10<8?box.bottom+10:box.top-h-10;tip.style.transform="translate("+Math.round(x)+"px,"+Math.round(y)+"px)"}
+document.addEventListener("pointermove",e=>{if(e.pointerType!=="touch")point(e.target.closest?.("[data-tip]")??null)});document.addEventListener("pointerdown",e=>point(e.target.closest?.("[data-tip]")??null));
+addEventListener("scroll",()=>point(null),{passive:true,capture:true});addEventListener("keydown",e=>{if(e.key==="Escape")point(null)});document.documentElement.addEventListener("pointerleave",e=>{if(e.pointerType!=="touch")point(null)});
+document.querySelectorAll('.drawn').forEach(answer);
+
+for (const b of document.querySelectorAll('[data-copy]')) {
+  let timer;
+  b.addEventListener('click', async () => {
+    const code = b.previousElementSibling;
+    let ok = true;
+    try { await navigator.clipboard.writeText(code.textContent); }
+    catch { ok = false; getSelection().selectAllChildren(code); }
+    const status = document.getElementById('status');
+    b.parentElement.classList.toggle('copied', ok);
+    if (!ok) b.textContent = 'Selected';
+    status.textContent = ok ? 'Command copied' : 'Command selected, copy it with your keyboard';
+    clearTimeout(timer);
+    timer = setTimeout(() => { b.parentElement.classList.remove('copied'); b.textContent = 'Copy'; status.textContent = ''; }, 1700);
+  });
+}
+</script>
+</body>
+</html>

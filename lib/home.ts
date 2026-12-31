@@ -151,6 +151,13 @@ export const software: Line[] = [
         href: "https://skills.onurhan.dev/long-text/",
         external: true,
       },
+      {
+        name: "Show your work",
+        note: "turns what your agent found into a report your team can read",
+        tr: { note: "asistanının bulduklarını ekibinin okuyacağı bir rapora çeviriyor" },
+        href: "https://skills.onurhan.dev/show-your-work/",
+        external: true,
+      },
     ],
   },
   {
